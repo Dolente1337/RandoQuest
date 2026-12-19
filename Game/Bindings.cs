@@ -105,6 +105,6 @@ sealed class Bindings
     {
         string name=Marshal.PtrToStringUTF8(Sdl.SDL_GetScancodeName(k))?.ToUpperInvariant()??"";
         name=name.Replace("KEYPAD ","NUM ").Replace("LEFT ","L ").Replace("RIGHT ","R ");
-        return name.Length is >0 and <=12 && name.All(c=>char.IsAsciiLetterOrDigit(c) || " +-/*.".Contains(c))?name:"KEY "+k;
+        return name.Length is >0 and <=11 && name.All(c=>char.IsAsciiLetterOrDigit(c) || " +-/.".Contains(c))?name:"KEY "+k;
     }
 }

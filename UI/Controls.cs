@@ -105,7 +105,7 @@ sealed partial class Game
         Time++;
         i.Layout=Keys;
         if(i.Pressed.Count!=0 || i.Click!=0)padLabels=i.Click==0 && i.Pressed.Last()>=Bindings.Pad;
-        if(Mode!=lastScreen){lastScreen=Mode;menuAge=0;}else menuAge++;
+        Screen previous=Mode;
         if(Mode==Screen.Controls && capturing){Capture(i);return;}
         if(!Editing && i.Hit(Act.Fullscreen)){Keys.Fullscreen=!Keys.Fullscreen;WriteOptions();return;}
         if(ToastTime>0)ToastTime--;
@@ -154,7 +154,12 @@ sealed partial class Game
                 Live!.Update(i); break;
             case Screen.Pack:
                 var items=Owned();
-                Choice=Wrap(Choice+i.Horizontal+i.Vertical*8,items.Length);
+                if(i.Vertical!=0)
+                {
+                    int rows=(items.Length+7)/8;
+                    Choice=Math.Min(items.Length-1,Wrap(Choice/8+i.Vertical,rows)*8+Choice%8);
+                }
+                else Choice=Wrap(Choice+i.Horizontal,items.Length);
                 if(i.At(126,46,280,120))
                 {
                     int item=(i.MouseX-126)/35+8*((i.MouseY-46)/30);
@@ -181,5 +186,6 @@ sealed partial class Game
             case Screen.Pause: Pause(i);break;
             case Screen.End: if(i.Accept||cancel)BackToTitle();break;
         }
+        menuAge=Mode==previous?Math.Min(6,menuAge+1):0;
     }
 }

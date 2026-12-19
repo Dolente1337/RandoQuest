@@ -55,7 +55,7 @@ sealed partial class Game
         string[] b={"MOVE   /   "+Key(Act.Walk)+"  WALK","HOLD TO SLASH","ROLL THROUGH ATTACKS","TALK, OPEN, ACTIVATE","USE EQUIPPED TOOL","SWITCH TOOL","OPEN INVENTORY","USE HERBAL SALVE","MAP AND FAST TRAVEL","HINT OR RESET PUZZLE","MENU / SAVE"};
         for(int j=0;j<a.Length;j++)
         {c.Text(Short(Labels(a[j]),28),44,53+j*13,Sea);c.Text(b[j],222,53+j*13);}
-        c.Wrap(Labels("Aim with {AimUp} {AimLeft} {AimDown} {AimRight}. Use {Use} to ring the Dusk Bell at a beacon. Assign quick slots in your inventory."),44,201,57,Muted,10);
+        c.Wrap(Labels("Aim with {AimUp} {AimLeft} {AimDown} {AimRight}. Use {Use} to ring the Dusk Bell at a beacon. Set slots in your bag."),44,201,57,Muted,10);
         c.Center(Labels("{Interact}  BACK"),240,Gold);
     }
     void End(Canvas c,Session g)

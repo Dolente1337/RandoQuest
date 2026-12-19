@@ -36,6 +36,14 @@ static partial class Checks
         Expect(game.Live.Hero.Active=="hook" && store.Load(0)!.Quick[1]=="hook","Quick slots");
         Press(Esc);game.Tick(Click(90,139));Press(S);Press(D);Press(Esc);
         Expect(game.Mode==Screen.Pause && new Game(store).Music==6,"Pause settings");
+        game.Tick(Click(105,154));Expect(game.Mode==Screen.Controls,"Paused controls");
+        ClickKey(10);Press(M);Press(Enter);
+        Press(M);Expect(game.Mode==Screen.Pause,"Changed back binding");
+        Press(M);Press(Esc);Expect(game.Mode==Screen.Map,"Swapped map and pause");
+        Press(Esc);Press(M);Expect(game.Mode==Screen.Pause,"Remapped map exit");
+        game.Tick(Click(97,139));game.Tick(Click(101,154));game.Tick(Click(311,174));
+        var config=Bindings.Load(store.Root);
+        Expect(config.IntegerScale && !config.Shake && config.Valid(),"Graphics persistence");
         File.WriteAllText(Path.Combine(store.Root,"controls.json"),"{");
         Expect(Bindings.Load(store.Root).Valid(),"Damaged preferences");
         Console.WriteLine("Mouse selection, key and pad swaps, analog aim, navigation, quick slots and settings OK.");

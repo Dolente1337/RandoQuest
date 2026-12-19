@@ -6,8 +6,8 @@ sealed partial class Game
     public readonly Bindings Keys;
     public int Music {get=>Keys.Music;set=>Keys.Music=value;}
     public int Effects {get=>Keys.Effects;set=>Keys.Effects=value;}
-    Screen preferenceBack,lastScreen;
-    int preferenceChoice,option,bind,column,deadline,menuAge;
+    Screen preferenceBack;
+    int preferenceChoice,option,bind,column,deadline,menuAge=6;
     bool padLabels,capturing,direct;
     (int Row,int Column) conflict=(-1,-1);
     const int Rows=12;
@@ -60,6 +60,12 @@ sealed partial class Game
         option=Wrap(option+i.Vertical,preferences.Length);
         bool click=i.At(61,62,310,154);
         if(click)option=(i.MouseY-62)/22;
+        if(click && option is 1 or 2 && i.MouseX>=229 && i.MouseX<=288)
+        {
+            int volume=Math.Clamp((i.MouseX-230)/5,0,10);
+            if(option==1)Music=volume;else Effects=volume;
+            WriteOptions();Play(Sound.Select);return;
+        }
         int d=click && i.MouseX<298?-1:i.Horizontal;
         if(!click && !i.Accept && d==0)return;
         if(d==0)d=1;
@@ -178,6 +184,6 @@ sealed partial class Game
         c.Center(swap?"ALREADY USED BY "+Bindings.Names[conflict.Row]:PadTab?"PRESS A BUTTON OR MOVE A STICK":"PRESS A KEY",118);
         if(swap)c.Center(Labels("{Interact}   SWAP"),148,Sea);
         else c.Center("WAITING   "+((deadline-Time+59)/60),148,Sea);
-        c.Center("CANCEL",168,Muted);
+        c.Center(swap?Labels("{Pause}   CANCEL"):"CANCEL",168,Muted);
     }
 }
