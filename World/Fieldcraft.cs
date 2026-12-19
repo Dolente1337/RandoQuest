@@ -3,12 +3,13 @@ namespace RandoQuest;
 
 sealed partial class Session
 {
+    public bool Molten=>Room.Outside?Atlas.Regions[Room.Region].Biome=="lava":Room.Dungeon is 1 or 4;
     string FieldKey(int i)=>Room.Id+"/"+i;
 
     void ApplyTerrain()
     {
         var t=Land.Tiles;
-        bool lava=Atlas.Regions[Room.Region].Biome=="lava";
+        bool lava=Molten;
         for(int i=0;i<t.Cells.Length;i++)
         {
             char cell=t.Cells[i];
@@ -37,7 +38,7 @@ sealed partial class Session
     void OpenTile(int x,int y)
     {
         var t=Land.Tiles;
-        if(!Room.Outside || x<=1 || y<=1 || x>=t.W-2 || y>=t.H-2)return;
+        if(x<=1 || y<=1 || x>=t.W-2 || y>=t.H-2)return;
         int index=x+y*t.W;
         char cell=t[x,y];
         t[x,y]=cell switch{'?'=>'^','~'=>'o',_=>'.'};
@@ -90,7 +91,7 @@ sealed partial class Session
             if(tool=="fist"){Hero.Carry=true;return true;}
             if(!pulse)return true;
         }
-        if(!Room.Outside)return impact;
+        if(Room.Outside==false && tool=="fist" && Puzzle?.Push==true)return impact;
         if(tool=="fist")
         {
             Vector2 rock=point+Hero.Face*16;
@@ -110,7 +111,7 @@ sealed partial class Session
             }
         }
         else if(tool=="fire" && t[cx,cy] is 'T' or 'i' or ':' ||
-            tool=="frost" && t[cx,cy]=='~' && Atlas.Regions[Room.Region].Biome=="lava")
+            tool=="frost" && t[cx,cy]=='~' && Molten)
         {
             OpenTile(cx,cy);return true;
         }
@@ -125,7 +126,7 @@ sealed partial class Session
             foreach(var span in path.Spans)
                 if(!span.Open(t) && (span.Shape.Accepts("hook") || span.Shape.Accepts("wind")) && Vector2.Distance(Hero.Pos,span.End)<8)Cross(span);
         }
-        if(!Room.Outside || !Hero.Slashing)return;
+        if(!Hero.Slashing)return;
         for(int i=7;i<=28;i+=5)
         {
             Vector2 point=Hero.Pos+Battle.Angle(Hero.BladeAngle)*i;

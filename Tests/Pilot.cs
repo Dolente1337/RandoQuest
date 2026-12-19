@@ -29,7 +29,7 @@ sealed class Pilot(Game game)
     void Walk(Vector2 target,bool avoid=false)
     {
         var t=S.Land.Tiles;
-        if(target!=goal || source!=Room.Id || route.Count==0 || stuck%45==43)
+        if(Vector2.DistanceSquared(target,goal)>4*4 || source!=Room.Id || route.Count==0 || stuck%45==43)
         {
             route.Clear();goal=target;source=Room.Id;
             int index=Index(P.Pos),dest=Index(target);
@@ -51,7 +51,7 @@ sealed class Pilot(Game game)
             if(prev[dest]==0)throw new Exception($"Route {Room.Id} {P.Pos} -> {target}");
             var stack=new Stack<Vector2>();
             for(int k=dest;k!=index;k=prev[k])stack.Push(Terrain.Point(k%t.W,k/t.W));
-            if(stack.Count>0)route.Enqueue(Terrain.Point(index%t.W,index/t.W));
+            if(stack.Count>0 && !t.Clear(P.Pos,stack.Peek(),5,Travel.Foot))route.Enqueue(Terrain.Point(index%t.W,index/t.W));
             while(stack.Count>0)route.Enqueue(stack.Pop());
         }
         while(route.TryPeek(out var point) && Vector2.Distance(P.Pos,point)<2.7f)route.Dequeue();
@@ -107,13 +107,19 @@ sealed class Pilot(Game game)
             if(P.Invuln<5 && P.Rest==0 && (delta.Length()<24 || S.Battle.Shots.Any(b=>b.Hostile && Vector2.Distance(b.Pos+b.Velocity*6,P.Pos)<16)))input.Pressed.Add(Shift);
             return;
         }
-        if(circle)Head(side+new Vector2(216,120)-P.Pos);
+        if(circle)Head(side+Terrain.Point(S.Land.Tiles.W/2,S.Land.Tiles.H/2)-P.Pos);
         else if(delta.Length()>9)Head(delta);
         input.Held.Add(Space);input.Held.Add(X);
-        if(!S.Land.Tiles.Clear(P.Pos,mob.Pos))Walk(mob.Pos);
+        bool path=!Room.Outside && !S.Land.Tiles.Clear(P.Pos,mob.Pos,5,Travel.Foot);
+        if(path)
+        {
+            input.Held.Clear();
+            Walk(mob.Pos);
+        }
+        else if(!S.Land.Tiles.Clear(P.Pos,mob.Pos))Walk(mob.Pos);
         if(P.Hp<=P.Bag.MaxHp-4 && P.Salves>0)input.Pressed.Add(R);
         bool incoming=S.Battle.Shots.Any(b=>b.Hostile && Vector2.Distance(b.Pos+b.Velocity*6,P.Pos)<16);
-        if(P.Invuln<5 && P.Rest==0 && (delta.Length() is >36 and <62 || mob.Boss && delta.Length()<24 || incoming))
+        if(!path && P.Invuln<5 && P.Rest==0 && (delta.Length() is >36 and <62 || mob.Boss && delta.Length()<24 || incoming))
             input.Pressed.Add(Shift);
     }
     static int Switch(Trial trial)
@@ -189,7 +195,7 @@ sealed class Pilot(Game game)
                 else if(P.Cooldown==0){input.Held.Add(Up);input.Held.Add(X);}
                 break;
             default:
-                Vector2 line=target+new Vector2(0,25);
+                Vector2 line=target+new Vector2(0,32);
                 if(Vector2.Distance(P.Pos,line)>4)Walk(line);
                 else if(P.Cooldown==0 && !S.Battle.Shots.Any(b=>b.Kind=="bomb"))
                 {input.Held.Add(Up);input.Held.Add(X);}

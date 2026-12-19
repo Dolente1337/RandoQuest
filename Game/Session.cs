@@ -125,7 +125,7 @@ sealed partial class Session
         {
             if(r.Task=="boss")
             {
-                Battle.Spawn(17+r.Dungeon,Terrain.Point(13,6)); Sfx(Sound.Boss);
+                Battle.Spawn(17+r.Dungeon,center-new Vector2(0,16)); Sfx(Sound.Boss);
             }
             else if(r.Task=="fight")
             {
@@ -165,6 +165,7 @@ sealed partial class Session
         {
             if(d.Kind=="mirror")return !Bag.Has("bell")?"REST AT BEACON":
                 Hero.Active=="bell"?"REST    {Use}  RING DUSK BELL TO CROSS":"REST    {Bag}  EQUIP DUSK BELL TO CROSS";
+            if(d.Kind=="lift")return Accessible(d)?"RIDE LIFT TO "+World.Rooms[d.To].Label:"LIFT  /  RESTORE POWER IN G";
             if(!Accessible(d)) return "REQUIRES "+d.Gate.Missing(Bag);
             return World.Rooms[d.To].Label;
         }

@@ -148,7 +148,7 @@ sealed class Atlas
             var r=new Room(prefix+role,def.Name+" / "+role,outside.Region,outside.Layer,i,task,x,y);
             Rooms.Add(r.Id,r); nodes.Add(role,r);
             string kind=role switch{'I'=>"Beacon",'J' or 'K'=>"Secret",'C' or 'F' or 'G'=>"Seal",_=>"Chest"};
-            if(i!=10 || role!='I') Add(r,role=='A'?8:13,role=='A'?7:4,kind,task==""?"-":r.Flag);
+            if(i!=10 || role!='I') Add(r,role=='A'?8:role=='I'?Chambers.CenterX(i):13,role=='A'?7:4,kind,task==""?"-":r.Flag);
         }
         nodes['A'].Doors.Add(new(18,13,outside.Id,new(),"exit"));
         foreach(var (a,room) in nodes)
@@ -167,7 +167,12 @@ sealed class Atlas
                 'K'=>Tools[(i+4)%12]+"+"+key,
                 _=>"-"
             };
-            room.Doors.Add(new(13+12*dx,7+6*dy,next.Id,new(rule),b is 'J' or 'K'?"secret":"door"));
+            int cx=a=='I'?Chambers.CenterX(i):13,cy=a=='I'?Chambers.CenterY(i):7;
+            room.Doors.Add(new(cx+(cx-1)*dx,cy+(cy-1)*dy,next.Id,new(rule),b is 'J' or 'K'?"secret":"door"));
         }
+        var landing=nodes[Chambers.Style(i).Lift];
+        Rule power=new(nodes['G'].Flag);
+        nodes['A'].Doors.Add(new(20,8,landing.Id,power,"lift"));
+        landing.Doors.Add(new(6,10,nodes['A'].Id,power,"lift"));
     }
 }

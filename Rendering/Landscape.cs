@@ -28,7 +28,7 @@ sealed partial class Canvas
         var reg=Atlas.Regions[g.Room.Region];
         bool outside=g.Room.Outside, echo=g.Room.Layer==1, cave=g.Room.Cave;
         int accent=g.Room.Dungeon>=0?Atlas.Vaults[g.Room.Dungeon].Color:reg.Leaf;
-        int soil=outside?reg.Soil:Mix(0x252237,accent,cave?41:29);
+        int soil=outside?reg.Soil:cave?Mix(0x252237,accent,41):Chambers.Style(g.Room.Dungeon).Floor;
         int leaf=reg.Leaf, water=reg.Water, path=reg.Path;
         if(echo && outside)
         {
@@ -41,6 +41,7 @@ sealed partial class Canvas
         {
             int x=ix*16,y=iy*16,n=Noise(ix,iy);
             char tile=t[ix,iy];
+            if(tile=='_'){Box(x,y,16,16,0x0b0c1a);continue;}
             if(tile is 'a' or 'g' or 'l' or 'j')
             {
                 Chasm(t,ix,iy,tile,time,n);
@@ -48,7 +49,7 @@ sealed partial class Canvas
             }
             if(tile is '~' or '*' or '=' or '?' or '^' or 'u' or 'v' or 's' or 'w' or 'f' or 'L' or 'o')
             {
-                bool boiling=tile is 'f' or 'L' || reg.Biome=="lava" && tile=='~';
+                bool boiling=tile is 'f' or 'L' || g.Molten && tile=='~';
                 int w=boiling?0xb63b23:tile is 'u' or 's' or 'v' or 'w'?0x267ca2:outside?water:Mix(0x0d152b,accent,44);
                 int ripple=(int)(Sin(time*.05+iy*1.6+ix*.6)*2);
                 Box(x,y,16,16,w);

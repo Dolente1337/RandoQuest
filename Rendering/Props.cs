@@ -89,6 +89,25 @@ sealed partial class Canvas
             int x=d.X*16+8,y=d.Y*16+8;
             if(x<X-32||x>X+Width+32||y<Y-32||y>Y+Height+48)return;
             bool open=d.Gate.Ready(g.Bag);
+            if(d.Kind=="lift")
+            {
+                int rail=open?Gold:Muted;
+                Box(x-10,y-9,21,19,Ink);
+                for(int i=-8;i<=8;i+=4)
+                {
+                    Box(x+i,y-7,3,15,0x76504b);Box(x+i,y-7,1,14,0xb47d58);
+                }
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    Box(x+sign*10-1,y-22,3,31,Ink);
+                    for(int j=0;j<7;j++)Frame(x+sign*10-1,y-22+4*j,3,5,rail);
+                }
+                Box(x-10,y-23,21,3,rail);
+                Diamond(x,y-20,5,Ink);Diamond(x,y-20,3,open?Sea:Rose);
+                if(open){Light(x,y-20,22,Sea,64);Star(x,y-20,2,Paper);}
+                else Box(x-9,y,19,3,rail);
+                return;
+            }
             if(d.Kind=="mirror"){Beacon(x,y,t,g.Data.Beacons.Contains(r.Id));return;}
             if(d.Kind=="vault"||d.Kind=="cave")
             {

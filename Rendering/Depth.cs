@@ -36,7 +36,7 @@ sealed partial class Canvas
         {
             char tile=t[ix,iy];
             if(tile=='#' && !g.Room.Outside)continue;
-            if(tile is '#' or 'T' or 'i' or '%' or 'C' or 'D' or 'B' or 'I' or 'V' or 'F' or 'M' or 'Z' or 'R' or 'b' or 'P' or 'Q' or 'n' or 'N')
+            if(tile is 'p' or '#' or 'T' or 'i' or '%' or 'C' or 'D' or 'B' or 'I' or 'V' or 'F' or 'M' or 'Z' or 'R' or 'b' or 'P' or 'Q' or 'n' or 'N')
                 scene.Add((iy*16+8,ix*16+8,null));
         }
         foreach(var b in g.Land.Houses)scene.Add((b.Y*16+14,b.X*16+8,b));
@@ -67,7 +67,7 @@ sealed partial class Canvas
                 case Trial active:Mechanism(active,time);break;
                 case Hero p:
                     Player(p,time,t.At(p.Pos) is '*' or 'w');
-                    if(g.Room.Outside){Silhouette(p.Pos,true);under=true;}
+                    Silhouette(p.Pos,true);under=true;
                     break;
                 case Crossing span:
                     bool aimed=g.Hero.Active=="hook" && g.Battle.AimAt("hook")==span;
@@ -81,6 +81,7 @@ sealed partial class Canvas
                     int ix=x>>4,iy=y>>4,n=Noise(ix,iy);
                     switch(t[ix,iy])
                     {
+                        case 'p':Column(x,y,g.Room.Dungeon,time);break;
                         case 'T':
                             if(reg.Biome is "sand" or "lava")Cactus(x,y,leaf);
                             else if(reg.Biome=="snow")Pine(x,y,leaf);

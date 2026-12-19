@@ -112,63 +112,9 @@ static class Builder
                 if(r.Layer==1 && t[x,y]=='~' && (x%11==5 || y%9==4))t[x,y]='?';
             }
         }
-        else
-        {
-            bool boss=r.Task=="boss";
-            for(int y=0;y<t.H;y++)
-            for(int x=0;x<t.W;x++)
-            {
-                bool wall=x==0 || y==0 || x==26 || y==14;
-                int edge=Math.Min(x,26-x)+Math.Min(y,14-y);
-                if(wall || edge<(r.Cave?3+random.Pick(3):3))t[x,y]='#';
-                else if(x==2||y==2||x==24||y==12)t[x,y]='+';
-                else if((x==13 || y==7 || (x>=10 && x<=16 && y>=5 && y<=9)) && !r.Cave)t[x,y]=',';
-            }
-            if(!boss)
-            {
-                int pattern=r.Cave?(r.Region+2*r.Layer)%6:(r.Dungeon+r.GX*2+r.GY)%6;
-                for(int y=2;y<13;y++)
-                for(int x=3;x<24;x++)
-                {
-                    int dx=Math.Abs(x-13),dy=Math.Abs(y-7);
-                    if(dx<2 || dy<2)continue;
-                    bool obstacle=pattern switch
-                    {
-                        0=>dx==8 && dy>=3,1=>dx>8 && dy==4,2=>dx==6 && dy==4,
-                        3=>dx>7 && dy==5,4=>dx==9 && dy>=2,_=>dx>=9 && dy>=4
-                    };
-                    if(obstacle) t[x,y]=r.Cave?'%':pattern%2==0?'#':'~';
-                    if(r.Task=="fight" && !r.Cave)
-                    {
-                        bool cover=r.Dungeon switch
-                        {
-                            0 or 8=>dx==7 && dy is 2 or 3,
-                            1 or 5=>dx==3 && dy==4 || dx==7 && dy==2,
-                            2 or 6=>dx is 3 or 4 && dy==3,
-                            3 or 7=>dx==7 && dy is 3 or 4,
-                            _=>dx==3 && dy==3
-                        };
-                        if(cover)t[x,y]=r.Dungeon is 2 or 6?'~':'#';
-                        if(dx==5 && dy==3 && r.Dungeon is 1 or 4 or 9 or 10)t[x,y]='!';
-                    }
-                    if(r.Task=="" && dx==4 && dy>=3)t[x,y]='~';
-                }
-            }
-            if(r.Task=="gust")
-                foreach(var point in new Trial(r).Points)
-                    for(int i=-1;i<=1;i++)t[((int)point.X>>4)+i,(int)point.Y>>4]='j';
-            if(r.Task=="stone")
-                for(int y=5;y<10;y++)t[13,y]='#';
-            if(r.Task=="beam")
-                for(int x=9;x<=17;x++)if(x!=13)t[x,7]='+';
-            if(r.Task=="grow")
-                for(int x=9;x<=17;x++)t[x,8]=':';
-            foreach(var s in Sites(r)) Paint(s.X,s.Y,0,'+');
-            var formation=r.Cave?new[]{(10,6),(17,5),(13,9)}:r.Id.EndsWith(".H")?
-                new[]{(13,5),(9,6),(17,6),(8,9),(18,9)}:new[]{(13,6),(8,5),(18,9),(16,5),(9,9)};
-            foreach(var (x,y) in formation)spawns.Add(Terrain.Point(x,y));
-        }
+        else t=Chambers.Create(r,spawns);
         var paths=Passage.Build(r,t);
+        if(!r.Outside)Chambers.Outline(t);
         if(r.Outside)
         {
             var sites=Sites(r).ToArray();

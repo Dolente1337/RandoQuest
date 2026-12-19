@@ -58,7 +58,7 @@ static partial class Checks
                     Check((int)trial.Block.X>>4,(int)trial.Block.Y>>4);
                     Check((int)trial.Goal.X>>4,(int)trial.Goal.Y>>4);
                 }
-                else if(r.Task=="boss")Check(13,6);
+                else if(r.Task=="boss")Check(map.W/2,map.H/2-1);
                 else if(r.Task!="")
                     foreach(var point in trial.Points)
                     {

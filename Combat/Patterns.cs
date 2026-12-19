@@ -60,7 +60,7 @@ sealed partial class Battle
                         _=>-m.Aim
                     };
                     if(m.Core==Vector2.Zero || !map.Fits(m.Pos+m.Core*33))
-                        m.Core=Dir(new Vector2(216,120)-m.Pos);
+                        m.Core=Dir(Terrain.Point(map.W/2,map.H/2)-m.Pos);
                     Burst(m.Pos+m.Core*18,0xffcc66,9);Play?.Invoke(Sound.Clang);
                 }
                 m.Velocity=Vector2.Zero;return;
@@ -123,7 +123,7 @@ sealed partial class Battle
             case 21:
                 if(t%9==0){Shot(t*.058f);Shot(t*.058f+PI);}
                 if(rage && t%85==0) Fan(1);
-                v=Dir(new Vector2(216,120)-m.Pos)+Angle(t*.03f);
+                v=Dir(Terrain.Point(map.W/2,map.H/2)-m.Pos)+Angle(t*.03f);
                 break;
             case 22:
                 if(t%144<75) v=f*1.38f;
@@ -148,7 +148,7 @@ sealed partial class Battle
                 v=Charge(197,34);
                 if(t%55==0)
                 {
-                    for(int j=0;j<7;j++) Shots.Add(new(new(39+j*57+(t%2)*18,28),new(0,1.57f),138,3,"ice",true));
+                    for(int j=0;j<7;j++) Shots.Add(new(new(61+j*(map.W*16-122)/6+(t%2)*12,56),new(0,1.57f),138,3,"ice",true));
                 }
                 break;
             case 26:

@@ -14,108 +14,96 @@ sealed partial class Canvas
             Line(x1,y1,x2,y2,c);Diamond(x1,y1,2,c);
         }
     }
+    void Column(int x,int y,int n,int t)
+    {
+        int col=n<0?Muted:Chambers.Style(n).Trim;
+        int shade=Dark(col,127),lit=Bright(col,52);
+        Shadow(x+3,y+4,13,5);
+        Box(x-8,y-7,17,14,Ink);Box(x-7,y-6,15,11,shade);
+        Box(x-6,y-5,13,8,col);
+        Box(x-6,y-24,13,26,Ink);Box(x-5,y-23,11,24,shade);
+        for(int i=-4;i<=3;i+=3)Box(x+i,y-22,2,22,Dark(col,36+(i+4)*11));
+        Box(x-4,y-22,1,22,lit);
+        Box(x-8,y-26,17,7,Ink);Box(x-7,y-25,15,5,shade);
+        Box(x-7,y-25,15,2,lit);Box(x-6,y-26,13,1,col);
+        if(n is 0 or 8)
+        {
+            for(int j=0;j<20;j++)
+            {
+                int u=x+(int)(6*Sin(j*.3));
+                Dot(u,y-25+j,0x82bd5c);
+                if(j%4==0)Oval(u-1,y-25+j,2,1,0x4ca060);
+            }
+            Diamond(x+4,y-25,3,0xfe8f8c);Dot(x+4,y-26,White);
+        }
+        else
+        {
+            Diamond(x,y-16,4,Ink);Diamond(x,y-16,3,col);
+            Dot(x,y-17,Paper);
+        }
+    }
+    void Sconce(int x,int y,int n,int t,int accent)
+    {
+        Box(x-4,y,9,5,Ink);Box(x-3,y+1,7,1,accent);
+        Box(x-2,y+3,5,4,Dark(accent,96));
+        if(n is 0 or 8)
+        {
+            for(int j=-1;j<=1;j++)
+            {
+                Line(x,y,x+j*6,y+11,0x659759);
+                Oval(x+j*5,y+7,3,2,0x539a70);Dot(x+j*5,y+6,0xc0e77b);
+            }
+        }
+        else if(n is 3 or 9 or -1)
+        {
+            Diamond(x,y-6,6,Dark(accent,103));Diamond(x-1,y-7,4,accent);
+            Star(x-2,y-9,2,Paper);
+        }
+        else if(n==7)
+        {
+            Oval(x,y-4,5,5,0xe5d5c6);Box(x-3,y-2,7,4,0xc4a390);
+            Box(x-3,y-5,2,3,Ink);Box(x+1,y-5,2,3,Ink);Dot(x,y-2,Ink);
+        }
+        else
+        {
+            int u=(int)(Sin(x+t*.14)*2);
+            Oval(x,y-4,4,5,accent);Line(x,y-5,x+u,y-12,accent);
+            Oval(x+u,y-7,2,4,accent);Oval(x,y-3,2,3,Paper);Dot(x+u,y-13-t/6%5,accent);
+        }
+        Light(x,y-3,44+t/7%3,accent,72);
+    }
     public void Temple(Session g,int t)
     {
-        Room r=g.Room;
-        int n=r.Dungeon;
-        int accent=n>=0?Atlas.Vaults[n].Color:Atlas.Regions[r.Region].Leaf;
-        int carving=Mix(0x302a40,accent,51);
-        if(n>=0 && r.Task is ("boss" or ""))
+        var map=g.Land.Tiles;
+        int n=g.Room.Dungeon;
+        int accent=n>=0?Atlas.Vaults[n].Color:Atlas.Regions[g.Room.Region].Leaf;
+        if(g.Room.Task=="boss")
         {
-            Engraving(216,120,r.Task=="boss"?74:44,carving,n%5+5,0);
-            Engraving(216,120,38,carving,n%5+5,t);
-            Engraving(216,120,31,carving,n%5+5,-t);
-            Diamond(216,120,15,carving);Diamond(216,120,12,Dark(carving,68));
-            Diamond(216,120,6,carving);
+            int cx=map.W*8,cy=map.H*8;
+            int carving=Mix(Chambers.Style(n).Floor,accent,51);
+            Engraving(cx,cy,85,carving,n%5+5,0);
+            Engraving(cx,cy,49,carving,n%5+5,t);
+            Engraving(cx,cy,43,carving,n%5+5,-t);
+            Diamond(cx,cy,15,carving);Diamond(cx,cy,12,Dark(carving,68));
+            Diamond(cx,cy,6,carving);
         }
-        foreach(int sign in new[]{-1,1})
+        for(int j=0;j<map.H;j++)
+        for(int i=0;i<map.W;i++)
         {
-            int side=216+sign*185;
-            switch(n)
+            int x=i*16,y=j*16;
+            if(map[i,j]=='#' && map.Walk(i,j+1))
             {
-                case 0:case 8:
-                    for(int i=0;i<13;i++)
-                    {
-                        int y=26+i*15,x=side-sign*(int)(8+8*Sin(i));
-                        int col=n==0?0x587743:0x39847c;
-                        Line(side,y-13,x,y+1,col);Oval(x,y,5,3,Dark(col,48));Oval(x-2,y-2,4,2,col);
-                        if(i%3==0)Diamond(x-2,y-3,2,i%2==0?Rose:Paper);
-                    }
-                    break;
-                case 1:case 5:
-                    for(int i=0;i<10;i++)
-                    {
-                        int x=side-sign*(i%2*4),y=29+i*20;
-                        Frame(x-4,y-8,9,16,Dark(accent,124));Frame(x-3,y-7,7,14,Dark(accent,151));
-                        Box(x-1,y+1,3,12,Dark(accent,116));
-                    }
-                    break;
-                case 2:case 6:
-                    for(int j=0;j<7;j++)
-                    {
-                        int y=28+j*29;
-                        for(int i=0;i<25;i++)
-                        {
-                            int wave=(int)(Sin(t*.05+i*.39)*2);
-                            Dot(side-sign*(i-7),y+wave,Dark(accent,66));
-                            Dot(side-sign*(i-7),y+wave+4,Dark(accent,97));
-                        }
-                    }
-                    break;
-                case 3:case 7:
-                    for(int y=32;y<220;y+=40)
-                    {
-                        var k=n==3?Dark(accent,82):0xb3a7ae;
-                        if(n==3)
-                        {
-                            for(int l=0;l<=4;l++)Line(side,y,side-sign*(l*4),y+28-l*6,k);
-                            Line(side,y+17,side-sign*12,y+7,k);
-                        }
-                        else
-                        {
-                            Oval(side,y,6,5,k);Box(side-3,y+3,7,4,k);
-                            Box(side-4,y-1,3,3,Ink);Box(side+2,y-1,3,3,Ink);
-                            Dot(side,y+5,Ink);
-                        }
-                    }
-                    break;
-                case 4:case 9:case 10:
-                    for(int j=0;j<5;j++)
-                    {
-                        int y=47+j*36;
-                        if(j==2)continue;
-                        Diamond(side,y,9,Dark(accent,92));Diamond(side,y,7,Dark(accent,168));
-                        Star(side,y,3,accent);Light(side,y,28,accent,38);
-                    }
-                    break;
-                default:
-                    for(int j=0;j<8;j++)
-                    {
-                        int x=side+Noise(j,side)%12,y=26+j*26;
-                        Diamond(x,y,6,Dark(accent,48));Diamond(x-1,y-2,3,Bright(accent,74));
-                    }
-                    break;
+                Shade(x,y+15,16,5,Ink,97);Shade(x,y+20,16,3,Ink,37);
+                if((i+2*j)%5==1 && map[i,j+1]!='+' && map[i-1,j]=='#' && map[i+1,j]=='#')
+                    Sconce(x+8,y+7,n,t,accent);
             }
-        }
-        if(n<0)return;
-        for(int x=72;x<410;x+=48)
-        {
-            if(Abs(x-216)<29)continue;
-            int len=Noise(x,n)%9+13;
-            if(n is 0 or 3 or 8)
-            {
-                for(int j=0;j<len;j++)
+            if(map[i,j]==':' && n>=0)
+                for(int l=1;l<16;l+=4)
                 {
-                    int u=x+(int)(4*Sin(j*.3+t*.035));
-                    Dot(u,13+j,accent);
-                    if(j%5==1)Oval(u+1,13+j,2,1,Dark(accent,61));
+                    int h=Noise(i+l,j)%8+4;
+                    Line(x+l,y+13,x+l+(int)(2*Sin(t*.06+l)),y+13-h,0x66ae63);
+                    Oval(x+l+1,y+12-h,2,1,0xafe08a);
                 }
-            }
-            else
-            {
-                Box(x-6,9,13,len,Dark(accent,85));Box(x-5,10,1,len-2,Dark(accent,17));Box(x+4,10,1,len-2,Dark(accent,17));
-                Diamond(x,8+len,6,Dark(accent,85));Diamond(x,5+len,3,accent);Dot(x,5+len,White);
-            }
         }
     }
 }
