@@ -10,11 +10,13 @@ sealed partial class Game
         c.Clear(Deep);
         if(Live!=null && Mode!=Screen.End) Playfield(c,Live);
         else c.Panorama(Time,Mode==Screen.End);
-        if(Mode is Screen.Setup or Screen.Pause or Screen.Confirm or Screen.Pack or Screen.Guide or Screen.Map)
+        if(Mode is Screen.Setup or Screen.Pause or Screen.Confirm or Screen.Pack or Screen.Guide or Screen.Map or Screen.Controls or Screen.Options)
             c.Shade(0,0,Width,Height,Deep,164);
         switch(Mode)
         {
             case Screen.Title:Title(c);break;
+            case Screen.Options:OptionPage(c);break;
+            case Screen.Controls:BindingPage(c);break;
             case Screen.Setup:SettingsPage(c);break;
             case Screen.Confirm:
                 c.Card(57,92,318,86,Gold);
@@ -24,19 +26,22 @@ sealed partial class Game
             case Screen.Talk:
                 c.Card(15,167,402,93,Gold);
                 c.Text(Speaker,30,179,Gold);
-                c.Wrap(Speech,30,195,62,Paper,11);
-                c.Text(Topic,30,243,Sea);c.Right("E >",402,243,Paper);break;
+                c.Wrap(Labels(Speech),30,195,62,Paper,11);
+                c.Text(Labels(Topic),30,243,Sea);c.Right(Key(Act.Interact)+" >",402,243,Paper);break;
             case Screen.Guide:Guide(c);break;
             case Screen.Pack:Pack(c,Live!);break;
             case Screen.Pause:PausePage(c,Live!);break;
             case Screen.Map:MapPage(c,Live!);break;
             case Screen.End:End(c,Live!);break;
         }
-        if(ToastTime>0 && Mode is Screen.Play or Screen.Pause or Screen.Map)
+        if(menuAge<6 && Mode is Screen.Pause or Screen.Controls or Screen.Pack or Screen.Options or Screen.Map)
+            c.Shade(0,0,Width,Height,Deep,(6-menuAge)*15);
+        if(ToastTime>0 && Mode is Screen.Play or Screen.Pause or Screen.Map or Screen.Controls or Screen.Options or Screen.Pack)
         {
             int y=Mode==Screen.Play?56:245;
-            int w=Min(421,Toast.Length*6+18);
-            c.Card(216-w/2,y,w,19,Sea); c.Center(Short(Toast,66),y+6,Paper);
+            string toast=Labels(Toast);
+            int w=Min(421,toast.Length*6+18);
+            c.Card(216-w/2,y,w,19,Sea); c.Center(Short(toast,66),y+6,Paper);
         }
         if(Fade>0 && Mode==Screen.Play && Live!=null)
         {
@@ -53,7 +58,7 @@ sealed partial class Game
         var fight=g.Battle;
         var t=g.Land.Tiles;
         t.Camera(c,g.Focus);
-        if(fight.Shake>0){c.X+=fight.Shake%4-2;c.Y+=fight.Shake%3-1;}
+        if(Keys.Shake && fight.Shake>0){c.X+=fight.Shake%4-2;c.Y+=fight.Shake%3-1;}
         c.Ground(g,Time);
         if(!g.Room.Outside)c.Temple(g,Time);
         if(g.Puzzle is {Push:false})c.Mechanism(g.Puzzle,Time);
@@ -112,17 +117,17 @@ sealed partial class Game
             
             if(trial.Tool!="" && trial.Tool!=p.Active)
             {
-                string equip="EQUIP "+Catalog.Name(trial.Tool)+"  [TAB]";
-                s=equip.Length+trial.Hint.Length<=64?equip+"   /   "+trial.Hint:equip+"   /   X  USE TOOL";
+                string equip="EQUIP "+Catalog.Name(trial.Tool)+"  [{Bag}]";
+                s=equip.Length+trial.Hint.Length<=64?equip+"   /   "+trial.Hint:equip+"   /   {Use}  USE TOOL";
             }
-            c.Box(0,30,Width,14,Ink);c.Center(Short(s,71),34,Gold);
+            c.Box(0,30,Width,14,Ink);c.Center(Short(Labels(s),71),34,Gold);
         }
         var near=g.Nearby();
         var span=g.Obstruction();
         if(!p.Airborne && (near!=null || span!=null && g.Puzzle==null))
         {
-            string s=near!=null?"[E] "+g.Prompt(near):span!.Shape.Hint;
-            s=Short(s,66);
+            string s=near!=null?"[{Interact}] "+g.Prompt(near):span!.Shape.Hint;
+            s=Short(Labels(s),66);
             int y=(p.Pos.Y-Max(0,Min(p.Pos.Y-120,t.H*16-240)))>199?211:242;
             c.Card(206-s.Length*3,y,s.Length*6+20,19,Gold);
             c.Center(s,y+6,Paper);
@@ -146,16 +151,16 @@ sealed partial class Game
         c.Box(105,4,22,21,Cloth);
         c.Icon(p.Active,116,14);
         c.Text(Short(Catalog.Name(p.Active),15),132,6,Paper);
-        c.Text("X",100,5,Gold);
+        c.Text(Key(Act.Use),133,22,Gold);
         c.Box(134,18,76,3,Cloth);
         c.Box(134,18,Max(0,76-p.Cooldown*76/62),3,p.Cooldown>0?Muted:Sea);
         c.Diamond(230,10,4,Sea);c.Text(g.Bag["shard"]+"/"+g.Data.Config.Shards,239,7);
         c.Diamond(230,20,3,Gold);c.Text(g.Bag["boss"]+"/10",239,17);
-        c.Text("R "+p.Salves,282,7,Sea);
+        c.Text(Key(Act.Heal)+" "+p.Salves,282,7,Sea);
         c.Text(g.Room.Dungeon>=0?"K "+g.Bag["key"+g.Room.Dungeon]+"/2":"C "+g.Bag["copper"],282,17,Gold);
         if(g.Data.Config.Timer)c.Right(g.Data.Time(),421,6,Paper);
         else c.Right(g.Room.Layer==0?"DAY":"ECHO",421,6,Paper);
-        c.Right("M MAP  TAB BAG",421,17,Muted);
+        c.Right(Labels("{Map} MAP  {Bag} BAG"),421,17,Muted);
     }
 }
 sealed partial class Canvas

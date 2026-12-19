@@ -61,9 +61,9 @@ sealed partial class Battle
         if(P.Roll>0)P.Roll--;
         if(P.Buffer>0)P.Buffer--;
         if(P.RollBuffer>0)P.RollBuffer--;
-        if(input.Hit(Input.Q))Cycle(-1);
-        if(input.Hit(Input.C))Cycle(1);
-        if(input.Hit(Input.R) && P.Salves>0 && P.Hp<P.Bag.MaxHp)
+        if(input.Hit(Act.Previous))Cycle(-1);
+        if(input.Hit(Act.Next))Cycle(1);
+        if(input.Hit(Act.Heal) && P.Salves>0 && P.Hp<P.Bag.MaxHp)
         {
             P.Salves--;P.Hp=Math.Min(P.Bag.MaxHp,P.Hp+4);
             Burst(P.Pos,0x89f299,16);Play?.Invoke(Sound.Collect);
@@ -101,6 +101,7 @@ sealed partial class Battle
         Vector2 old=P.Pos;
         float pace=1.76f+P.Bag["spur"]*.16f;
         if(map.At(old) is 'w' or '*')pace*=.7f;
+        if(input.Is(Act.Walk))pace*=.55f;
         if(P.Carry)pace*=.74f;
         if(P.Swing>0)pace*=P.Slashing?.63f:.82f;
         float weight=v==Vector2.Zero?.63f:Vector2.Dot(P.Velocity,v)<0?.8f:.53f;
@@ -108,10 +109,10 @@ sealed partial class Battle
         if(P.Velocity.LengthSquared()<.003f)P.Velocity=Vector2.Zero;
         P.Pos=map.Move(old,P.Velocity);
         Footsteps(old);
-        bool item=input.Is(Input.X)||input.Is(Input.K);
-        if(item && P.Swing<5 && (!P.Carry || P.Active!="fist" || input.Hit(Input.X) || input.Hit(Input.K)))Use();
+        bool item=input.Is(Act.Use);
+        if(item && P.Swing<5 && (!P.Carry || P.Active!="fist" || input.Hit(Act.Use)))Use();
         if(P.Airborne)return;
-        if((P.Buffer>0 || input.Is(Input.Space)||input.Is(Input.Z)||input.Is(Input.J)) && P.Recovery==0 && P.Cast<8)
+        if((P.Buffer>0 || input.Is(Act.Attack)) && P.Recovery==0 && P.Cast<8)
         {
             P.Buffer=0;P.Swing=Hero.SwingLength;P.Recovery=20;P.SlashDir=P.Face;struck.Clear();
         }

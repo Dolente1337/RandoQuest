@@ -16,6 +16,7 @@ sealed class Save
     public int Salves {get;set;}
     public bool Revive {get;set;}
     public string Active {get;set;}="bow";
+    public string[] Quick {get;set;}={"bow","",""};
     public float X {get;set;}
     public float Y {get;set;}
     public long Frames {get;set;}

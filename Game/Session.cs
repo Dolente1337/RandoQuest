@@ -1,7 +1,7 @@
 using System.Numerics;
 namespace RandoQuest;
 
-enum Screen { Title, Setup, Confirm, Play, Talk, Pack, Map, Pause, Guide, End }
+enum Screen { Title, Setup, Confirm, Play, Talk, Pack, Map, Pause, Guide, End, Options, Controls }
 
 sealed partial class Game
 {
@@ -16,8 +16,9 @@ sealed partial class Game
     public Game(Store store)
     {
         Storage=store;
+        Keys=Bindings.Load(store.Root);
         string audio=Path.Combine(store.Root,"sound.txt");
-        if(File.Exists(audio) && File.ReadAllText(audio).Split() is [var m,var e] && int.TryParse(m,out int music) && int.TryParse(e,out int effects))
+        if(!File.Exists(Path.Combine(store.Root,"controls.json")) && File.Exists(audio) && File.ReadAllText(audio).Split() is [var m,var e] && int.TryParse(m,out int music) && int.TryParse(e,out int effects))
         { Music=Math.Clamp(music,0,10); Effects=Math.Clamp(effects,0,10); }
         for(int i=0;i<3;i++) Slots[i]=Storage.Load(i);
     }
@@ -36,7 +37,7 @@ sealed partial class Game
         if(resume==null)
         {
             Live.SaveNow();
-            if(intro) Say("THE SEA ABOVE","You are Mira, the keeper's daughter. For seventeen years the sea has hung above Wickfield. Free ten beacons, find three Celestial Keys and collect "+s.Shards+" shards. Speak to Ylva west of the beacon.","E  NEXT     M  MAP     ESC  HELP");
+            if(intro) Say("THE SEA ABOVE","You are Mira, the keeper's daughter. For seventeen years the sea has hung above Wickfield. Free ten beacons, find three Celestial Keys and collect "+s.Shards+" shards. Speak to Ylva west of the beacon.","{Interact}  NEXT     {Map}  MAP     {Pause}  MENU");
         }
     }
     public void LoseFocus()
@@ -69,6 +70,8 @@ sealed partial class Session
         game=parent; Run=run;
         Data=resume??new(){Config=World.Config,Pack=run.Start.Copy()};
         Hero.Bag=Data.Pack;
+        if(Data.Quick is not {Length:3} || Data.Quick.Any(a=>a==null || a!="" && (!Catalog.Items.TryGetValue(a,out var item) || item.Kind!="active")))
+            Data.Quick=new[]{"bow","",""};
         if(resume!=null)
         {
             Hero.Hp=Math.Clamp(Data.Health,1,Bag.MaxHp);
@@ -161,7 +164,7 @@ sealed partial class Session
         if(site is Door d)
         {
             if(d.Kind=="mirror")return !Bag.Has("bell")?"REST AT BEACON":
-                Hero.Active=="bell"?"REST    X  RING DUSK BELL TO CROSS":"REST    TAB  EQUIP DUSK BELL TO CROSS";
+                Hero.Active=="bell"?"REST    {Use}  RING DUSK BELL TO CROSS":"REST    {Bag}  EQUIP DUSK BELL TO CROSS";
             if(!Accessible(d)) return "REQUIRES "+d.Gate.Missing(Bag);
             return World.Rooms[d.To].Label;
         }
@@ -183,13 +186,13 @@ sealed partial class Session
             {
                 Hero.Heal(); Data.Beacons.Add(Room.Id); Data.Anchor=Room.Id;
                 Sfx(Sound.Bell);
-                game.Notify(Bag.Has("bell")?"SAVED  /  EQUIP THE DUSK BELL AND PRESS X HERE":"SAVED  /  FIND THE BELL TO SWITCH WORLDS");
+                game.Notify(Bag.Has("bell")?"SAVED  /  EQUIP THE DUSK BELL AND PRESS {Use} HERE":"SAVED  /  FIND THE BELL TO SWITCH WORLDS");
                 SaveNow();return;
             }
             if(!Accessible(d))
             {
                 Sfx(Sound.Denied);
-                game.Say(World.Rooms[d.To].Label,"You need "+d.Gate.Missing(Bag)+".","H  BEACON HINT");
+                game.Say(World.Rooms[d.To].Label,"You need "+d.Gate.Missing(Bag)+".","{Hint}  BEACON HINT");
                 return;
             }
             Sfx(Sound.Open);
@@ -235,10 +238,10 @@ sealed partial class Session
         if(check.Kind=="Villager")
         {
             Region a=Atlas.Regions[Room.Region];
-            game.Say(a.Speaker,Room.Layer==0?a.Story:a.Echo,fresh?"RECEIVED   "+label:"H  SHOW A REACHABLE GOAL");
+            game.Say(a.Speaker,Room.Layer==0?a.Story:a.Echo,fresh?"RECEIVED   "+label:"{Hint}  SHOW A REACHABLE GOAL");
         }
         else if(fresh && item.Kind!="loot")
-            game.Say(label,item.Info,item.Kind=="active"?"Q / C  SWITCH     X  USE":"SAVED");
+            game.Say(label,item.Info,item.Kind=="active"?"{Previous} / {Next}  SWITCH     {Use}  USE":"SAVED");
     }
     public void Warp(string id)
     {
@@ -298,7 +301,7 @@ sealed partial class Session
         bool used=false;
         if(Puzzle!=null)
         {
-            if(input.Hit(Input.H)){ResetTrial();game.Notify("PUZZLE RESET",55);}
+            if(input.Hit(Act.Hint)){ResetTrial();game.Notify("PUZZLE RESET",55);}
             used=Puzzle.Update(Battle,input);
         }
         if(!Room.Outside && Room.Task!="" && !Bag.Has(Room.Flag) && (Puzzle?.Done??(Battle.Mobs.Count==0)))
@@ -313,6 +316,6 @@ sealed partial class Session
             }
             SaveNow(); return;
         }
-        if(!Hero.Airborne && Hero.Roll==0 && !used && (input.Hit(Input.E)||input.Hit(Input.Enter)) && Nearby() is Site site) Interact(site);
+        if(!Hero.Airborne && Hero.Roll==0 && !used && input.Hit(Act.Interact) && Nearby() is Site site) Interact(site);
     }
 }

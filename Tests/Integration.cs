@@ -7,7 +7,7 @@ static partial class Checks
     static Input Key(int key) => new(){Pressed={key}};
     public static void EnglishStart(Game game)
     {
-        Expect(game.Mode==Screen.Title && game.TitleLabels().SequenceEqual(new[]{"STANDARD CAMPAIGN","NEW SEED","HOW TO PLAY","QUIT"}),"English title");
+        Expect(game.Mode==Screen.Title && game.TitleLabels().SequenceEqual(new[]{"STANDARD CAMPAIGN","NEW SEED","HOW TO PLAY","SETTINGS","QUIT"}),"English title");
         game.Tick(Key(Enter));
         Expect(game.Mode==Screen.Setup && Game.SetupNames[game.Choice]=="BEGIN JOURNEY","English setup");
         game.Tick(Key(Enter));
@@ -25,6 +25,7 @@ static partial class Checks
         {
             Store store=new(path);
             Game game=new(store);
+            BindingChecks(new Store(Path.Combine(path,"preferences")));
             EnglishStart(game);
             var s=game.Live!;
             var p=s.Hero;

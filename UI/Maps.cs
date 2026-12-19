@@ -37,7 +37,7 @@ sealed partial class Game
             }
             int dungeon=Array.IndexOf(g.World.Locations,Atlas.Field(MapRegion,MapLayer));
             c.Center(dungeon<0?"GREEN DIAMOND  /  ACTIVE BEACON":Atlas.Vaults[dungeon].Name,211,Gold);
-            c.Center("ARROWS  SELECT   E  TRAVEL   Q / C  LAYER",225,Paper);
+            c.Center(Labels("{Interact}  TRAVEL   {Previous} / {Next}  LAYER"),225,Paper);
         }
         else
         {
@@ -89,6 +89,6 @@ sealed partial class Game
                 c.Center("GOLD  ITEM LEFT    GREEN  VISITED    RED LETTER  BOSS",220,Gold);
             }
         }
-        c.Center("TAB  SWITCH MAP      M  CLOSE",242,Muted);
+        c.Center(Labels("{Bag}  SWITCH MAP      {Map}  CLOSE"),242,Muted);
     }
 }

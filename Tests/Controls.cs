@@ -1,0 +1,43 @@
+using static RandoQuest.Input;
+namespace RandoQuest;
+
+static partial class Checks
+{
+    static void BindingChecks(Store store)
+    {
+        Game game=new(store);
+        Input Click(int x,int y)=>new(){Click=1,MouseX=x,MouseY=y};
+        void ClickKey(int j,int x=160)=>game.Tick(Click(x,55+j*14));
+        void Press(int k)=>game.Tick(Key(k));
+        Expect(game.Keys.Valid(),"Duplicate defaults");
+        game.Tick(Click(150,207));Press(Enter);
+        Expect(game.Mode==Screen.Controls,"Controls entry");
+        ClickKey(4);Press(X);Press(Enter);
+        Expect(game.Key(Act.Attack)=="X" && game.Key(Act.Use)=="SPACE","Swap");
+        ClickKey(6);Press(5);
+        var saved=new Game(store);
+        Expect(saved.Key(Act.Interact)=="B" && saved.Key(Act.Use)=="SPACE","Binding persistence");
+        saved.Tick(Key(E));Expect(saved.Mode==Screen.Title,"Old action still active");
+        saved.Tick(Key(5));Expect(saved.Mode==Screen.Setup,"Remapped confirm");
+        game.Tick(Click(195,40));ClickKey(1);Press(Bindings.Pad+14);Press(5);
+        Expect(game.Keys.Valid() && Bindings.Load(store.Root).Find(Bindings.Pad+14).Row==1,"Pad swap");
+        Input pad=new(){Layout=game.Keys};
+        pad.ReadPad(1<<14,0,0,0,0,false,false);
+        Expect(pad.Vertical==1 && pad.Move.Y==1,"Remapped d-pad");
+        pad.ClearEdges();pad.Held.Clear();
+        pad.ReadPad(1<<2,24500,0,0,-28000,true,false);
+        Expect(pad.Move.X is >.4f and <1 && pad.Aim.Y<-.5f && pad.Hit(Act.Slot1) && !pad.Hit(Act.Attack),"Analog and chord");
+        game.Tick(Click(55,231));Press(Esc);Press(Esc);
+        Expect(game.Mode==Screen.Title && game.Key(Act.Interact)=="E" && Bindings.Load(store.Root).Valid(),"Restore");
+        game.Start(new(),null,false);
+        game.Live!.Hero.Pickup("hook");Press(Tab);
+        game.Choice=Array.FindIndex(game.Owned(),a=>a.Id=="hook");
+        Press(31);Press(Tab);Press(31);
+        Expect(game.Live.Hero.Active=="hook" && store.Load(0)!.Quick[1]=="hook","Quick slots");
+        Press(Esc);game.Tick(Click(90,139));Press(S);Press(D);Press(Esc);
+        Expect(game.Mode==Screen.Pause && new Game(store).Music==6,"Pause settings");
+        File.WriteAllText(Path.Combine(store.Root,"controls.json"),"{");
+        Expect(Bindings.Load(store.Root).Valid(),"Damaged preferences");
+        Console.WriteLine("Mouse selection, key and pad swaps, analog aim, navigation, quick slots and settings OK.");
+    }
+}

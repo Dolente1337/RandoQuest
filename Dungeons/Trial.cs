@@ -28,21 +28,21 @@ sealed class Trial
     public string Hint=>Task switch
     {
         "relay"=>"STAND ON 1 AND SHOOT 2, 3, 4 IN ORDER.",
-        "pairs"=>"FLIP RUNES WITH E. MATCH BOTH PAIRS.",
+        "pairs"=>"FLIP RUNES WITH {Interact}. MATCH BOTH PAIRS.",
         "step"=>"STEP IN ORDER   "+OrderText,
-        "aim"=>"SHOOT ALL TARGETS WITH YOUR BOW  [X]",
+        "aim"=>"SHOOT ALL TARGETS WITH YOUR BOW  [{Use}]",
         "race"=>"TOUCH EVERY PLATE IN 8 SEC   "+(Timer>0?$"{Timer/60f:F1}":""),
-        "push"=>"STAND BEHIND STONE. E PUSHES. H RESETS.",
-        "stone"=>Carried?"FACE THE PLATE AND SET THE STONE DOWN  [X]":"LIFT THE STONE WITH THE GAUNTLETS  [X]",
-        "flip"=>"E TOGGLES NEIGHBORS TOO. LIGHT ALL FOUR.",
-        "fuse"=>"BOMB EACH CRACK  [X]",
-        "veil"=>Show>0?"STEP IN ORDER  "+OrderText:"USE LENS WITH X TO REVEAL THE ORDER",
-        "ice"=>"HIT EVERY FLAME WITH THE FROST NEEDLE  [X]",
-        "gust"=>"GLIDE OVER EACH PLATE WITH THE CLOAK  [X]",
-        "chime"=>"SOUND THE DUSK BELL WITH X  "+OrderText,
-        "grow"=>"PLAY THE ROOT FLUTE WITH X  "+OrderText,
-        "beam"=>"E ROTATES. AIM INWARD AND FIRE THE SUN PRISM AT THE CENTER.",
-        "torch"=>"LIGHT THE TORCHES WITH THE EMBER WAND  [X]",
+        "push"=>"STAND BEHIND STONE. {Interact} PUSHES. {Hint} RESETS.",
+        "stone"=>Carried?"FACE THE PLATE AND SET THE STONE DOWN  [{Use}]":"LIFT THE STONE WITH THE GAUNTLETS  [{Use}]",
+        "flip"=>"{Interact} TOGGLES NEIGHBORS TOO. LIGHT ALL FOUR.",
+        "fuse"=>"BOMB EACH CRACK  [{Use}]",
+        "veil"=>Show>0?"STEP IN ORDER  "+OrderText:"USE LENS WITH {Use} TO REVEAL THE ORDER",
+        "ice"=>"HIT EVERY FLAME WITH THE FROST NEEDLE  [{Use}]",
+        "gust"=>"GLIDE OVER EACH PLATE WITH THE CLOAK  [{Use}]",
+        "chime"=>"SOUND THE DUSK BELL WITH {Use}  "+OrderText,
+        "grow"=>"PLAY THE ROOT FLUTE WITH {Use}  "+OrderText,
+        "beam"=>"{Interact} ROTATES. AIM INWARD AND FIRE THE SUN PRISM AT THE CENTER.",
+        "torch"=>"LIGHT THE TORCHES WITH THE EMBER WAND  [{Use}]",
         _=>""
     };
     public Trial(Room room)
@@ -142,7 +142,7 @@ sealed class Trial
                 return true;
             }
             var diff=Block-p.Pos;
-            if(diff.Length()<=25 && input.Hit(Input.E))
+            if(diff.Length()<=25 && input.Hit(Act.Interact))
             {
                 Vector2 v=Math.Abs(diff.X)>Math.Abs(diff.Y)?new(Math.Sign(diff.X),0):new(0,Math.Sign(diff.Y));
                 if(v==Vector2.Zero) v=Vector2.UnitX;
@@ -164,7 +164,7 @@ sealed class Trial
                 if(--Timer==0){Pair=-1;Reveal=0;}
                 return false;
             }
-            if(!input.Hit(Input.E))return false;
+            if(!input.Hit(Act.Interact))return false;
             int k=Array.FindIndex(Points,a=>Vector2.Distance(p.Pos,a)<20);
             if(k<0 || k==Pair || Lamps[k]==1)return false;
             fight.Play?.Invoke(Sound.Bell);
@@ -194,7 +194,7 @@ sealed class Trial
         {
             float dist=Vector2.Distance(p.Pos,Points[i]);
             if(dist<13) near=i;
-            bool pressed=dist<22 && input.Hit(Input.E);
+            bool pressed=dist<22 && input.Hit(Act.Interact);
             if(Task is "flip" or "beam")
             {
                 if(!pressed)continue;

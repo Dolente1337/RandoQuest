@@ -29,7 +29,7 @@ static unsafe class Host
             Console.WriteLine("SDL audio device "+mixer.Device);
             if(Environment.GetEnvironmentVariable("SDL_AUDIODRIVER")=="dummy") Sdl.Check(mixer.Device!=0);
         }
-        bool full=false;
+        bool full=false,integer=false;
         var clock=Stopwatch.StartNew();
         double last=0, step=1d/60, debt=step;
         while(!game.Quit)
@@ -40,8 +40,11 @@ static unsafe class Host
                 if(frames==0 && e.Type==0x200 && e.WindowEvent==13) game.LoseFocus();
                 if(e.Type==0x300 && e.Repeat==0)
                 {
-                    if(e.Key==Input.F11) SDL_SetWindowFullscreen(window,(full=!full)?0x1001u:0);
-                    else input.Pressed.Add(e.Key);
+                    input.Pressed.Add(e.Key);
+                }
+                if(e.Type==0x401)
+                {
+                    input.Click=e.Button;input.MouseX=e.X;input.MouseY=e.Y;
                 }
             }
             double now=clock.Elapsed.TotalSeconds;
@@ -50,17 +53,23 @@ static unsafe class Host
             input.Read();
             if(frames>0)
             {
-                if(frames is >90 and <=118)input.Held.Add(Input.Left);
-                if(frames==100)input.Pressed.Add(Input.Shift);
-                if(frames==65)input.Pressed.Add(Input.Space);
-                if(frames==36)input.Pressed.Add(Input.X);
+                if(frames is >90 and <=118)input.Held.Add(game.Keys.Keys[(int)Act.West][0]);
+                if(frames==100)input.Pressed.Add(game.Keys.Keys[(int)Act.Roll][0]);
+                if(frames==65)input.Pressed.Add(game.Keys.Keys[(int)Act.Attack][0]);
+                if(frames==36)input.Pressed.Add(game.Keys.Keys[(int)Act.Use][0]);
             }
             while(debt>=step)
             {
                 game.Tick(input);
-                input.Pressed.Clear();
+                input.ClearEdges();
                 debt-=step;
             }
+            if(full!=game.Keys.Fullscreen)
+            {
+                if(SDL_SetWindowFullscreen(window,game.Keys.Fullscreen?0x1001u:0)==0)full=!full;
+                else game.Keys.Fullscreen=full;
+            }
+            if(integer!=game.Keys.IntegerScale)SDL_RenderSetIntegerScale(renderer,(integer=!integer)?1:0);
             game.Draw(canvas);
             mixer.Pump();
             fixed(int* p=canvas.Pixels) Sdl.Check(SDL_UpdateTexture(tex,0,p,4*W)==0);

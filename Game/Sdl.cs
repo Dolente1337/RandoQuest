@@ -16,6 +16,9 @@ static unsafe class Sdl
         [FieldOffset(12)] public byte WindowEvent;
         [FieldOffset(13)] public byte Repeat;
         [FieldOffset(16)] public int Key;
+        [FieldOffset(16)] public byte Button;
+        [FieldOffset(20)] public int X;
+        [FieldOffset(24)] public int Y;
     }
     [StructLayout(LayoutKind.Sequential)]
     public struct AudioSpec
@@ -50,6 +53,7 @@ static unsafe class Sdl
     [DllImport(Lib)] public static extern int SDL_RenderCopy(nint renderer,nint texture,nint src,nint dst);
     [DllImport(Lib)] public static extern void SDL_RenderPresent(nint renderer);
     [DllImport(Lib)] public static extern int SDL_PollEvent(out Event e);
+    [DllImport(Lib)] public static extern nint SDL_GetScancodeName(int code);
     [DllImport(Lib)] public static extern byte* SDL_GetKeyboardState(out int n);
     [DllImport(Lib)] public static extern int SDL_SetClipboardText([MarshalAs(UnmanagedType.LPUTF8Str)]string s);
     [DllImport(Lib)] public static extern nint SDL_GetClipboardText();

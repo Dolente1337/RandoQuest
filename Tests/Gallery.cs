@@ -16,7 +16,10 @@ static partial class Checks
                 game.Time=190;game.Fade=0;game.Draw(c);
                 c.Dump(Path.Combine(path,label+".ppm"));
             }
-            Shot("title"); game.Mode=Screen.Setup; Shot("setup");
+            Shot("title");
+            game.Mode=Screen.Options; Shot("settings");
+            game.Mode=Screen.Controls; Shot("controls");
+            game.Mode=Screen.Setup; Shot("setup");
             game.Start(new());Shot("story");
             var live=game.Live!;
             game.Mode=Screen.Play; Shot("village");
