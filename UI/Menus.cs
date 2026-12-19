@@ -28,7 +28,7 @@ sealed partial class Game
         c.Center(save==null?"EMPTY":Short(save.Config.Seed,14)+"  "+save.Time(),142,Muted);
         var labels=TitleLabels();
         for(int k=0;k<labels.Length;k++) Row(c,134,153+k*16,164,labels[k],TitleOption==k);
-        c.Center(Labels("{Interact}  CONFIRM     {Fullscreen}  FULLSCREEN"),250,Paper,1,216,true);
+        c.Center(Labels("{Roll}  CONFIRM     {Fullscreen}  FULLSCREEN"),250,Paper,1,216,true);
     }
     void SettingsPage(Canvas c)
     {
@@ -36,7 +36,7 @@ sealed partial class Game
         c.Text("NEW RUN",52,26,Gold,2);c.Right("STANDARD  /  LOGIC ON",380,30,Sea);
         string[] values=SetupValues();
         for(int j=0;j<11;j++)Row(c,48,50+j*16,336,SetupNames[j],Choice==j,values[j]);
-        c.Center(Editing?"TYPE SEED   CTRL+V   ENTER   ESC":Labels("{Interact}  SELECT    {Pause}  BACK"),236,Muted);
+        c.Center(Editing?"TYPE SEED   CTRL+V   ENTER   ESC":Labels("{Roll}  SELECT    {Pause}  BACK"),236,Muted);
     }
     void PausePage(Canvas c,Session g)
     {
@@ -45,18 +45,18 @@ sealed partial class Game
         c.Text("SEED   "+g.Data.Config.Seed,75,54,Sea);
         for(int j=0;j<10;j++)
             Row(c,68,71+j*16,296,PauseNames[j],Choice==j,j is 4 or 5?">":"");
-        c.Center(Labels("{Interact}  CONFIRM     {Pause}  RESUME"),238,Muted);
+        c.Center(Labels("{Roll}  CONFIRM     {Pause}  RESUME"),238,Muted);
     }
     void Guide(Canvas c)
     {
         c.Card(25,11,382,248,Sea);
         c.TitleBar(43,25,342,"KEEPER'S GUIDE",Time);
-        string[] a={"{North} {West} {South} {East}","{Attack}","{Roll}","{Interact}","{Use}","{Previous} / {Next}","{Bag}","{Heal}","{Map}","{Hint}","{Pause} / {Save}"};
-        string[] b={"MOVE   /   "+Key(Act.Walk)+"  WALK","HOLD TO SLASH","ROLL THROUGH ATTACKS","TALK, OPEN, ACTIVATE","USE EQUIPPED TOOL","SWITCH TOOL","OPEN INVENTORY","USE HERBAL SALVE","MAP AND FAST TRAVEL","HINT OR RESET PUZZLE","MENU / SAVE"};
+        string[] a={"{North} {West} {South} {East}","{Attack}","{Roll}","{Roll}","{Use}","{Previous} / {Next}","{Bag}","{Heal}","{Map}","{Hint}","{Pause} / {Save}"};
+        string[] b={"MOVE   /   "+Key(Act.Walk)+"  WALK","HOLD TO SLASH","MOVE TO ROLL","STOP TO TALK OR OPEN","USE EQUIPPED TOOL","SWITCH TOOL","OPEN INVENTORY","USE HERBAL SALVE","MAP AND FAST TRAVEL","HINT OR RESET PUZZLE","MENU / SAVE"};
         for(int j=0;j<a.Length;j++)
         {c.Text(Short(Labels(a[j]),28),44,53+j*13,Sea);c.Text(b[j],222,53+j*13);}
         c.Wrap(Labels("Aim with {AimUp} {AimLeft} {AimDown} {AimRight}. Use {Use} to ring the Dusk Bell at a beacon. Set slots in your bag."),44,201,57,Muted,10);
-        c.Center(Labels("{Interact}  BACK"),240,Gold);
+        c.Center(Labels("{Roll}  BACK"),240,Gold);
     }
     void End(Canvas c,Session g)
     {
@@ -65,6 +65,6 @@ sealed partial class Game
         c.Wrap(Atlas.Vaults[10].Story,55,89,54,Sea);
         c.Wrap("Your father lets go. The sea falls as warm rain. Down at the docks, Ylva counts the boats. For the first time, there is a lantern for each one.",55,122,54);
         c.Center(g.Data.Time()+"   /   "+g.Data.Taken.Count+" FINDS   /   "+g.Data.Deaths+" FALLS",181,Gold);
-        c.Center("SEED "+g.Data.Config.Seed,195,Muted);c.Center(Labels("{Interact}  TITLE SCREEN"),214,Paper);
+        c.Center("SEED "+g.Data.Config.Seed,195,Muted);c.Center(Labels("{Roll}  TITLE SCREEN"),214,Paper);
     }
 }

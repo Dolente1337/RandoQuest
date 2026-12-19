@@ -27,20 +27,20 @@ sealed partial class Trial
     string BaseHint=>Task switch
     {
         "relay"=>"STAND ON 1 AND SHOOT 2, 3, 4 IN ORDER.",
-        "pairs"=>"FLIP RUNES WITH {Interact}. MATCH BOTH PAIRS.",
+        "pairs"=>"FLIP RUNES WITH {Roll}. MATCH BOTH PAIRS.",
         "step"=>"STEP IN ORDER   "+OrderText,
         "aim"=>"SHOOT ALL TARGETS WITH YOUR BOW  [{Use}]",
         "race"=>"TOUCH EVERY PLATE IN 8 SEC   "+(Timer>0?$"{Timer/60f:F1}":""),
-        "push"=>"STAND BEHIND STONE. {Interact} PUSHES. {Hint} RESETS.",
+        "push"=>"STAND BEHIND STONE. {Roll} PUSHES. {Hint} RESETS.",
         "stone"=>Carried?"FACE THE PLATE AND SET THE STONE DOWN  [{Use}]":"LIFT THE STONE WITH THE GAUNTLETS  [{Use}]",
-        "flip"=>"{Interact} TOGGLES NEIGHBORS TOO. LIGHT ALL FOUR.",
+        "flip"=>"{Roll} TOGGLES NEIGHBORS TOO. LIGHT ALL FOUR.",
         "fuse"=>"BOMB EACH CRACK  [{Use}]",
         "veil"=>Show>0?"STEP IN ORDER  "+OrderText:"USE LENS WITH {Use} TO REVEAL THE ORDER",
         "ice"=>"HIT EVERY FLAME WITH THE FROST NEEDLE  [{Use}]",
         "gust"=>"GLIDE OVER EACH PLATE WITH THE CLOAK  [{Use}]",
         "chime"=>"SOUND THE DUSK BELL WITH {Use}  "+OrderText,
         "grow"=>"PLAY THE ROOT FLUTE WITH {Use}  "+OrderText,
-        "beam"=>"{Interact} ROTATES. AIM INWARD AND FIRE THE SUN PRISM AT THE CENTER.",
+        "beam"=>"{Roll} ROTATES. AIM INWARD AND FIRE THE SUN PRISM AT THE CENTER.",
         "torch"=>"LIGHT THE TORCHES WITH THE EMBER WAND  [{Use}]",
         _=>""
     };
@@ -126,7 +126,18 @@ sealed partial class Trial
         fight.Play?.Invoke(Sound.Stone);
         return true;
     }
-    public bool Update(Battle fight,Input input)
+    public bool AtControl(Vector2 pos)
+    {
+        if(Priming || Done)return false;
+        return Task switch
+        {
+            "push"=>Vector2.Distance(Block,pos)<=25,
+            "pairs"=>Points.Any(v=>Vector2.Distance(pos,v)<20),
+            "beam" or "flip" when Circuit is not (0 or 5)=>Points.Any(v=>Vector2.Distance(pos,v)<22),
+            _=>false
+        };
+    }
+    public bool Update(Battle fight,bool interact)
     {
         if(Done)return false;
         if(Priming){Prime(fight);return false;}
@@ -143,7 +154,7 @@ sealed partial class Trial
                 return true;
             }
             var diff=Block-p.Pos;
-            if(diff.Length()<=25 && input.Hit(Act.Interact))
+            if(diff.Length()<=25 && interact)
             {
                 Vector2 v=Math.Abs(diff.X)>Math.Abs(diff.Y)?new(Math.Sign(diff.X),0):new(0,Math.Sign(diff.Y));
                 if(v==Vector2.Zero) v=Vector2.UnitX;
@@ -165,7 +176,7 @@ sealed partial class Trial
                 if(--Timer==0){Pair=-1;Reveal=0;}
                 return false;
             }
-            if(!input.Hit(Act.Interact))return false;
+            if(!interact)return false;
             int k=Array.FindIndex(Points,a=>Vector2.Distance(p.Pos,a)<20);
             if(k<0 || k==Pair || Lamps[k]==1)return false;
             fight.Play?.Invoke(Sound.Bell);
@@ -195,7 +206,7 @@ sealed partial class Trial
         {
             float dist=Vector2.Distance(p.Pos,Points[i]);
             if(dist<13) near=i;
-            bool pressed=dist<22 && input.Hit(Act.Interact);
+            bool pressed=dist<22 && interact;
             if(Task is "flip" or "beam")
             {
                 if(Circuit==0)pressed=HitAt(fight,Points[i]);

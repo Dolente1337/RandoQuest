@@ -48,7 +48,7 @@ static partial class Checks
             Tap(7);Expect(game.Mode==Screen.Pack,"Pad inventory");
             Axis(4,short.MaxValue);Tap(0);Axis(4,short.MinValue);
             Expect(game.Live.Data.Quick[1]=="bow" && game.Mode==Screen.Pack,"Trigger chord");
-            Tap(1);Tap(1);
+            Tap(1);Tap(0);
             Expect(game.Mode==Screen.Play && p.Roll>0,"Pad roll");
             Console.WriteLine("SDL virtual controller OK. Remap, menu, campaign, sticks, LT chord and roll.");
         }

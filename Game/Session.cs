@@ -37,7 +37,7 @@ sealed partial class Game
         if(resume==null)
         {
             Live.SaveNow();
-            if(intro) Say("THE SEA ABOVE","You are Nerelle, princess of the Shoal. Your father tied the sea to the sky to save Wickfield. Free ten beacons, find three Celestial Keys and "+s.Shards+" shards. Talk to Ylva by the beacon.","{Interact}  NEXT     {Map}  MAP     {Pause}  MENU");
+            if(intro) Say("THE SEA ABOVE","You are Nerelle, princess of the Shoal. Your father tied the sea to the sky to save Wickfield. Free ten beacons, find three Celestial Keys and "+s.Shards+" shards. Talk to Ylva by the beacon.","{Roll}  NEXT     {Map}  MAP     {Pause}  MENU");
         }
     }
     public void LoseFocus()
@@ -290,7 +290,10 @@ sealed partial class Session
             Data.Deaths++;Warp(Data.Anchor);
             game.Say("THE SEA LETS GO","You wake at your beacon. You keep all your finds and cleared rooms.");return;
         }
-        Battle.Tick(input);
+        bool action=input.Hit(Act.Roll) && input.Move.LengthSquared()<.04f && Hero.Roll==0 && !Hero.Airborne && Hero.Hurt==0;
+        bool operate=action && Puzzle?.AtControl(Hero.Pos)==true;
+        var site=action && !operate?Nearby():null;
+        Battle.Tick(input,operate || site!=null);
         if(Battle.Frozen)return;
         Vector2 look=Hero.Airborne?Hero.Pos:Hero.Pos+Hero.Velocity*4;
         Focus=Vector2.Lerp(Focus,look,Hero.Airborne || Hero.Roll>0?.39f:.24f);
@@ -308,7 +311,7 @@ sealed partial class Session
         if(Puzzle!=null)
         {
             if(input.Hit(Act.Hint)){ResetTrial();game.Notify("PUZZLE RESET",55);}
-            used=Puzzle.Update(Battle,input);
+            used=Puzzle.Update(Battle,operate);
         }
         if(!Room.Outside && Room.Task!="" && !Bag.Has(Room.Flag) && (Puzzle?.Done??(Battle.Mobs.Count==0)))
         {
@@ -322,6 +325,6 @@ sealed partial class Session
             }
             SaveNow(); return;
         }
-        if(!Hero.Airborne && Hero.Roll==0 && !used && input.Hit(Act.Interact) && Nearby() is Site site) Interact(site);
+        if(!Hero.Airborne && Hero.Roll==0 && !used && site!=null && Hero.Hurt==0) Interact(site);
     }
 }

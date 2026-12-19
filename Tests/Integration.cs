@@ -35,7 +35,11 @@ static partial class Checks
             s.Interact(gate);
             Expect(!s.Accessible(gate) && s.Room.Id==Atlas.Home,"Gate accepted missing item");
             var check=s.Room.Checks.First(c=>c.Kind=="Villager");
-            p.Arrive(check.Pos+new Vector2(0,16));game.Tick(Key(E));
+            p.Arrive(check.Pos+new Vector2(0,16));
+            game.Tick(new(){Held={D},Pressed={E}});
+            Expect(p.Roll>0 && !s.Data.Taken.Contains(check.Id),"Moving action must evade at a villager");
+            p.Arrive(check.Pos+new Vector2(0,16));game.Tick(Key(Shift));
+            Expect(p.Roll==0 && p.RollBuffer==0,"Standing action leaked a dodge");
             Expect(s.Data.Taken.Contains(check.Id) && p.Bag.Has(check.Item),"Pickup");
             int count=p.Bag[check.Item];s.Interact(check);Expect(count==p.Bag[check.Item],"Double pickup");
             game.Tick(Key(Enter)); p.Pickup("hook");p.Active="hook";

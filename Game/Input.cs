@@ -16,8 +16,8 @@ sealed unsafe class Input
     readonly HashSet<int> previousPad=new();
     readonly float[] axes=new float[8];
     nint pad;
-    public bool ControllerAccept=>PadHit(Act.Interact);
-    public bool ControllerCancel=>PadHit(Act.Roll) || PadHit(Act.Pause);
+    public bool ControllerAccept=>PadHit(Act.Roll);
+    public bool ControllerCancel=>PadHit(Act.Pause);
     bool PadHit(Act a)
     {
         var row=Layout.Keys[(int)a];
@@ -35,8 +35,8 @@ sealed unsafe class Input
         foreach(int k in Layout.Keys[(int)action])if(Is(k))return true;
         return false;
     }
-    public bool Accept=>Hit(Act.Interact)||Hit(Act.Attack);
-    public bool Cancel=>Hit(Act.Pause)||Hit(Act.Roll);
+    public bool Accept=>Hit(Act.Roll)||Hit(Act.Attack);
+    public bool Cancel=>Hit(Act.Pause);
     public int Vertical=>(Hit(Act.South)||Hit(Act.AimDown)?1:0)-(Hit(Act.North)||Hit(Act.AimUp)?1:0);
     public int Horizontal=>(Hit(Act.East)||Hit(Act.AimRight)?1:0)-(Hit(Act.West)||Hit(Act.AimLeft)?1:0);
     float Value(Act a,bool keysOnly=false)

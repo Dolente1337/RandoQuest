@@ -25,7 +25,7 @@ Both builds include the .NET runtime and work offline. Keep the Content folder a
 
 ## Controls
 
-Open **Settings → Controls** on the title screen or **Controls** in the pause menu. Select a key or button cell with the mouse, or move to it and confirm. Press the new key, button or stick direction. If another action uses that input, choose **Swap** or **Cancel**. Use the existing interact or pause binding to confirm or cancel a swap. While waiting for input, click Cancel, right-click or let the timer run out. Escape can itself be assigned.
+Open **Settings → Controls** on the title screen or **Controls** in the pause menu. Select a key or button cell with the mouse, or move to it and confirm. Press the new key, button or stick direction. If another action uses that input, choose **Swap** or **Cancel**. Use the existing roll / interact or pause binding to confirm or cancel a swap. While waiting for input, click Cancel, right-click or let the timer run out. Escape can itself be assigned.
 
 Switch between keyboard and controller using the tabs or the cycle buttons. Every action has a primary input on each device. Up to two additional keyboard inputs and one additional controller input can be assigned. Right-click a secondary cell or use the Hint action there to clear it. **Restore Defaults** resets both input layouts. Sound levels, fullscreen, integer pixel scaling and camera shake have their own settings. Changes apply immediately and are stored in `controls.json` next to your saves.
 
@@ -39,8 +39,7 @@ These are the default bindings.
 | Walk slowly | Hold Ctrl | Hold LT and press left stick while moving, or tilt the stick slightly |
 | Aim independently | Hold WASD and aim with arrow keys | Right stick |
 | Swing sword, hold to repeat | Space, Z or J | X |
-| Roll | Shift or L | B |
-| Open, talk, travel, activate | E or Enter | A |
+| Roll / interact / confirm | E, Shift or Enter | A |
 | Use equipped tool | X or K | Y |
 | Cycle tools | Q or C | LB or RB |
 | Inventory | Tab or I | Press left stick |
@@ -49,9 +48,11 @@ These are the default bindings.
 | Map | M | View |
 | Switch local and world maps | Tab or X on the map | Y |
 | Hint or reset puzzle | H | Press right stick |
-| Pause, volume, save and spoiler log | Esc | Menu |
+| Pause, volume, save and spoiler log | Esc | Menu or B |
 | Quick save | F5 | LT + Y |
 | Toggle fullscreen | F11 | LT + Menu |
+
+Hold a direction and press the shared action to roll, even beside a chest or door. Release movement to use a nearby prompt. In open space a standing roll goes in the direction you face. Old control profiles combine the previous action and dodge into one row. Check secondary bindings after upgrading.
 
 Highlight an active tool in the inventory and press a quick slot to assign it. Press that slot during play to equip the tool. Each save has its own three slots. With a controller, hold LT first and then press the second button.
 

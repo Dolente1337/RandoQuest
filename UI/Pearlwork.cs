@@ -127,7 +127,7 @@ sealed partial class Game
             c.Text(Key(Act.Slot1+j),x+7,223,Gold);
             if(g.Bag.Has(tool))c.Icon(tool,x+89,226);else c.Text("-",x+87,223,Muted);
         }
-        c.Center(Labels("SLOT TO ASSIGN    {Interact}  EQUIP    {Bag}  CLOSE"),245,Muted);
+        c.Center(Labels("SLOT TO ASSIGN    {Roll}  EQUIP    {Bag}  CLOSE"),245,Muted);
     }
     void HudBar(Canvas c,Session g)
     {

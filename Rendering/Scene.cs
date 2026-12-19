@@ -27,7 +27,7 @@ sealed partial class Game
                 c.Card(15,167,402,93,Gold);
                 c.Text(Speaker,30,179,Gold);
                 c.Wrap(Labels(Speech),30,195,62,Paper,11);
-                c.Text(Labels(Topic),30,243,Sea);c.Right(Key(Act.Interact)+" >",402,243,Paper);break;
+                c.Text(Labels(Topic),30,243,Sea);c.Right(Key(Act.Roll)+" >",402,243,Paper);break;
             case Screen.Guide:Guide(c);break;
             case Screen.Pack:Pack(c,Live!);break;
             case Screen.Pause:PausePage(c,Live!);break;
@@ -138,7 +138,7 @@ sealed partial class Game
         var span=g.Obstruction();
         if(!p.Airborne && (near!=null || span!=null && g.Puzzle==null))
         {
-            string s=near!=null?"[{Interact}] "+g.Prompt(near):span!.Shape.Hint;
+            string s=near!=null?"[{Roll}] "+(p.Stride>0?"STOP TO ACT   ":"")+g.Prompt(near):span!.Shape.Hint;
             s=Short(Labels(s),66);
             int y=(p.Pos.Y-Max(0,Min(p.Pos.Y-120,t.H*16-240)))>199?211:242;
             c.Card(206-s.Length*3,y,s.Length*6+20,19,Gold);

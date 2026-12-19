@@ -173,10 +173,11 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
                 break;
         }
     }
-    public void Tick(Input input)
+    public void Tick(Input input,bool interact=false)
     {
         if(input.Hit(Act.Attack)) P.Buffer=6;
-        if(input.Hit(Act.Roll)) P.RollBuffer=5;
+        if(interact)P.RollBuffer=0;
+        else if(input.Hit(Act.Roll))P.RollBuffer=5;
         Frozen=Stop>0;
         if(Frozen){Stop--;return;}
         Clock++;P.Landed=false;Used="";Blasts.Clear();

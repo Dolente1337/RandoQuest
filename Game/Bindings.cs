@@ -5,7 +5,7 @@ namespace RandoQuest;
 
 enum Act
 {
-    North,South,West,East,Attack,Roll,Interact,Use,Bag,Map,Pause,Previous,Next,
+    North,South,West,East,Attack,Roll,Use,Bag,Map,Pause,Previous,Next,
     Slot1,Slot2,Slot3,Heal,Hint,Save,Fullscreen,AimUp,AimDown,AimLeft,AimRight,Walk
 }
 
@@ -13,7 +13,7 @@ sealed class Bindings
 {
     public const int Pad=512,Chord=560;
     public static readonly string[] Names={
-        "MOVE UP","MOVE DOWN","MOVE LEFT","MOVE RIGHT","ATTACK","DODGE ROLL","INTERACT",
+        "MOVE UP","MOVE DOWN","MOVE LEFT","MOVE RIGHT","ATTACK","ROLL / INTERACT",
         "USE ITEM","INVENTORY","MAP","PAUSE","PREVIOUS ITEM","NEXT ITEM",
         "QUICK SLOT 1","QUICK SLOT 2","QUICK SLOT 3","HERBAL SALVE","HINT / RESET","SAVE",
         "FULLSCREEN","AIM UP","AIM DOWN","AIM LEFT","AIM RIGHT","WALK"
@@ -22,9 +22,9 @@ sealed class Bindings
     public static readonly int[][] Defaults={
         new[]{W,0,0,Pad+11,Pad+23},new[]{S,0,0,Pad+12,Pad+24},
         new[]{A,0,0,Pad+13,Pad+21},new[]{D,0,0,Pad+14,Pad+22},
-        new[]{Space,Z,J,Pad+2,0},new[]{Shift,L,229,Pad+1,0},new[]{E,Enter,0,Pad,0},
+        new[]{Space,Z,J,Pad+2,0},new[]{E,Shift,Enter,Pad,0},
         new[]{X,K,0,Pad+3,0},new[]{Tab,I,0,Pad+7,0},new[]{M,0,0,Pad+4,0},
-        new[]{Esc,0,0,Pad+6,0},new[]{Q,0,0,Pad+9,0},new[]{C,0,0,Pad+10,0},
+        new[]{Esc,0,0,Pad+6,Pad+1},new[]{Q,0,0,Pad+9,0},new[]{C,0,0,Pad+10,0},
         new[]{30,0,0,Chord+2,0},new[]{31,0,0,Chord+0,0},new[]{32,0,0,Chord+1,0},
         new[]{R,0,0,Pad+29,0},new[]{H,0,0,Pad+8,0},new[]{F5,0,0,Chord+3,0},
         new[]{F11,0,0,Chord+6,0},new[]{Up,0,0,Pad+27,0},new[]{Down,0,0,Pad+28,0},
@@ -52,12 +52,33 @@ sealed class Bindings
         }
         return true;
     }
+    bool Upgrade()
+    {
+        if(Keys?.Length==Actions.Length+1)
+        {
+            if(Keys.Any(k=>k==null || k.Length!=5))return false;
+            var rows=Keys.ToList();
+            var roll=rows[(int)Act.Roll];
+            var action=rows[(int)Act.Roll+1];
+            rows.RemoveAt((int)Act.Roll+1);
+            var pause=rows[(int)Act.Pause];
+            int[] primary={action[0],roll[0],action[1],roll[1],action[2],roll[2]};
+            var merged=new int[5];
+            primary.Where(k=>k!=0).Take(3).ToArray().CopyTo(merged,0);
+            merged[3]=action[3];
+            if(pause[4]==0 && roll[3]==Pad+1)pause[4]=roll[3];
+            merged[4]=pause[4]==roll[3]?action[4]:roll[3];
+            rows[(int)Act.Roll]=merged;
+            Keys=rows.ToArray();
+        }
+        return Valid();
+    }
     public static Bindings Load(string root)
     {
         try
         {
             string file=Path.Combine(root,"controls.json");
-            if(File.Exists(file) && JsonSerializer.Deserialize<Bindings>(File.ReadAllText(file)) is { } config && config.Valid())return config;
+            if(File.Exists(file) && JsonSerializer.Deserialize<Bindings>(File.ReadAllText(file)) is { } config && config.Upgrade())return config;
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException){}
         return new();

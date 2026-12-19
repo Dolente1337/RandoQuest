@@ -89,7 +89,7 @@ sealed partial class Game
         string[] values={">",Music+" / 10",Effects+" / 10",On(Keys.Fullscreen),Keys.IntegerScale?"INTEGER":"FIT",On(Keys.Shake),"<"};
         for(int j=0;j<preferences.Length;j++)Row(c,61,62+22*j,310,preferences[j],j==option,values[j]);
         c.Volume(235,88,Music);c.Volume(235,110,Effects);
-        c.Center(Labels("{Interact}  SELECT    {Pause}  BACK"),229,Muted);
+        c.Center(Labels("{Roll}  SELECT    {Pause}  BACK"),229,Muted);
     }
     void Capture(Input i)
     {
@@ -175,14 +175,14 @@ sealed partial class Game
         }
         Row(c,21,225,180,"RESTORE DEFAULTS",bind==Bindings.Actions.Length);
         Row(c,312,225,98,"BACK",bind>Bindings.Actions.Length);
-        string footer=column is 1 or 2 or 4?"{Interact} CHANGE   {Hint} CLEAR   {Pause} BACK":"{Interact} CHANGE   {Next} DEVICE   {Pause} BACK";
+        string footer=column is 1 or 2 or 4?"{Roll} CHANGE   {Hint} CLEAR   {Pause} BACK":"{Roll} CHANGE   {Next} DEVICE   {Pause} BACK";
         c.Center(Labels(footer),247,Muted);
         if(!capturing)return;
         c.Shade(0,0,Width,Height,Deep,164);c.Card(42,87,348,104,Gold);
         c.Center(Bindings.Names[bind],99,Gold);
         bool swap=conflict.Row>=0;
         c.Center(swap?"ALREADY USED BY "+Bindings.Names[conflict.Row]:PadTab?"PRESS A BUTTON OR MOVE A STICK":"PRESS A KEY",118);
-        if(swap)c.Center(Labels("{Interact}   SWAP"),148,Sea);
+        if(swap)c.Center(Labels("{Roll}   SWAP"),148,Sea);
         else c.Center("WAITING   "+((deadline-Time+59)/60),148,Sea);
         c.Center(swap?Labels("{Pause}   CANCEL"):"CANCEL",168,Muted);
     }
