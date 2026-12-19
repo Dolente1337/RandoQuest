@@ -7,6 +7,7 @@ static partial class Checks
     public static void Physics()
     {
         Paths(new Atlas(new()));
+        ChamberChecks();
         Mechanics();
         Crossings();
     }

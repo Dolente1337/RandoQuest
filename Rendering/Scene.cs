@@ -103,11 +103,26 @@ sealed partial class Game
             c.Center(boss.Type.Name,39,Paper);
             c.Box(91,50,250,3,Ink);c.Box(91,50,boss.Hp*250/boss.MaxHp,3,boss.Ward>0?Sea:Rose);
             c.Box(174,49,1,5,Ink);c.Box(257,49,1,5,Ink);
-            if(boss.Ward>0)c.Center(boss.Exposed?"ATTACK FROM THE GOLD SIDE":boss.Id==27?"DODGE THEN COUNTER":"DODGE OR USE "+Catalog.Name(boss.Type.Weak),63,boss.Exposed?Gold:Sea,1,216,true);
+            if(boss.Ward>0)
+            {
+                string answer=fight.Counter(boss);
+                string cue=answer switch
+                {
+                    ""=>boss.Exposed?"ATTACK FROM THE GOLD SIDE":boss.Id==27?"DODGE THEN COUNTER":"DODGE OR USE "+Catalog.Name(boss.Type.Weak),
+                    "tide"=>"BRACE AGAINST THE RIP. COUNTER ON GOLD.",
+                    "bomb"=>"LAY A BOMB IN THE RAM'S PATH",
+                    "wind"=>"GLIDE THROUGH THE WING SHIELD",
+                    "lantern"=>"RAISE YOUR LANTERN BESIDE THE FERRYMAN",
+                    "bow"=>"PIERCE THE SEED WITH AN ARROW",
+                    _=>"BREAK THE WARD WITH "+Catalog.Name(answer)
+                };
+                c.Center(cue,63,boss.Exposed?Gold:Sea,1,216,true);
+            }
         }
         else if(g.Entry>0 && g.Puzzle==null)
         {
-            string label=g.Room.Label;
+            string label=g.Room.Dungeon>=0 && g.Room.Id.EndsWith(".A") && g.Entry<70?
+                Chambers.Style(g.Room.Dungeon).Note:g.Room.Label;
             c.Card(204-label.Length*3,34,24+label.Length*6,18,Gold);
             c.Center(label,40,Gold);
         }
@@ -118,7 +133,7 @@ sealed partial class Game
             if(trial.Tool!="" && trial.Tool!=p.Active)
             {
                 string equip="EQUIP "+Catalog.Name(trial.Tool)+"  [{Bag}]";
-                s=equip.Length+trial.Hint.Length<=64?equip+"   /   "+trial.Hint:equip+"   /   {Use}  USE TOOL";
+                s=Labels(equip+"   /   "+trial.Hint).Length<=68?equip+"   /   "+trial.Hint:equip+"   /   {Use}  USE TOOL";
             }
             c.Box(0,30,Width,14,Ink);c.Center(Short(Labels(s),71),34,Gold);
         }

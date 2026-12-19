@@ -37,8 +37,7 @@ static class Solver
             foreach(string id in reach)
             {
                 Room node=world.Rooms[id];
-                string tool=Trial.Requirement(node.Task);
-                if(node.Task!="" && !b.Has(node.Flag) && (tool=="" || tool=="bow" || b.Has(tool)))step.Tasks.Add(id);
+                if(node.Task!="" && !b.Has(node.Flag) && Trial.Possible(node,b))step.Tasks.Add(id);
                 foreach(var c in node.Checks)
                     if(c.Item!="" && !found.Contains(c.Id) && c.Gate.Allows(b)) step.Finds.Add(c.Id);
             }

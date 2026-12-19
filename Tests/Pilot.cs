@@ -75,8 +75,19 @@ sealed class Pilot(Game game)
             var options=alternatives.Where(P.Bag.Has).ToArray();
             weapon=options[(attempt-1)%options.Length];
         }
+        string answer=S.Battle.Counter(mob);
+        if(answer!="" && answer!="tide")weapon=answer;
         Equip(weapon);
         var delta=mob.Pos-P.Pos;
+        if(answer!="" && answer!="tide")
+        {
+            if(delta.Length()>22)Head(delta);
+            else if(P.Cooldown==0)Head(delta);
+            if(P.Active==answer && delta.Length()<(answer switch{"fist"=>42,"bomb"=>53,"wind"=>59,"lantern"=>46,_=>105}))
+                input.Held.Add(X);
+            if(P.Hp<=P.Bag.MaxHp-4 && P.Salves>0)input.Pressed.Add(R);
+            return;
+        }
         if(mob.Exposed)
         {
             Vector2 point=mob.Pos+mob.Core*31;
@@ -137,6 +148,17 @@ sealed class Pilot(Game game)
     {
         Equip(trial.Tool);
         if(trial.Tool!="" && P.Active!=trial.Tool || P.Roll>0 || P.Airborne)return;
+        if(trial.Channel is Crossing span)
+        {
+            if(trial.Tool=="")Walk(span.Tiles[^1]);
+            else Traverse(span);
+            return;
+        }
+        if(trial.Covers.Count>0)
+        {
+            Vector2 point=trial.Covers[0];
+            FireAt(point);return;
+        }
         if(trial.Task=="stone")
         {
             Vector2 pos=(trial.Carried?trial.Goal:trial.Block)+new Vector2(0,16);
@@ -177,6 +199,12 @@ sealed class Pilot(Game game)
             return;
         }
         Vector2 target=trial.Points[i];
+        if(trial.Circuit==0){FireAt(target);return;}
+        if(trial.Circuit is 5 or 7 or 8)
+        {
+            if(Vector2.Distance(P.Pos,target)<11)input.Held.Add(X);else Walk(target);
+            return;
+        }
         switch(trial.Task)
         {
             case "race":case "step":case "veil":
@@ -195,11 +223,14 @@ sealed class Pilot(Game game)
                 else if(P.Cooldown==0){input.Held.Add(Up);input.Held.Add(X);}
                 break;
             default:
-                Vector2 line=target+new Vector2(0,32);
+                FireAt(target);break;
+        }
+        void FireAt(Vector2 point)
+        {
+                Vector2 line=point+new Vector2(0,32);
                 if(Vector2.Distance(P.Pos,line)>4)Walk(line);
                 else if(P.Cooldown==0 && !S.Battle.Shots.Any(b=>b.Kind=="bomb"))
                 {input.Held.Add(Up);input.Held.Add(X);}
-                break;
         }
     }
     bool Needs(Room room)

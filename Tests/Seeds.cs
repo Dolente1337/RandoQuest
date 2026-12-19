@@ -21,6 +21,13 @@ static partial class Checks
             Expect(proof.Won && proof.Found.Count==280 && proof.Inventory["boss"]==10 && proof.Inventory["shard"]==24 && proof.Inventory["star"]==3,s.ToString());
             Expect(Atlas.Tools.All(proof.Inventory.Has),"tool");
             Expect(world.Checks.Values.Count(c=>c.Item.StartsWith("key"))==22,"keys");
+            for(int d=0;d<11;d++)
+            {
+                string key="key"+d;
+                var first=world.Rooms["d"+d+".A"].Checks.Concat(world.Rooms["d"+d+".B"].Checks).Concat(world.Rooms["d"+d+".C"].Checks);
+                Expect(first.Any(c=>c.Item==key),"First key behind its own lock");
+                Expect("ABCDE".Count(role=>world.Rooms["d"+d+"."+role].Checks[0].Item==key)==2,"Second key beyond paired lock");
+            }
             Expect(world.Checks.Values.All(c=>c.Item!="" && Catalog.Get(c.Item)!=null),"item");
             if(!s.Bosses) Expect(world.Checks.Values.All(c=>c.Kind!="Beacon"||c.Item=="shard"),"boss");
             Expect(world.CaveOrder.Distinct().Count()==24 && world.Locations.Distinct().Count()==11,"Entrance bijection");

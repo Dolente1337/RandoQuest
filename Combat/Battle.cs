@@ -48,6 +48,14 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
         Burst(P.Pos,0xff5476,15);
         if(P.Hp<=0 && P.Revive) { P.Revive=false; P.Hp=(P.Bag.MaxHp+1)/2; P.Invuln=120; Burst(P.Pos,0xffde6d,22); }
     }
+    public string Counter(Mob m)
+    {
+        if(m.Retreats!=1 || m.Ward==0)return "";
+        return m.Id switch
+        {
+            17=>"bow",19 when P.Bag.Has("tide")=>"tide",27=>"lantern",_=>m.Type.Weak
+        };
+    }
     void Strike(Mob m,int damage,string kind,Vector2 source)
     {
         if(m.Hp<=0) return;
@@ -55,7 +63,16 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
         if(m.Ward>0)
         {
             bool counter=m.Exposed && Vector2.Dot(Dir(source-m.Pos),m.Core)>.16f;
-            if(!counter && !(weak && kind!="blade"))
+            string answer=Counter(m);
+            bool broken=answer switch
+            {
+                ""=>counter || weak && kind!="blade",
+                "tide"=>counter || kind=="hook",
+                "lens"=>P.Reveal>0 || kind=="lens",
+                "bow"=>kind is "bow" or "fire",
+                _=>kind==answer
+            };
+            if(!broken)
             {
                 if(m.Hit==0){Burst(m.Pos,0x83ddff,5);Play?.Invoke(Sound.Clang);}
                 m.Hit=3;

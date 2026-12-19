@@ -1,7 +1,7 @@
 using System.Numerics;
 namespace RandoQuest;
 
-sealed class Trial
+sealed partial class Trial
 {
     public readonly string Task;
     public readonly Vector2[] Points;
@@ -17,7 +17,6 @@ sealed class Trial
     public int Pair=-1,Reveal;
     public int Rune(int i)=>Array.IndexOf(Order,i)%2;
     public bool PairShown(int i)=>Lamps[i]==1 || i==Pair || i==Reveal-1;
-    public string Tool=>Requirement(Task);
     public static string Requirement(string task)=>task switch
     {
         "torch"=>"fire","ice"=>"frost","fuse"=>"bomb","stone"=>"fist","veil"=>"lens","gust"=>"wind",
@@ -25,7 +24,7 @@ sealed class Trial
     };
     public bool Push=>Task is "push" or "stone";
     public string OrderText=>string.Join(" ",Order.Select(x=>x+1));
-    public string Hint=>Task switch
+    string BaseHint=>Task switch
     {
         "relay"=>"STAND ON 1 AND SHOOT 2, 3, 4 IN ORDER.",
         "pairs"=>"FLIP RUNES WITH {Interact}. MATCH BOTH PAIRS.",
@@ -48,6 +47,7 @@ sealed class Trial
     public Trial(Room room)
     {
         Task=room.Task;
+        Circuit=room.Id.EndsWith(".G")?room.Dungeon:-1;
         var rng=new Dice(room.Id+" puzzle");
         Points=new[]{Terrain.Point(7,5),Terrain.Point(10,9),Terrain.Point(16,9),Terrain.Point(19,5)};
         if(Task=="relay")
@@ -128,7 +128,8 @@ sealed class Trial
     }
     public bool Update(Battle fight,Input input)
     {
-        if(Done || Hint=="") return false;
+        if(Done)return false;
+        if(Priming){Prime(fight);return false;}
         Hero p=fight.P;
         if(Show>0)Show--;
         if(Task=="stone")return false;
@@ -197,6 +198,8 @@ sealed class Trial
             bool pressed=dist<22 && input.Hit(Act.Interact);
             if(Task is "flip" or "beam")
             {
+                if(Circuit==0)pressed=HitAt(fight,Points[i]);
+                if(Circuit==5)pressed=dist<21 && fight.Used=="fist";
                 if(!pressed)continue;
                 if(Task=="flip")Flip(i);else Lamps[i]=(Lamps[i]+1)%4;
                 Done=Task=="flip" && Lamps.All(k=>k==1); used=true;
@@ -204,7 +207,7 @@ sealed class Trial
             else if(Task is "chime" or "grow" or "veil" or "step")
             {
                 if(Task=="veil" && p.Reveal<=0)continue;
-                if(!(Task is "step" or "veil"?near==i && last!=i:dist<22 && fight.Used==Tool))continue;
+                if(!(Circuit!=7 && Task is "step" or "veil"?near==i && last!=i:dist<22 && fight.Used==Tool))continue;
                 if(i==Order[Progress])
                 {Lamps[i]=1;Done=++Progress==4;}
                 else {Array.Clear(Lamps); Progress=0;fight.Play?.Invoke(Sound.Denied);}
@@ -215,13 +218,13 @@ sealed class Trial
                 if(Lamps[i]!=0)continue;
                 bool touch=Task switch
                 {
-                    "race"=>near==i,
+                    "race"=>near==i && (Circuit!=8 || fight.Used=="vine"),
                     "gust"=>dist<18 && p.Glide is >2 and <23,
                     "fuse"=>fight.Blasts.Any(v=>Vector2.Distance(v,Points[i])<42),
                     _=>fight.Shots.Any(b=>!b.Hostile && b.Kind==Tool && Vector2.Distance(b.Pos,Points[i])<13)
                 };
                 if(!touch) continue;
-                if(Task=="race" && Timer==0) Timer=480;
+                if(Task=="race" && Timer==0) Timer=Circuit==8?720:480;
                 Lamps[i]=1; Done=++Progress==4;
             }
             fight.Burst(Points[i],0xffda73,9);

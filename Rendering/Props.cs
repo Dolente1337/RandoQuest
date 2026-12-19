@@ -198,6 +198,28 @@ sealed partial class Canvas
     }
     public void Mechanism(Trial puzzle,int t)
     {
+        if(puzzle.Priming)
+        {
+            if(puzzle.Channel is Crossing span)
+            {
+                int x=(int)span.End.X,y=(int)span.End.Y;
+                Frame(x-7,y-7,15,15,Gold);Diamond(x,y,5,Sea);Diamond(x,y,3,Ink);
+                Light(x,y,28,Sea,70);
+            }
+            foreach(var point in puzzle.Covers)
+            {
+                int x=(int)point.X,y=(int)point.Y;
+                Shadow(x,y+5,10,4);
+                switch(puzzle.Circuit)
+                {
+                    case 1:Cracked(x,y,0xbb835c);break;
+                    case 3:Star(x,y+(int)(Sin(t*.1)*3),4,0xe796fa);Light(x,y,24,0xab72ed,98);break;
+                    case 4:Frame(x-7,y-5,15,11,Rose);Flame(x,y,t,0xff8844);break;
+                    case 10:Rock(x,y,0x459ad0);Diamond(x,y-5,7,0xa9faff);Star(x-3,y-7,2,Paper);break;
+                }
+            }
+            return;
+        }
         if(puzzle.Push)
         {
             int x=(int)puzzle.Goal.X,y=(int)puzzle.Goal.Y;
@@ -226,6 +248,12 @@ sealed partial class Canvas
             Shadow(x,y+6,12,4);Box(x-10,y-10,21,21,Ink);
             Frame(x-9,y-9,19,19,c);Frame(x-7,y-7,15,15,Dark(c,99));
             if(on)Light(x,y,32,c,65);
+            if(puzzle.Circuit is 0 or 5 or 7 or 8 or 9)
+            {
+                Icon(puzzle.Circuit switch{0 or 7=>"bell",5=>"fist",8=>"vine",_=>"prism"},x,y);
+                Center((i+1).ToString(),y-20,c,1,x,true);
+                continue;
+            }
             switch(puzzle.Task)
             {
                 case "pairs":

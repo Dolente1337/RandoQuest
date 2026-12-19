@@ -140,6 +140,8 @@ sealed partial class Session
     void ResetTrial()
     {
         Puzzle=new(Room);
+        Battle.Spans=Land.Paths.SelectMany(p=>p.Spans).ToArray();
+        Puzzle.Prepare(Battle);
         Land.Tiles.Block=Puzzle.Push?Puzzle.Block:null;
         Hero.Pos=Land.Tiles.Safe(Hero.Pos);
         Hero.Carry=false;
@@ -308,7 +310,7 @@ sealed partial class Session
         if(!Room.Outside && Room.Task!="" && !Bag.Has(Room.Flag) && (Puzzle?.Done??(Battle.Mobs.Count==0)))
         {
             Solver.Clear(Room,Bag); Puzzle=null; Land.Tiles.Block=null; Sfx(Sound.Win);
-            game.Notify("ROOM CLEAR  /  CLAIM YOUR REWARD",100);
+            game.Notify(Room.Id.EndsWith(".G")?"LIFT RESTORED  /  RETURN ROUTE TO A":"ROOM CLEAR  /  CLAIM YOUR REWARD",100);
             if(Room.Task=="boss")
             {
                 Hero.Heal(); Battle.Shots.Clear();
