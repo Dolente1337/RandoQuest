@@ -36,13 +36,14 @@ sealed partial class Canvas
             path=Mix(path,0x735187,164);water=Mix(water,0x43297c,172);
         }
         int region=g.Room.Region+(echo?12:0);
+        if(!outside)Vista(g,time);
         int xmin=Max(0,X/16-1),xmax=Min(t.W,(X+Width)/16+2),ymin=Max(0,Y/16-1),ymax=Min(t.H,(Y+Height)/16+4);
         for(int iy=ymin;iy<ymax;iy++)
         for(int ix=xmin;ix<xmax;ix++)
         {
             int x=ix*16,y=iy*16,n=Noise(ix,iy);
             char tile=t[ix,iy];
-            if(tile=='_'){Box(x,y,16,16,0x0b0c1a);continue;}
+            if(tile=='_')continue;
             if(tile is 'a' or 'g' or 'l' or 'j')
             {
                 Chasm(t,ix,iy,tile,time,n);
@@ -117,6 +118,15 @@ sealed partial class Canvas
                     if(t[ix-1,iy]=='~')Box(x,y,2,16,Dark(pier,62));
                     if(t[ix+1,iy]=='~')Box(x+14,y,2,16,Dark(pier,62));
                 }
+                if(outside && !boiling && tile is '~' or 'y' or '*')
+                {
+                    for(int v=0;v<16;v+=2)
+                    {
+                        int q=(int)(Sin((x+y+v)*.042+time*.031)*5);
+                        if(Wet(t[ix-1,iy]))Shade(x+q-4,y+v,9,2,w,63);
+                        if(Wet(t[ix,iy-1]))Shade(x+v,y+q-3,2,8,w,60);
+                    }
+                }
                 if(!boiling)Reflection(g,ix,iy,x,y,w,time,n,region,tile);
                 continue;
             }
@@ -155,7 +165,8 @@ sealed partial class Canvas
                 }
                 continue;
             }
-            int grass=Dark(soil,n%6);
+            int pool=Noise(ix/4,iy/3);
+            int grass=Mix(Dark(soil,n%7),pool%2==0?reg.Leaf:reg.Path,5+pool%19);
             Box(x,y,16,16,grass);
             if(tile is ',' or '+')
             {
@@ -181,7 +192,19 @@ sealed partial class Canvas
                     Box(x+8,y+10,6,3,Dark(sand,19));Box(x+8,y+9,6,3,Bright(sand,16));
                 }
             }
-            else Meadow(g,x,y,n,time,tile,region);
+            else
+            {
+                if(tile is '.' or ':')
+                {
+                    int c=Dark(grass,19);
+                    for(int j=0;j<n%4;j++)
+                    {
+                        int k=Noise(n,j),u=x+2+k%11,v=y+2+k/16%12;
+                        Box(u,v,2,1,c);Dot(u+2,v-1,Bright(grass,44));Dot(u-1,v-1,c);
+                    }
+                }
+                Meadow(g,x,y,n,time,tile,region);
+            }
         }
     }
     static bool Wet(char c)=>c is '~' or 'y' or '*' or '=' or '?' or '^' or 'w' or 's' or 'v' or 'u' or 'f' or 'L' or 'o';

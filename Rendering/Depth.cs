@@ -85,6 +85,7 @@ sealed partial class Canvas
                         case 'T':
                             if(reg.Biome is "sand" or "lava")Cactus(x,y,leaf);
                             else if(reg.Biome=="snow")Pine(x,y,leaf);
+                            else if(reg.Biome is "coast" or "lake" or "bog" && n%3!=0)Willow(x,y,leaf,n,time);
                             else Tree(x,y,leaf,n,time);
                             break;
                         case '#':Cliff(x-8,y-8,Dark(reg.Path,echo?150:92),n,t[ix,iy-1]!='#',t[ix,iy+1]!='#');break;
@@ -156,6 +157,32 @@ sealed partial class Canvas
                 Vector2 q=v+side*i-dir*Abs(i)*.67f;
                 Box((int)q.X,(int)q.Y,2,2,j==0?Paper:Sea);
             }
+        }
+    }
+    void Willow(int x,int y,int leaf,int n,int t)
+    {
+        Shadow(x+3,y+4,14,5);
+        int height=19+n%11;
+        for(int j=0;j<height;j++)
+        {
+            int u=x+(int)(Sin(j*.15+n%5)*3);
+            Box(u-4,y-j,8,4,0x201e34);Box(u-3,y-j,5,3,0x734039);
+            Box(u-2,y-j,2,2,0xb06a44);
+        }
+        int top=y-height;
+        for(int k=-3;k<=3;k++)
+        {
+            int u=x+k*4,v=top+k*k;
+            int color=Bright(leaf,Noise(n,k)%51);
+            Oval(u,v,7,9,Dark(color,95));Oval(u-1,v-2,6,7,color);
+            for(int j=0;j<10+Noise(k,n)%11;j++)
+            {
+                int a=u+(int)(j*.21*Sin(t*.032+k*.17+j*.19));
+                Box(a,v-3+j,3,2,Dark(color,90));
+                Dot(a,v-3+j,j%3==1?Bright(color,88):color);
+                if(j%4==0)Box(a-1,v-3+j,2,1,Bright(color,42));
+            }
+            Box(u-2,v-8,4,2,Bright(color,72));Dot(u+1,v-9,Paper);
         }
     }
     void Chasm(Terrain t,int ix,int iy,char tile,int time,int n)

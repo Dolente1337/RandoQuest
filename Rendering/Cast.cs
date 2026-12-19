@@ -79,6 +79,29 @@ sealed partial class Canvas
                 Box(a,b,scale,2+scale*(14-j)/3,Dark(c,j*8));Dot(a,b,c);
             }
         }
+        if(v is 2 or 13 or 18 or 22)
+        {
+            int u=x+sign*(scale*8+(m.Tell>0?2:0)),top=y-6*scale;
+            for(int j=0;j<12*scale;j++)
+            {
+                int w=Max(1,scale*4-Max(0,j-scale*8));
+                Box(u-w,top+j,w*2+1,1,Ink);
+                Box(u-w+1,top+j,w*2-1,1,j<scale*2?Gold:Dark(c,62));
+                Dot(u,top+j,Bright(c,76));
+            }
+            Diamond(u,top+scale*5,scale*2,m.Tell>0?Rose:Gold);
+        }
+        if(v is 1 or 5 or 12 or 23)
+            for(int j=-1;j<=1;j+=2)
+            {
+                int tilt=(int)(Sin(m.Clock*.38)*4);
+                for(int l=2;l<=10*scale;l++)
+                {
+                    int u=x+j*l,h=(l/scale+tilt)*l/12;
+                    Box(u,y-h-5,1,8,Ink);Box(u,y-h-4,1,6,Dark(c,l%3==0?60:13));
+                    Dot(u,y-h-4,Paper);
+                }
+            }
         var image=cast[hides[v]];
         var palette=m.Hit>0?hitColors:m.Stun>0?stunColors:hideColors[v];
         Stamp(image,x,y-image.Length*scale/2-1,palette,sign,scale);

@@ -26,12 +26,22 @@ sealed partial class Canvas
     void Crown(int x,int y,int direction,bool side,bool back,bool closed,int t,int size=1)
     {
         int wave=(int)Round(Sin(t*.12));
-        string fin=wave>0?"ear":"lobe";
-        if(side)Pearl(fin,x+direction*3*size,y+size*(3-wave),direction,size);
+        string fin=closed?"lobe":wave<0?"fold":"fan";
+        if(side)Pearl("plume",x-direction*5*size,y-size,direction,size);
+        if(side)Pearl("ear",x+direction*3*size,y+size*(3-wave),direction,size);
         if(!side)
             for(int j=-1;j<=1;j+=2)Pearl(fin,x+j*9*size,y+(3-wave)*size,j,size);
         Pearl(side?"profile":back?"nape":"face",x,y,direction,size);
         if(side)Pearl(fin,x-direction*6*size,y+(4-wave)*size,-direction,size);
+        if(!back && !side)
+        {
+            for(int j=-1;j<=1;j+=2)
+            {
+                Box(x+5*j*size,y+10*size,size,size,0xfc8474);
+                Box(x+4*j*size,y+11*size,size,size,0xf1957a);
+            }
+            if(!closed && t%180<49)Box(x,y+11*size,size,size,0x235578);
+        }
         if(!back && (closed || t%173>=166))
         {
             for(int j=side?1:-1;j<=1;j+=2)
@@ -59,7 +69,7 @@ sealed partial class Canvas
     {
         int frame=p.RollFrame;
         int direction=p.RollDir.X<0 || p.RollDir.X==0 && p.RollDir.Y<0?-1:1;
-        Shadow(x,y+3,10,3);
+        Shadow(x,y+3,frame is >=4 and <=16?7:10,3);
         if(p.Dodging)
         {
             for(int j=0;j<7;j++)
@@ -81,6 +91,8 @@ sealed partial class Canvas
         int dx=(int)Round(8*Sin(a)),dy=-(int)Round(8*Cos(a));
         Pearl("streamer",x-(int)(p.RollDir.X*10),y-4+dy/2,direction);
         Pearl("curl",x,y-6,direction);
+        Pearl("fold",x+dx/2,y+dy/2-5,direction);
+        Dot(x-dx/2,y-dy/2,White);
         for(int j=-1;j<=1;j+=2)
         {
             int u=x+dx+j*dy/2,v=y+dy-j*dx/2;
@@ -136,20 +148,27 @@ sealed partial class Canvas
             }
         }
         int chest=y-8-bob;
-        int drift=action==Pose.Run?5:action==Pose.Glide?9:2;
+        int drift=action switch{Pose.Run or Pose.Swim=>6,Pose.Glide=>9,Pose.Slash=>p.Slashing?6:1,_=>2};
+        int flutter=action is Pose.Run or Pose.Swim?time*2:time;
         if(!back && !fallen)
         {
             int tail=x-dir*(6+drift);
-            for(int j=0;j<9;j++)
+            for(int j=0;j<6+drift;j++)
             {
-                int v=chest+j/2+(int)(2*Sin(time*.12+j*.52));
+                int v=chest+j/3+(int)(2*Sin(flutter*.12+j*.52));
                 Box(x-dir*j,v,3,5,Ink);Box(x-dir*j,v+1,3,3,0x155989);
                 Dot(x-dir*j,v+1,Sea);
             }
-            Pearl("streamer",tail,chest-1+wave,dir);
+            Pearl("swallow",tail,chest-3+(int)(2*Sin(flutter*.12+drift*.52)), -dir);
         }
         Pearl(side?"tunic":back?"backcoat":"coat",x+lean,chest-5,dir);
-        if(back)Pearl("tail",x+wave,chest-1,dir);
+        if(back)Pearl("swallow",x+wave,chest-1,wave<0?-1:1);
+        else if(!side)Pearl("sash",x+lean,chest-3,dir);
+        else
+        {
+            Line(x-dir*4+lean,chest-3,x+dir*3+lean,chest,0xff7963);
+            Dot(x+dir*3+lean,chest,Gold);
+        }
         if(wet && !p.Airborne)
         {
             Box(x-7,y,15,4,0x277f9c);Box(x-8+wave,y,8,1,0x99f5ea);
@@ -172,6 +191,7 @@ sealed partial class Canvas
             int ax=x+lean+5*s,ay=chest,endX=ax+s,endY=ay+4;
             switch(action)
             {
+                case Pose.Idle:endX+=s*wave;endY+=wave;break;
                 case Pose.Lift:endX=x+s*9;endY=chest-12+wave;break;
                 case Pose.Glide:endX=x+s*11;endY=chest-3;break;
                 case Pose.Swim:endX=x+s*(9+foot);endY=chest+2+s*wave;break;

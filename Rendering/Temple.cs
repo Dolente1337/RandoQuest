@@ -30,7 +30,7 @@ sealed partial class Canvas
         {
             for(int j=0;j<20;j++)
             {
-                int u=x+(int)(6*Sin(j*.3));
+                int u=x+(int)(6*Sin(j*.3+t*.019));
                 Dot(u,y-25+j,0x82bd5c);
                 if(j%4==0)Oval(u-1,y-25+j,2,1,0x4ca060);
             }
@@ -77,6 +77,7 @@ sealed partial class Canvas
         var map=g.Land.Tiles;
         int n=g.Room.Dungeon;
         int accent=n>=0?Atlas.Vaults[n].Color:Atlas.Regions[g.Room.Region].Leaf;
+        Cornice(map,n,t);
         if(g.Room.Task=="boss")
         {
             int cx=map.W*8,cy=map.H*8;
@@ -98,7 +99,7 @@ sealed partial class Canvas
                     Sconce(x+8,y+7,n,t,accent);
             }
             if(map[i,j]==':' && n>=0)
-                for(int l=1;l<16;l+=4)
+                for(int l=1;l<16;l+=3+Noise(i+l,j)%4)
                 {
                     int h=Noise(i+l,j)%8+4;
                     Line(x+l,y+13,x+l+(int)(2*Sin(t*.06+l)),y+13-h,0x66ae63);

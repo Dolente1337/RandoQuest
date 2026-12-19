@@ -112,6 +112,20 @@ sealed partial class Canvas
                 }
             }
         }
+        if(field && (g.Room.Layer==1 || region is 0 or 8 or 11))
+        {
+            int fog=g.Room.Layer==1?0xae86ea:0xb6dfdf;
+            for(int k=0;k<8;k++)
+            {
+                int u=(k*123+t/(3+k%4)-left/2+1280)%640-96;
+                int v=57+(k*71+480-top/3)%191;
+                for(int j=-9;j<=9;j++)
+                {
+                    int w=80-j*j;
+                    if(w>0)Shade(u-w+j*2,v+j*2,2*w,2,fog,(10-Abs(j))*2);
+                }
+            }
+        }
         int count=field && region==3?93:field && region is 1 or 8 or 10?43:22;
         for(int i=0;i<count;i++)
         {
