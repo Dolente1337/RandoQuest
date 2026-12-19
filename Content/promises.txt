@@ -1,0 +1,13 @@
+# krav på uppdrag i eko|dialog före belöningen
+@c0.1|Min kompass ligger i Skrovgraven. Rensa den innersta kammaren i dagsljus så seglar vi igen.
+@d0.I|Lossa Klockrotens grepp om skogen. Sök upp mig igen när du mött Rotmodern.
+@c2.1|En gruvarbetare är kvar längst in i Malmfickan. Befria hans väg på dagsidan.
+@d6.I|Fäll Virvelvinge i Galeonen så att min systers brev kan färdas söderut.
+@c4.1|Hitta mitt gamla marknadsstånd i Krukvalvets sista rum på dagen. Jag har ett paket åt dig.
+@c5.1|Rensa båda rummen i Humlebo på dagen. Jag lämnade en sak där när du var liten.
+@d2.I|Tysta Djupton i Vågsvalget. Då kanske sjön låter mig dyka igen.
+@c7.1|Glasblåsarens sista rum gömmer en spegel. Klara rummet i dagsljus och kom tillbaka.
+@c8.1|Ta dig längst in i Torvögat på dagen. Dimman lättar när rummet är klart.
+@d7.I|Låt Benkören få vila. Den ihåliga håller sången vid liv.
+@c10.1|Rensa Kolugnen ända in på dagsidan så att vi kan smida en lykta åt dig.
+boss:8|Befria minst åtta av fyrarna, så berättar jag vad Lotsen håller kvar.

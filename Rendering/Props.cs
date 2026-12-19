@@ -1,0 +1,215 @@
+using static System.Math;
+namespace RandoQuest;
+
+sealed partial class Canvas
+{
+    public void Chest(int x,int y,bool open,int trim=Gold)
+    {
+        Shadow(x,y+5,10,3);Box(x-8,y-6,17,12,Ink);Box(x-7,y-5,15,10,0x96442d);
+        Box(x-6,y+1,13,1,0xd66d37);Box(x-6,y+4,13,1,0x643144);
+        Box(x-6,y-2,2,7,trim);Box(x+5,y-2,2,7,trim);
+        if(open)
+        {
+            Box(x-8,y-11,17,10,Ink);Box(x-7,y-10,15,5,0xa84b33);Box(x-6,y-9,13,3,Ink);
+            Box(x-7,y-4,15,4,0x322338);Box(x-7,y-1,15,1,0x925439);
+        }
+        else
+        {
+            Box(x-7,y-8,15,7,Ink);Box(x-6,y-7,13,6,0xc45c37);
+            Box(x-6,y-6,13,2,0xf59045);Box(x-7,y-2,15,1,trim);
+            Box(x-6,y-7,2,5,trim);Box(x+5,y-7,2,5,trim);
+            Box(x-2,y-3,5,6,Ink);Box(x-1,y-2,3,4,trim);Dot(x,y-1,White);Dot(x,y,Ink);
+        }
+    }
+    public void Flame(int x,int y,int t,int c)
+    {
+        Light(x,y,27,c,65+(int)(Sin(t*.18)*16));
+        Diamond(x,y,4,Dark(c,50));Diamond(x,y-2,3,c);Diamond(x+(int)Round(Cos(t*.2)),y-5-t/10%2,1,c);
+        Diamond(x,y,2,Paper);
+        Dot(x-3+(t/7)%6,y-6-t/6%7,Gold);
+    }
+    public void Beacon(int x,int y,int t,bool on)
+    {
+        int c=on?Sea:0xe9a34e;
+        Shadow(x,y+4,18,6);
+        for(int i=0;i<3;i++)
+        {
+            Box(x-14+i*3,y+1-i*4,29-i*6,5,Ink);
+            Box(x-13+i*3,y+1-i*4,27-i*6,3,i==2?Muted:0x606580);
+            Box(x-13+i*3,y-i*4,27-i*6,1,0xecc88c);
+        }
+        for(int s=-1;s<=1;s+=2)
+        {
+            int k=x+s*8;
+            Box(k-2,y-24,5,18,Ink);Box(k-1,y-24,3,16,0x666284);Box(k-1,y-24,1,16,Paper);
+            Diamond(k,y-24,4,Ink);Diamond(k,y-24,2,Gold);
+        }
+        int a=y-16+(int)Round(2*Sin(t*.065));
+        Diamond(x,a,7,Ink);Diamond(x,a,6,c);Diamond(x,a,4,Dark(c,80));Star(x,a,3,White);Light(x,a,25,c,79);
+        Dot(x+(int)(9*Sin(t*.077)),a-8-t%9,White);
+    }
+    public void Portal(int x,int y,int col,bool cavern)
+    {
+        Shadow(x,y+3,21,6);
+        if(cavern)
+        {
+            for(int i=-2;i<=2;i++)Rock(x+i*7,y-15+Abs(i)*5,0x737574);
+            Oval(x,y-3,10,10,Deep);
+            Box(x-10,y+2,21,6,0x8e816b);Box(x-11,y+3,23,1,0xb6ab83);
+            Box(x-7,y+6,15,1,0xddc994);
+        }
+        else
+        {
+            Box(x-21,y-27,43,33,Ink);Box(x-20,y-25,41,28,0x555470);
+            Box(x-11,y-20,23,26,Deep);
+            for(int s=-1;s<=1;s+=2)
+            {
+                int k=x+16*s;
+                for(int i=0;i<5;i++)
+                {
+                    Box(k-4,y-i*6,9,5,0x93939a);Box(k+1,y-i*6,4,5,0x6a6777);Box(k-4,y-i*6,9,1,0xdac99b);
+                }
+                Flame(k,y-30,x+y+gameTime,col);
+            }
+            Box(x-22,y-29,45,6,Ink);Box(x-21,y-28,43,2,Gold);
+            Diamond(x,y-26,10,Ink);Diamond(x,y-26,7,col);Diamond(x,y-26,4,Dark(col,101));Star(x,y-26,2,Paper);
+            for(int i=0;i<3;i++){Box(x-12-i*2,y+2+i*3,25+i*4,3,0x535363);Box(x-12-i*2,y+2+i*3,25+i*4,1,Muted);}
+        }
+    }
+    int gameTime;
+    public void Things(Session g,int t)
+    {
+        gameTime=t;
+        var r=g.Room;
+        int accent=r.Dungeon<0?Gold:Atlas.Vaults[r.Dungeon].Color;
+        if(!r.Outside)
+        {
+            for(int x=0;x<2;x++)
+            for(int y=0;y<2;y++)
+            {
+                int xx=x==0?44:388,yy=y==0?36:206;
+                Box(xx-3,yy,7,11,Ink);Box(xx-1,yy+1,3,9,0x966048);
+                Flame(xx,yy,t+xx,accent);
+            }
+        }
+        foreach(var d in r.Doors)
+        {
+            int x=d.X*16+8,y=d.Y*16+8;
+            if(x<X-32||x>X+Width+32||y<Y-32||y>Y+Height+48)continue;
+            bool open=d.Gate.Allows(g.Bag);
+            if(d.Kind=="mirror"){Beacon(x,y,t,g.Data.Beacons.Contains(r.Id));continue;}
+            if(d.Kind=="vault"||d.Kind=="cave")
+            {
+                Portal(x,y,d.Kind=="vault"?Atlas.Vaults[g.World.Rooms[d.To].Dungeon].Color:Gold,d.Kind=="cave");
+            }
+            else
+            {
+                int sx=d.X==1?-1:d.X>=g.Land.Tiles.W-2?1:0,sy=d.Y==1?-1:d.Y>=g.Land.Tiles.H-2?1:0;
+                if(d.Kind=="secret" && !open)
+                {
+                    Rock(x,y,0x927678);
+                    Line(x,y-5,x-3,y,Ink);Line(x-3,y,x+2,y,Ink);Line(x+2,y,x-1,y+6,Ink);
+                    continue;
+                }
+                int color=d.Kind=="road"?Gold:d.Kind=="exit"?Sea:accent;
+                if(!r.Outside)
+                {
+                    Box(x-10+sx*7,y-10+sy*7,21,21,Ink);
+                    Frame(x-9+sx*7,y-9+sy*7,19,19,Dark(color,43));
+                    Box(x-6+sx*8,y-6+sy*8,13,13,Deep);
+                }
+                else
+                {
+                    Shadow(x,y+5,10,3);Box(x-2,y-1,5,10,Ink);Box(x-1,y,2,8,0x874838);
+                    Box(x-10,y-10,21,14,Ink);Box(x-9,y-9,19,12,0x723e31);
+                    Box(x-8,y-9,17,1,0xe59850);y-=3;
+                }
+                if(open)
+                {
+                    int d1=(t/12)%3;
+                    for(int i=-4;i<=4;i++)Box(x+sx*(d1-Abs(i))+sy*i-1,y+sy*(d1-Abs(i))+sx*i,3,2,color);
+                }
+            }
+            if(!open)
+            {
+                Frame(x-4,y-8,9,9,Ink);Frame(x-3,y-7,7,7,Paper);
+                Box(x-6,y-4,13,10,Ink);Box(x-5,y-3,11,8,Rose);
+                Box(x-1,y-1,3,4,Ink);
+            }
+        }
+        foreach(Check c in r.Checks)
+        {
+            int x=c.X*16+8,y=c.Y*16+8;
+            bool taken=g.Data.Taken.Contains(c.Id);
+            if(c.Kind=="Samtal")
+            {
+                Person(x,y,0,System.Numerics.Vector2.UnitY,t,true,r.Layer==0?0x9963a2:0x5297be);
+                if(!taken){Diamond(x,y-27,7,Ink);Center("!",y-30,Gold,1,x);}
+            }
+            else if(c.Kind=="Butik")
+            {
+                Shadow(x,y+6,18,4);
+                Box(x-16,y-20,33,28,Ink);Box(x-15,y-4,31,11,0x945837);
+                Box(x-14,y,29,1,0xc18343);
+                for(int i=0;i<7;i++)
+                {
+                    int color=i%2==0?0xe15d41:Paper;
+                    Box(x-17+i*5,y-22,5,10,color);Box(x-17+i*5,y-14,5,4,Dark(color,39));
+                }
+                Center(taken?"SLUT":"5",y-6,Gold,1,x,true);
+            }
+            else if(c.Kind=="Utsikt" || c.Kind=="Fyr")
+            {
+                Shadow(x,y+4,10,3);
+                Box(x-7,y-4,15,10,Ink);Box(x-6,y-4,13,8,0x647080);Box(x-7,y-4,15,2,Paper);
+                if(!taken)
+                {
+                    int yy=y-13+(int)(2*Sin(t*.07));
+                    int color=c.Gate.Allows(g.Bag)?Sea:Muted;
+                    Diamond(x,yy,6,Ink);Diamond(x,yy,5,color);Star(x,yy,2,Paper);
+                    Light(x,yy,20,color,72);
+                }
+            }
+            else
+            {
+                Chest(x,y,taken,c.Gate.Allows(g.Bag)?Gold:Muted);
+                if(!taken && t%80<18)Star(x+4,y-7,2,White);
+                if(!taken && !c.Gate.Allows(g.Bag))Diamond(x,y,2,Rose);
+            }
+        }
+    }
+    public void Mechanism(Trial puzzle,int t)
+    {
+        if(puzzle.Push)
+        {
+            int x=(int)puzzle.Goal.X,y=(int)puzzle.Goal.Y;
+            Frame(x-9,y-9,19,19,Sea);Diamond(x,y,6,Sea);Diamond(x,y,4,Panel);
+            x=(int)puzzle.Block.X;y=(int)puzzle.Block.Y;
+            Box(x-9,y-10,19,20,Deep);Box(x-8,y-9,17,18,0x826b63);Box(x-7,y-9,15,14,0xd2a870);
+            Frame(x-6,y-8,13,12,0x734342);Diamond(x,y-3,4,0x734342);Diamond(x,y-3,2,Gold);
+            return;
+        }
+        for(int i=0;i<4;i++)
+        {
+            int x=(int)puzzle.Points[i].X,y=(int)puzzle.Points[i].Y;
+            int k=puzzle.Lamps[i];
+            bool on=puzzle.Task=="beam"?k==0:k!=0;
+            int c=on?Sea:Gold;
+            Shadow(x,y+6,12,4);Box(x-10,y-10,21,21,Ink);
+            Frame(x-9,y-9,19,19,c);Frame(x-7,y-7,15,15,Dark(c,99));
+            if(on)Light(x,y,32,c,65);
+            switch(puzzle.Task)
+            {
+                case "aim":Oval(x,y,6,6,c);Oval(x,y,4,4,Ink);Diamond(x,y,2,c);break;
+                case "beam":
+                    double a=Atan2(120-y,216-x)+k*PI/2;
+                    Line(x,y,x+(int)(Cos(a)*18),y+(int)(Sin(a)*18),c);
+                    Diamond(x,y,4,c);break;
+                case "torch":case "ice":
+                    if(on==(puzzle.Task=="torch"))Flame(x,y,t,0xff8844);else Diamond(x,y,5,Sea);break;
+                case "fuse":Center(on?"+":"X",y-3,c,1,x);break;
+                default:Center((i+1).ToString(),y-3,c,1,x);break;
+            }
+        }
+    }
+}

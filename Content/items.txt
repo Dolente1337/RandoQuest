@@ -1,5 +1,5 @@
 # id | namn | typ | ikonfärg | funktion
-blade|Fyrklinga|base|d7efff|Håll mellanslag för att slås med klingan.
+blade|Fyrklinga|base|d7efff|Håll mellanslag för att hugga med klingan.
 bow|Stjärnbåge|active|ffb757|Skjuter ljuspilar. Fylls på av sig själv.
 hook|Grapple Chain|active|8bdafa|Korsa raviner. Dra dig mot en fiende med X.
 fire|Ember Wand|active|ff6945|Tänd facklor, smält is och skjut glödklot.

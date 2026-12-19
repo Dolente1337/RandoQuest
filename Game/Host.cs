@@ -18,6 +18,9 @@ static unsafe class Host
         Sdl.Check(tex!=0);
         Canvas canvas=new();
         Input input=new();
+        var mixer=new Mixer(game);
+        game.Emit=mixer.Fx;
+        if(frames>0) Console.WriteLine("SDL audio device "+mixer.Device);
         bool full=false;
         var clock=Stopwatch.StartNew();
         double last=0, step=1d/60, debt=step;
@@ -44,6 +47,7 @@ static unsafe class Host
                 debt-=step;
             }
             game.Draw(canvas);
+            mixer.Pump();
             fixed(int* p=canvas.Pixels) Sdl.Check(SDL_UpdateTexture(tex,0,p,4*W)==0);
             SDL_RenderClear(renderer);
             Sdl.Check(SDL_RenderCopy(renderer,tex,0,0)==0);
@@ -51,6 +55,7 @@ static unsafe class Host
             if(frames>0 && --frames==0) {canvas.Dump("smoke.ppm"); break;}
         }
         game.Close();
+        mixer.Dispose();
         SDL_DestroyTexture(tex); SDL_DestroyRenderer(renderer); SDL_DestroyWindow(window); SDL_Quit();
     }
 }

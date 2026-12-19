@@ -6,6 +6,7 @@ static class Program
     {
         try
         {
+            if(args.Contains("--gallery")){Checks.Gallery(args[1]);return 0;}
             if(args.Contains("--test"))
             {
                 Checks.Paths(new Atlas(new()));

@@ -34,12 +34,12 @@ static class Builder
                 t[x,y]=(t[x,y] is '~' or '=')?'=':c;
             }
         }
-        void Path(int x,int y,int ex,int ey)
+        void Path(int x,int y,int ex,int ey,int radius)
         {
             bool horizontal=random.Pick(2)==0;
             while(x!=ex || y!=ey)
             {
-                Paint(x,y,1,',');
+                Paint(x,y,radius,',');
                 if(x!=ex && (horizontal || y==ey)) x+=Math.Sign(ex-x);
                 else y+=Math.Sign(ey-y);
                 if(random.Pick(6)==0) horizontal=!horizontal;
@@ -62,14 +62,17 @@ static class Builder
                 if(x<2 || y<2 || x>=t.W-2 || y>=t.H-2) t[x,y]=rock?'#':'T';
             foreach(var site in Sites(r))
             {
-                Path(27,19,site.X,site.Y);
+                Path(27,19,site.X,site.Y,site is Door {Kind:"road"}?1:0);
                 Paint(site.X,site.Y,1,'+');
             }
+            Paint(27,19,2,'+');
             if(biome=="town")
             {
-                foreach(var (cx,cy) in new[]{(21,15),(33,15),(18,26),(36,26),(13,9),(43,22)})
+                var plans=r.Region==5?new[]{(21,13),(33,14),(18,26),(36,26),(13,9),(43,22)}:
+                    new[]{(16,18),(22,18),(34,16),(40,16),(28,26),(36,24),(12,26)};
+                foreach(var (cx,cy) in plans)
                 {
-                    if(Sites(r).Any(i=>Math.Abs(i.X-cx)<4 && Math.Abs(i.Y-cy)<4)) continue;
+                    if(Sites(r).Any(i=>Math.Abs(i.X-cx)<4 && Math.Abs(i.Y-cy)<5)) continue;
                     for(int y=cy-3;y<=cy+1;y++)
                     for(int x=cx-3;x<=cx+3;x++) if(!t.Walk(x,y)) t[x,y]='.';
                     for(int y=cy-2;y<=cy;y++)

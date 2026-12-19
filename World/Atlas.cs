@@ -29,6 +29,17 @@ sealed class Atlas
     static int[] Numbers(string a)=>a.Split(',').Select(int.Parse).ToArray();
     public static readonly Region[] Regions=Catalog.Rows("regions").Select(a=>new Region(a[0],a[1],Catalog.Hex(a[2]),Catalog.Hex(a[3]),Catalog.Hex(a[4]),Catalog.Hex(a[5]),Numbers(a[6]),a[7],a[8],a[9],a[10],a[11],a[12],a[13].Split(','))).ToArray();
     public static readonly Dungeon[] Vaults=Catalog.Rows("dungeons").Select(a=>new Dungeon(a[0],a[1],a[2],Catalog.Hex(a[3]),a[4].Split(','),a[5].Split('/'),a[6],Numbers(a[7]))).ToArray();
+    public static readonly string[][] Promises=Catalog.Rows("promises").ToArray();
+    static readonly Site[][] Markers=Catalog.Rows("sites").Select(row=>row.Select(cell=>
+    {
+        var xy=Numbers(cell.Replace(' ',','));
+        return new Site(xy[0],xy[1]);
+    }).ToArray()).ToArray();
+    static Site Marker(int region,int layer,int index)
+    {
+        var point=Markers[region][index];
+        return layer==0?point:new(54-point.X,38-point.Y);
+    }
     public static readonly string[][] Roads=Catalog.Rows("roads").ToArray();
     public readonly Dictionary<string,Room> Rooms=new();
     public readonly Dictionary<string,Check> Checks=new();
@@ -49,17 +60,21 @@ sealed class Atlas
                 var a=Regions[i];
                 var room=new Room(id,a.Name,i,layer);
                 Rooms.Add(id,room);
-                var roll=new Dice("positions/"+id);
-                int sx=roll.Pick(5),sy=roll.Pick(4);
                 room.Doors.Add(new(27,19,Field(i,1-layer),new("bell"),"mirror"));
-                Add(room,22,18,"Samtal");
-                Add(room,6+sx,7+sy,"Kista");
-                Add(room,47-sx,30-sy,"Gömma",layer==0?a.Cache:Tools[(i+2)%Tools.Length]);
-                Add(room,35+sx,9+sy,"Utsikt",layer==1?"lens":"-");
-                if(layer==0 || i%3==0) Add(room,31,21,"Butik");
+                void Spot(int index,string kind,string rule="-")
+                {
+                    Site position=Marker(i,layer,index);
+                    Add(room,position.X,position.Y,kind,rule);
+                }
+                Spot(0,"Samtal",layer==0?"-":Promises[i][0]);
+                Spot(2,"Kista");
+                Spot(3,"Gömma",layer==0?a.Cache:Tools[(i+2)%Tools.Length]);
+                Spot(4,"Utsikt",layer==1?"lens":"-");
+                if(layer==0 || i%3==0) Spot(1,"Butik");
                 string cave="c"+(layer*12+i)+".";
                 string gate=layer==0?a.Mouth:a.Rift;
-                room.Doors.Add(new(10+sy,29-sx,cave+"0",new(gate),"cave"));
+                Site mouth=Marker(i,layer,5);
+                room.Doors.Add(new(mouth.X,mouth.Y,cave+"0",new(gate),"cave"));
                 string puzzle=CommonPuzzles[(i+layer*2)%5];
                 var entry=new Room(cave+"0",a.Caves[layer]+" / I",i,layer,-1,(i+layer)%2==0?puzzle:"fight",0,1);
                 var end=new Room(cave+"1",a.Caves[layer]+" / II",i,layer,-1,entry.Task=="fight"?puzzle:"fight",0,0);
@@ -103,7 +118,8 @@ sealed class Atlas
         var outside=Rooms[Locations[i]];
         string prefix="d"+i+".",key="key"+i;
         string gate=i==10?"boss:10+star:3+shard:"+Config.Shards+"+fire+lens+prism+lantern":"-";
-        outside.Doors.Add(new(44-i%4,7+i%3,prefix+"A",new(gate),"vault"));
+        Site vault=Marker(outside.Region,outside.Layer,6);
+        outside.Doors.Add(new(vault.X,vault.Y,prefix+"A",new(gate),"vault"));
         Dictionary<char,Room> nodes=new();
         for(int y=0;y<def.Map.Length;y++)
         for(int x=0;x<def.Map[y].Length;x++)

@@ -36,7 +36,7 @@ sealed partial class Game
         if(resume==null)
         {
             Live.SaveNow();
-            if(intro) Say("SALT VÄNDER MOT HIMLEN","Du är Mira, fyrvaktarens dotter. Havet har hängt över Lyktäng i sjutton år. Rädda de tio fyrarna, finn tre stjärnnycklar och samla "+s.Shards+" skärvor. Börja hos Ylva väster om fyren.","E  FORTSÄTT     M  KARTA     ESC  HJÄLP");
+            if(intro) Say("HAVET VÄNDER MOT HIMLEN","Du är Mira, fyrvaktarens dotter. Havet har hängt över Lyktäng i sjutton år. Rädda de tio fyrarna, finn tre stjärnnycklar och samla "+s.Shards+" skärvor. Börja hos Ylva väster om fyren.","E  FORTSÄTT     M  KARTA     ESC  HJÄLP");
         }
     }
     public void LoseFocus()
@@ -104,7 +104,7 @@ sealed class Session
         Puzzle=null;
         if(r.Outside)
         {
-            if(id==Atlas.Home || !first && Data.Beacons.Contains(id)) Data.Anchor=id;
+            if(id==Atlas.Home || (!first && Data.Beacons.Contains(id))) Data.Anchor=id;
             if(id==Atlas.Home) Data.Beacons.Add(id);
             var foes=Atlas.Regions[r.Region].Enemies;
             for(int i=0;i<Land.Spawns.Count;i++)
@@ -157,6 +157,7 @@ sealed class Session
             return World.Rooms[d.To].Label;
         }
         var c=(Check)site;
+        if(c.Kind=="Samtal") return "TALA MED "+Atlas.Regions[Room.Region].Speaker;
         if(!c.Gate.Allows(Bag)) return c.Gate.Text.StartsWith('@')?"KLARA RUMMET":"KRÄVER "+c.Gate.Missing(Bag);
         return c.Kind switch{"Samtal"=>"TALA MED "+Atlas.Regions[Room.Region].Speaker,"Butik"=>"KÖP  /  5 KOPPAR","Fyr"=>"TA EMOT FYRENS GÅVA",_=>"UNDERSÖK"};
     }
@@ -189,7 +190,9 @@ sealed class Session
         var check=(Check)site;
         if(!check.Gate.Allows(Bag))
         {
-            game.Notify(Prompt(check)); Sfx(Sound.Denied); return;
+            if(check.Kind=="Samtal") game.Say(Atlas.Regions[Room.Region].Speaker,Atlas.Promises[Room.Region][1],"UPPDRAG I EKOT");
+            else {game.Notify(Prompt(check)); Sfx(Sound.Denied);}
+            return;
         }
         if(check.Kind=="Butik" && Bag["copper"]<5)
         {
