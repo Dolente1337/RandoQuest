@@ -1,7 +1,7 @@
 using System.Numerics;
 namespace RandoQuest;
 
-enum Screen { Title, Setup, Confirm, Play, Talk, Pack, Map, Pause, Guide, End, Options, Controls }
+enum Screen { Title, Setup, Confirm, Opening, Play, Talk, Pack, Map, Pause, Guide, End, Options, Controls }
 
 sealed partial class Game
 {
@@ -37,7 +37,7 @@ sealed partial class Game
         if(resume==null)
         {
             Live.SaveNow();
-            if(intro) Say("THE SEA ABOVE","You are Nerelle, princess of the Shoal. Your father tied the sea to the sky to save Wickfield. Free ten beacons, find three Celestial Keys and "+s.Shards+" shards. Talk to Ylva by the beacon.","{Roll}  NEXT     {Map}  MAP     {Pause}  MENU");
+            if(intro){Mode=Screen.Opening;OpeningFrame=0;}
         }
     }
     public void LoseFocus()

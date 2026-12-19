@@ -111,7 +111,7 @@ sealed partial class Game
         if(ToastTime>0)ToastTime--;
         if(Fade>0) Fade--;
         bool cancel=i.Cancel;
-        if(Mode!=Screen.Play && !Editing && (i.Vertical!=0 || i.Horizontal!=0 || i.Accept)) Play(Sound.Select);
+        if(Mode is not (Screen.Play or Screen.Opening) && !Editing && (i.Vertical!=0 || i.Horizontal!=0 || i.Accept)) Play(Sound.Select);
         switch(Mode)
         {
             case Screen.Title:
@@ -140,6 +140,7 @@ sealed partial class Game
                 if(cancel || i.Accept&&Choice==0){Mode=Screen.Setup;Choice=10;}
                 else if(i.Accept)Start(Options);
                 break;
+            case Screen.Opening:AdvanceOpening(i);break;
             case Screen.Talk:
                 if(i.Accept||cancel||i.Hit(Act.Use))Mode=Screen.Play;
                 break;

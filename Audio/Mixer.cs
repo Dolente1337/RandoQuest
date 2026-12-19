@@ -72,6 +72,7 @@ sealed unsafe class Mixer : IDisposable
     public int Theme()
     {
         if(game.Mode==Screen.End)return 6;
+        if(game.Mode==Screen.Opening)return 0;
         if(game.Live is not Session g)return 0;
         if(g.Battle.Mobs.Any(m=>m.Boss))return 5;
         if(g.Room.Cave)return 3;

@@ -275,7 +275,7 @@ sealed class Pilot(Game game)
     Site? destination;
     void Plan()
     {
-        if(game.Mode==Screen.Talk){input.Pressed.Add(Enter);return;}
+        if(game.Mode is Screen.Talk or Screen.Opening){input.Pressed.Add(Enter);return;}
         if(P.Hp<=0 || P.Airborne || P.Roll>0)return;
         if(S.Puzzle!=null){Puzzle(S.Puzzle);return;}
         var nearest=S.Battle.Mobs.MinBy(m=>Vector2.DistanceSquared(m.Pos,P.Pos));

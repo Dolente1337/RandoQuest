@@ -11,7 +11,9 @@ static partial class Checks
         game.Tick(Key(Enter));
         Expect(game.Mode==Screen.Setup && Game.SetupNames[game.Choice]=="BEGIN JOURNEY","English setup");
         game.Tick(Key(Enter));
-        Expect(game.Mode==Screen.Talk && game.Speaker=="THE SEA ABOVE" && game.Speech.StartsWith("You are Nerelle"),"English intro");
+        Expect(game.Mode==Screen.Opening && game.OpeningFrame==0,"Start cinematic");
+        for(int i=0;i<80;i++)game.Tick(new());
+        Expect(game.Live!.Data.Frames==0 && game.Live.Battle.Clock==0,"Campaign advanced during intro");
         game.Tick(Key(Enter));
         Expect(game.Mode==Screen.Play && game.Live?.Room.Name=="Wickfield" && Atlas.Regions[5].Story.StartsWith("Nerelle,"),"English village");
         Expect(Catalog.Name("bow")=="Star Bow" && Catalog.Foes[0].Name=="Briar Beetle" && Atlas.Vaults[0].Name=="Bellroot" &&
@@ -26,6 +28,12 @@ static partial class Checks
             Store store=new(path);
             Game game=new(store);
             BindingChecks(new Store(Path.Combine(path,"preferences")));
+            var timed=new Game(store){Slot=1};
+            timed.Start(new());
+            for(int i=0;i<Game.OpeningLength;i++)timed.Tick(new());
+            Expect(timed.Mode==Screen.Play && timed.Live!.Data.Frames==0,"Opening handoff");
+            var loaded=new Game(store){Slot=1};
+            loaded.Tick(Key(Enter));Expect(loaded.Mode==Screen.Play,"Opening repeated on resume");
             EnglishStart(game);
             var s=game.Live!;
             var p=s.Hero;

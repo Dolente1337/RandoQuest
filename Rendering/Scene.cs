@@ -8,7 +8,8 @@ sealed partial class Game
     public void Draw(Canvas c)
     {
         c.Clear(Deep);
-        if(Live!=null && Mode!=Screen.End) Playfield(c,Live);
+        if(Mode==Screen.Opening)Opening(c);
+        else if(Live!=null && Mode!=Screen.End) Playfield(c,Live);
         else c.Panorama(Time,Mode==Screen.End);
         if(Mode is Screen.Setup or Screen.Pause or Screen.Confirm or Screen.Pack or Screen.Guide or Screen.Map or Screen.Controls or Screen.Options)
             c.Shade(0,0,Width,Height,Deep,164);
