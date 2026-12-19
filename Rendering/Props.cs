@@ -3,14 +3,16 @@ namespace RandoQuest;
 
 sealed partial class Canvas
 {
-    public void Chest(int x,int y,bool open,int trim=Gold)
+    public void Chest(int x,int y,bool open,int trim=Gold,int age=12)
     {
         Shadow(x,y+5,10,3);Box(x-8,y-6,17,12,Ink);Box(x-7,y-5,15,10,0x96442d);
         Box(x-6,y+1,13,1,0xd66d37);Box(x-6,y+4,13,1,0x643144);
         Box(x-6,y-2,2,7,trim);Box(x+5,y-2,2,7,trim);
         if(open)
         {
-            Box(x-8,y-11,17,10,Ink);Box(x-7,y-10,15,5,0xa84b33);Box(x-6,y-9,13,3,Ink);
+            int lift=Min(6,age/2);
+            Box(x-8,y-5-lift,17,4+lift,Ink);Box(x-7,y-4-lift,15,5,0xa84b33);Box(x-6,y-3-lift,13,3,Ink);
+            if(age<16)Light(x,y-5,16+age,Gold,128-7*age);
             Box(x-7,y-4,15,4,0x322338);Box(x-7,y-1,15,1,0x925439);
         }
         else
@@ -77,27 +79,17 @@ sealed partial class Canvas
         }
     }
     int gameTime;
-    public void Things(Session g,int t)
+    void Thing(Session g,int t,Site site)
     {
         gameTime=t;
         var r=g.Room;
         int accent=r.Dungeon<0?Gold:Atlas.Vaults[r.Dungeon].Color;
-        if(!r.Outside)
-        {
-            for(int x=0;x<2;x++)
-            for(int y=0;y<2;y++)
-            {
-                int xx=x==0?44:388,yy=y==0?36:206;
-                Box(xx-3,yy,7,11,Ink);Box(xx-1,yy+1,3,9,0x966048);
-                Flame(xx,yy,t+xx,accent);
-            }
-        }
-        foreach(var d in r.Doors)
+        if(site is Door d)
         {
             int x=d.X*16+8,y=d.Y*16+8;
-            if(x<X-32||x>X+Width+32||y<Y-32||y>Y+Height+48)continue;
-            bool open=d.Gate.Allows(g.Bag);
-            if(d.Kind=="mirror"){Beacon(x,y,t,g.Data.Beacons.Contains(r.Id));continue;}
+            if(x<X-32||x>X+Width+32||y<Y-32||y>Y+Height+48)return;
+            bool open=d.Gate.Ready(g.Bag);
+            if(d.Kind=="mirror"){Beacon(x,y,t,g.Data.Beacons.Contains(r.Id));return;}
             if(d.Kind=="vault"||d.Kind=="cave")
             {
                 Portal(x,y,d.Kind=="vault"?Atlas.Vaults[g.World.Rooms[d.To].Dungeon].Color:Gold,d.Kind=="cave");
@@ -105,11 +97,11 @@ sealed partial class Canvas
             else
             {
                 int sx=d.X==1?-1:d.X>=g.Land.Tiles.W-2?1:0,sy=d.Y==1?-1:d.Y>=g.Land.Tiles.H-2?1:0;
-                if(d.Kind=="secret" && !open)
+                if(d.Kind=="secret" && !g.Accessible(d) && g.Land.Route(d)?.Next(g.Land.Tiles)!=null)
                 {
                     Rock(x,y,0x927678);
                     Line(x,y-5,x-3,y,Ink);Line(x-3,y,x+2,y,Ink);Line(x+2,y,x-1,y+6,Ink);
-                    continue;
+                    return;
                 }
                 int color=d.Kind=="road"?Gold:d.Kind=="exit"?Sea:accent;
                 if(!r.Outside)
@@ -124,8 +116,15 @@ sealed partial class Canvas
                     Box(x-10,y-10,21,14,Ink);Box(x-9,y-9,19,12,0x723e31);
                     Box(x-8,y-9,17,1,0xe59850);y-=3;
                 }
-                if(open)
+                if(open && g.Accessible(d))
                 {
+                    if(!r.Outside && System.Numerics.Vector2.DistanceSquared(g.Hero.Pos,d.Pos)<1100)
+                    {
+                        Light(x,y,21,color,85);
+                        int gap=Min(8,(int)(34-System.Numerics.Vector2.Distance(g.Hero.Pos,d.Pos)));
+                        for(int sign=-1;sign<=1;sign+=2)
+                            Box(x+sy*gap*sign-Abs(sx)*7,y+sx*gap*sign-Abs(sy)*7,2+13*Abs(sx),2+13*Abs(sy),color);
+                    }
                     int d1=(t/12)%3;
                     for(int i=-4;i<=4;i++)Box(x+sx*(d1-Abs(i))+sy*i-1,y+sy*(d1-Abs(i))+sx*i,3,2,color);
                 }
@@ -137,14 +136,14 @@ sealed partial class Canvas
                 Box(x-1,y-1,3,4,Ink);
             }
         }
-        foreach(Check c in r.Checks)
+        else if(site is Check c)
         {
             int x=c.X*16+8,y=c.Y*16+8;
             bool taken=g.Data.Taken.Contains(c.Id);
             if(c.Kind=="Villager")
             {
                 Person(x,y,0,System.Numerics.Vector2.UnitY,t,true,r.Layer==0?0x9963a2:0x5297be);
-                if(!taken){Diamond(x,y-27,7,Ink);Center("!",y-30,Gold,1,x);}
+                if(!taken){int bob=t/22%2;Diamond(x,y-27+bob,8,Ink);Center("!",y-30+bob,Gold,1,x);}
             }
             else if(c.Kind=="Shop")
             {
@@ -165,16 +164,16 @@ sealed partial class Canvas
                 if(!taken)
                 {
                     int yy=y-13+(int)(2*Sin(t*.07));
-                    int color=c.Gate.Allows(g.Bag)?Sea:Muted;
+                    int color=g.Accessible(c)?Sea:Muted;
                     Diamond(x,yy,6,Ink);Diamond(x,yy,5,color);Star(x,yy,2,Paper);
                     Light(x,yy,20,color,72);
                 }
             }
             else
             {
-                Chest(x,y,taken,c.Gate.Allows(g.Bag)?Gold:Muted);
+                Chest(x,y,taken,g.Accessible(c)?Gold:Muted,c.Id==g.ChestId?g.Age:12);
                 if(!taken && t%80<18)Star(x+4,y-7,2,White);
-                if(!taken && !c.Gate.Allows(g.Bag))Diamond(x,y,2,Rose);
+                if(!taken && !g.Accessible(c))Diamond(x,y,2,Rose);
             }
         }
     }
@@ -184,14 +183,24 @@ sealed partial class Canvas
         {
             int x=(int)puzzle.Goal.X,y=(int)puzzle.Goal.Y;
             Frame(x-9,y-9,19,19,Sea);Diamond(x,y,6,Sea);Diamond(x,y,4,Panel);
+            if(puzzle.Carried)return;
             x=(int)puzzle.Block.X;y=(int)puzzle.Block.Y;
             Box(x-9,y-10,19,20,Deep);Box(x-8,y-9,17,18,0x826b63);Box(x-7,y-9,15,14,0xd2a870);
             Frame(x-6,y-8,13,12,0x734342);Diamond(x,y-3,4,0x734342);Diamond(x,y-3,2,Gold);
             return;
         }
+        if(puzzle.Task=="beam")
+        {
+            Diamond(216,120,10,Ink);Diamond(216,120,8,puzzle.Lamps.All(k=>k==0)?Gold:Muted);
+            Star(216,120,4,Paper);
+        }
         for(int i=0;i<4;i++)
         {
             int x=(int)puzzle.Points[i].X,y=(int)puzzle.Points[i].Y;
+            if(puzzle.Task=="veil" && puzzle.Show==0)
+            {
+                Star(x,y,1,0x846da9);continue;
+            }
             int k=puzzle.Lamps[i];
             bool on=puzzle.Task=="beam"?k==0:k!=0;
             int c=on?Sea:Gold;
@@ -209,10 +218,17 @@ sealed partial class Canvas
                 case "beam":
                     double a=Atan2(120-y,216-x)+k*PI/2;
                     Line(x,y,x+(int)(Cos(a)*18),y+(int)(Sin(a)*18),c);
-                    Diamond(x,y,4,c);break;
+                    Diamond(x,y,4,c);
+                    if(on)Line(x,y,216,120,Gold);
+                    break;
                 case "torch":case "ice":
                     if(on==(puzzle.Task=="torch"))Flame(x,y,t,0xff8844);else Diamond(x,y,5,Sea);break;
-                case "fuse":Center(on?"+":"X",y-3,c,1,x);break;
+                case "fuse":if(!on)Cracked(x,y,0xa28a75);else Diamond(x,y,4,Sea);break;
+                case "gust":
+                    Gust(puzzle.Points[i]+new System.Numerics.Vector2(0,32),-System.Numerics.Vector2.UnitY,t);
+                    Icon("wind",x,y);break;
+                case "grow":case "chime":
+                    Icon(puzzle.Tool,x,y);Center((i+1).ToString(),y-20,c,1,x,true);break;
                 default:Center((i+1).ToString(),y-3,c,1,x);break;
             }
         }

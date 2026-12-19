@@ -3,6 +3,13 @@ namespace RandoQuest;
 
 sealed partial class Game
 {
+    static string DoorStatus(Session g,Door d)
+    {
+        if(g.Accessible(d))return "OPEN";
+        if(!d.Gate.Allows(g.Bag))return d.Gate.Missing(g.Bag);
+        var span=g.Land.Route(d)?.Next(g.Land.Tiles);
+        return span==null?"CLOSED":"USE "+Catalog.Name(span.Shape.Choices.First(g.Bag.Has));
+    }
     void MapPage(Canvas c,Session g)
     {
         c.Card(10,9,412,252,Sea);
@@ -39,7 +46,7 @@ sealed partial class Game
                 var t=g.Land.Tiles;
                 for(int y=0;y<t.H;y++)
                 for(int x=0;x<t.W;x++)
-                    c.Box(25+x*4,51+y*4,4,4,t[x,y] switch{'~' or '*' or '?'=>0x38689b,'^'=>Sea,',' or '+'=>0xba9966,'='=>0x855144,'H'=>0xb95638,_=>t.Walk(x,y)?0x69905d:0x27443e});
+                    c.Box(25+x*4,51+y*4,4,4,t[x,y] switch{'~' or '*' or '?' or 'w' or 'v' or 'u' or 's'=>0x38689b,'^'=>Sea,',' or '+'=>0xba9966,'='=>0x855144,'H'=>0xb95638,_=>t.Walk(x,y)?0x69905d:0x27443e});
                 foreach(var site in Builder.Sites(g.Room))
                 {
                     if(site is Check f && g.Data.Taken.Contains(f.Id))continue;
@@ -50,8 +57,8 @@ sealed partial class Game
                 int line=54;
                 foreach(var d in g.Room.Doors)
                 {
-                    c.Text(Short(g.World.Rooms[d.To].Name,23),261,line,d.Gate.Allows(g.Bag)?Sea:Rose);
-                    c.Text(d.Gate.Allows(g.Bag)?"OPEN":Short(d.Gate.Missing(g.Bag),23),261,line+10,Muted);line+=23;
+                    c.Text(Short(g.World.Rooms[d.To].Name,23),261,line,g.Accessible(d)?Sea:d.Gate.Allows(g.Bag)?Gold:Rose);
+                    c.Text(Short(DoorStatus(g,d),23),261,line+10,Muted);line+=23;
                 }
                 c.Center("GOLD  ITEM    RED  TEMPLE    PURPLE  CAVE    WHITE  ROAD",220,Gold);
             }
@@ -76,8 +83,8 @@ sealed partial class Game
                 int line=54;
                 foreach(var d in g.Room.Doors)
                 {
-                    c.Text(Short(g.World.Rooms[d.To].Label,23),258,line,d.Gate.Allows(g.Bag)?Sea:Rose);
-                    line=c.Wrap(d.Gate.Allows(g.Bag)?"OPEN":d.Gate.Missing(g.Bag),258,line+12,23,Muted,10)+9;
+                    c.Text(Short(g.World.Rooms[d.To].Label,23),258,line,g.Accessible(d)?Sea:d.Gate.Allows(g.Bag)?Gold:Rose);
+                    line=c.Wrap(DoorStatus(g,d),258,line+12,23,Muted,10)+9;
                 }
                 c.Center("GOLD  ITEM LEFT    GREEN  VISITED    RED LETTER  BOSS",220,Gold);
             }

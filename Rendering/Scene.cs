@@ -38,23 +38,31 @@ sealed partial class Game
             int w=Min(421,Toast.Length*6+18);
             c.Card(216-w/2,y,w,19,Sea); c.Center(Short(Toast,66),y+6,Paper);
         }
-        if(Fade>0)c.Shade(0,0,Width,Height,Deep,Min(255,Fade*16));
+        if(Fade>0 && Mode==Screen.Play && Live!=null)
+        {
+            int height=(int)Round((Height-Hud)*.5*Pow(Min(1,Fade/13d),2));
+            c.Box(0,Hud,Width,height,Deep);
+            c.Box(0,Height-height,Width,height,Deep);
+            c.Shade(0,Hud,Width,Height-Hud,Deep,Min(170,Fade*11));
+        }
+        else if(Fade>0)c.Shade(0,0,Width,Height,Deep,Min(255,Fade*16));
     }
     void Playfield(Canvas c,Session g)
     {
         var p=g.Hero;
         var fight=g.Battle;
         var t=g.Land.Tiles;
-        t.Camera(c,p.Pos);
+        t.Camera(c,g.Focus);
         if(fight.Shake>0){c.X+=fight.Shake%4-2;c.Y+=fight.Shake%3-1;}
         c.Ground(g,Time);
         if(!g.Room.Outside)c.Temple(g,Time);
-        c.Things(g,Time);
-        if(g.Puzzle!=null)c.Mechanism(g.Puzzle,Time);
-        c.Actors(g,Time);
+        if(g.Puzzle is {Push:false})c.Mechanism(g.Puzzle,Time);
+        c.Actors(g,fight.Clock);
         if(g.Notice>0)
         {
-            int x=(int)p.Pos.X,y=(int)p.Pos.Y-29-Max(0,25-g.Notice);
+            int age=Max(0,Time-g.Opened);
+            int x=(int)p.Pos.X,y=(int)p.Pos.Y-26-Min(12,age/2)-Max(0,25-g.Notice);
+            y=Max(c.Y+Hud+23,y);
             c.Icon(g.Discovery,x,y);
             string label=Catalog.Name(g.Discovery);
             c.Box(x-label.Length*3-3,y-20,label.Length*6+6,11,Ink);
@@ -90,7 +98,7 @@ sealed partial class Game
             c.Center(boss.Type.Name,39,Paper);
             c.Box(91,50,250,3,Ink);c.Box(91,50,boss.Hp*250/boss.MaxHp,3,boss.Ward>0?Sea:Rose);
             c.Box(174,49,1,5,Ink);c.Box(257,49,1,5,Ink);
-            if(boss.Ward>0)c.Center("WARD   /   "+Catalog.Name(boss.Type.Weak),63,Sea,1,216,true);
+            if(boss.Ward>0)c.Center(boss.Exposed?"ATTACK FROM THE GOLD SIDE":boss.Id==27?"DODGE THEN COUNTER":"DODGE OR USE "+Catalog.Name(boss.Type.Weak),63,boss.Exposed?Gold:Sea,1,216,true);
         }
         else if(g.Entry>0 && g.Puzzle==null)
         {
@@ -102,12 +110,18 @@ sealed partial class Game
         {
             string s=trial.Hint;
             
-            if(trial.Tool!="" && trial.Tool!=p.Active && trial.Task is not ("beam" or "chime" or "grow" or "stone")) s="EQUIP "+Catalog.Name(trial.Tool)+"  [TAB]   /   "+trial.Hint;
+            if(trial.Tool!="" && trial.Tool!=p.Active)
+            {
+                string equip="EQUIP "+Catalog.Name(trial.Tool)+"  [TAB]";
+                s=equip.Length+trial.Hint.Length<=64?equip+"   /   "+trial.Hint:equip+"   /   X  USE TOOL";
+            }
             c.Box(0,30,Width,14,Ink);c.Center(Short(s,71),34,Gold);
         }
-        if(g.Nearby() is Site site)
+        var near=g.Nearby();
+        var span=g.Obstruction();
+        if(!p.Airborne && (near!=null || span!=null && g.Puzzle==null))
         {
-            string s="[E] "+g.Prompt(site);
+            string s=near!=null?"[E] "+g.Prompt(near):span!.Shape.Hint;
             s=Short(s,66);
             int y=(p.Pos.Y-Max(0,Min(p.Pos.Y-120,t.H*16-240)))>199?211:242;
             c.Card(206-s.Length*3,y,s.Length*6+20,19,Gold);
@@ -126,9 +140,13 @@ sealed partial class Game
             c.Box(9+k*w,17,w-1,6,k<p.Hp?0xe74c61:Cloth);
             if(k<p.Hp)c.Box(9+k*w,17,w-1,2,0xff9a7f);
         }
+        c.Box(9,25,78,2,Cloth);
+        int rest=p.Bag.Has("wing")?35:48;
+        c.Box(9,25,Max(0,78-p.Rest*78/rest),2,p.Rest>0?Muted:Sea);
         c.Box(105,4,22,21,Cloth);
         c.Icon(p.Active,116,14);
-        c.Text("X  "+Short(Catalog.Name(p.Active),15),134,6,Paper);
+        c.Text(Short(Catalog.Name(p.Active),15),132,6,Paper);
+        c.Text("X",100,5,Gold);
         c.Box(134,18,76,3,Cloth);
         c.Box(134,18,Max(0,76-p.Cooldown*76/62),3,p.Cooldown>0?Muted:Sea);
         c.Diamond(230,10,4,Sea);c.Text(g.Bag["shard"]+"/"+g.Data.Config.Shards,239,7);

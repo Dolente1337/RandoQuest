@@ -51,10 +51,10 @@ sealed partial class Game
         c.Card(25,11,382,248,Sea);
         c.Text("KEEPER'S GUIDE",43,25,Gold,2);
         string[] a={"WASD / ARROWS","SPACE / Z","SHIFT","E / ENTER","X / K","Q / C","TAB","R","M","H","ESC / F5"};
-        string[] b={"MOVE IN EIGHT DIRECTIONS","HOLD TO SLASH","DODGE","TALK, OPEN, ACTIVATE","USE EQUIPPED TOOL","SWITCH TOOL","OPEN INVENTORY","USE HERBAL SALVE","MAP AND FAST TRAVEL","HINT OR RESET PUZZLE","MENU / SAVE"};
+        string[] b={"WASD MOVE + ARROWS AIM","HOLD TO SLASH","ROLL THROUGH ATTACKS","TALK, OPEN, ACTIVATE","USE EQUIPPED TOOL","SWITCH TOOL","OPEN INVENTORY","USE HERBAL SALVE","MAP AND FAST TRAVEL","HINT OR RESET PUZZLE","MENU / SAVE"};
         for(int j=0;j<a.Length;j++)
         {c.Text(a[j],44,56+j*13,Sea);c.Text(b[j],183,56+j*13);}
-        c.Wrap("Press E to rest at a beacon. The bell switches between Day and Echo. Gates use your keys and tools automatically.",44,205,57,Muted,10);
+        c.Wrap("Use X at obstacles. Aim at brass rings to grapple. At a beacon, E rests and X with the Dusk Bell changes worlds.",44,205,57,Muted,10);
         c.Center("ENTER  BACK",240,Gold);
     }
     void Pack(Canvas c,Session g)

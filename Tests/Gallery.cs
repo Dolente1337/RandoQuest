@@ -20,12 +20,54 @@ static partial class Checks
             game.Start(new());Shot("story");
             var live=game.Live!;
             game.Mode=Screen.Play; Shot("village");
-            foreach(string id in new[]{"s1","s2","s3","s6","s7","s10","e5","e10","c3.0","d0.C","d1.F","d9.I","d10.I"})
+            foreach(string id in new[]{"s1","s2","s3","s6","s7","s10","e5","e10","c3.0","d0.C","d1.F","d5.F","d6.F","d9.F","d9.I","d10.I"})
             {
                 live.Enter(id,"",live.World.Rooms[id].Outside?Terrain.Point(27,21):Terrain.Point(13,11));Shot(id);
             }
             live.Enter(Atlas.Home,"",Terrain.Point(44,10));Shot("gate");
             foreach(string tool in Atlas.Tools)live.Hero.Pickup(tool);
+            foreach(string item in new[]{"hook","wind","fire","fist","lens","prism","bomb","frost","bell","lantern"})
+            {
+                foreach(var room in live.World.Rooms.Values.Where(r=>r.Outside))
+                {
+                    if(!Builder.Build(room).Paths.Any(p=>p.Spans[0].Shape.Tools==item))continue;
+                    live.Enter(room.Id,"");
+                    var span=live.Battle.Spans.First(s=>s.Shape.Tools==item);
+                    live.Focus=span.Start;live.Hero.Arrive(span.Start);live.Hero.Active=item;live.Hero.Face=span.Direction;
+                    live.Hero.Cooldown=0;live.Entry=0;
+                    Shot(item);
+                    game.Tick(Key(Input.X));
+                    for(int i=1;i<=27;i++)
+                    {
+                        game.Tick(new());
+                        if(i==9 || i==19)Shot(item+i);
+                    }
+                    break;
+                }
+            }
+            live.Enter(Atlas.Home,"",Terrain.Point(27,22));
+            live.Hero.Active="bow";live.Hero.Face=System.Numerics.Vector2.UnitX;
+            game.Tick(Key(Input.Shift));
+            for(int i=0;i<22;i++)
+            {
+                Shot("roll"+i);game.Tick(new());
+            }
+            live.Enter("d1.I","",Terrain.Point(13,11));
+            for(int i=0;i<80;i++)game.Tick(new());
+            Shot("ram");
+            var ram=live.Battle.Mobs.Single();
+            for(int i=0;i<500 && live.Room.Id=="d1.I";i++)
+            {
+                var input=new Input();
+                if(ram.Ward==0)
+                {
+                    if(ram.Pos.Y<live.Hero.Pos.Y)input.Held.Add(Input.Up);else input.Held.Add(Input.Down);
+                    input.Held.Add(Input.Space);input.Held.Add(Input.X);
+                }
+                game.Tick(input);
+                if(ram.Exposed){Shot("counter");break;}
+            }
+            live.Enter(Atlas.Home,"",Terrain.Point(27,21));
             foreach(var item in Catalog.Items.Values.Where(i=>i.Kind=="stat"))live.Hero.Pickup(item.Id);
             foreach(var mode in new[]{Screen.Map,Screen.Pack,Screen.Pause,Screen.Guide,Screen.End})
             {game.Mode=mode;Shot(mode.ToString());}
