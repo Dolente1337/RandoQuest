@@ -4,7 +4,7 @@ bow|Star Bow|active|ffb757|Fire arrows of light. The bow reloads itself.
 hook|Grapple Chain|active|8bdafa|Aim at a brass ring or a foe and press {Use} to reel yourself in.
 fire|Ember Wand|active|ff6945|Light torches, burn thickets, melt ice and fire embers.
 fist|Stone Gauntlets|active|dbad87|{Use} lifts a boulder. Press again to throw or set it down. Strike bare ground for a shock wave.
-tide|Tide Boots|passive|5fcbf7|Wade through water and pass whirlpools.
+tide|Tide Boots|passive|5fcbf7|Grip the riverbed to swim across swift currents and deep channels.
 lens|Echo Lens|active|bc96ff|Press {Use} to uncover hidden paths and see through illusions.
 wind|Wind Cloak|active|99f7b5|Ride a gust across gaps with {Use}. Clip enemies while airborne.
 bomb|Mining Bombs|active|f68b72|Blast cracked rock and damage nearby enemies.

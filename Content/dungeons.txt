@@ -9,4 +9,4 @@ The Galleon|s3|wind|94cdeb|aim,gust,race|.JBA./..CDK/..FE./.IHG.|I saw him walk 
 Bone Choir|e9|bell|cf8dc2|flip,chime,step|..K../.JEF./.BADG/.C..H/....I|He asked us to sing until you woke. We sang for seventeen years.|8,12,11
 Winter Garden|e8|vine|91d4ba|push,grow,race|IHG../.KDEF/..ABC/..J..|The ice kept you alive. Now it is your turn to choose for us.|4,9,7
 Mirror Foundry|e10|prism|ffce72|race,beam,aim|.K.EF/.HGD./.I.AB/..JC.|I polished his name off the mirror. He wanted to forget what he gave up.|12,15,14
-Last Beacon|s11|star:3+lantern|ff8797|veil,torch,beam|..I../..H../K.G../FED../.CABJ|Mira. That was the name of the morning I could never let come.|13,12,14
+Last Beacon|s11|star:3+lantern|ff8797|veil,torch,beam|..I../..H../K.G../FED../.CABJ|Nerelle. You were born on the last morning of the Shoal. I was afraid to let the next one come.|13,12,14

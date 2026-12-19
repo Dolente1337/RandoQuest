@@ -37,7 +37,7 @@ sealed partial class Game
         if(resume==null)
         {
             Live.SaveNow();
-            if(intro) Say("THE SEA ABOVE","You are Mira, the keeper's daughter. For seventeen years the sea has hung above Wickfield. Free ten beacons, find three Celestial Keys and collect "+s.Shards+" shards. Speak to Ylva west of the beacon.","{Interact}  NEXT     {Map}  MAP     {Pause}  MENU");
+            if(intro) Say("THE SEA ABOVE","You are Nerelle, princess of the Shoal. Your father tied the sea to the sky to save Wickfield. Free ten beacons, find three Celestial Keys and "+s.Shards+" shards. Talk to Ylva by the beacon.","{Interact}  NEXT     {Map}  MAP     {Pause}  MENU");
         }
     }
     public void LoseFocus()
@@ -283,17 +283,20 @@ sealed partial class Session
         if(!Data.Finished)Data.Frames++;
         if(Entry>0) Entry--;
         if(Notice>0) Notice--;
+        if(Hero.Hp<=0)
+        {
+            if(Hero.Fall++==0)Sfx(Sound.Die);
+            if(Hero.Fall<48)return;
+            Data.Deaths++;Warp(Data.Anchor);
+            game.Say("THE SEA LETS GO","You wake at your beacon. You keep all your finds and cleared rooms.");return;
+        }
         Battle.Tick(input);
         if(Battle.Frozen)return;
         Vector2 look=Hero.Airborne?Hero.Pos:Hero.Pos+Hero.Velocity*4;
         Focus=Vector2.Lerp(Focus,look,Hero.Airborne || Hero.Roll>0?.39f:.24f);
         if(Vector2.DistanceSquared(Focus,look)<.09f)Focus=look;
         Fieldcraft();
-        if(Hero.Hp<=0)
-        {
-            Sfx(Sound.Die); Data.Deaths++; Warp(Data.Anchor);
-            game.Say("THE SEA LETS GO","You wake at your beacon. You keep all your finds and cleared rooms.");return;
-        }
+        if(Hero.Hp<=0)return;
         if(Battle.Used=="bell" && Nearby() is Door {Kind:"mirror"} mirror)
         {
             Hero.Heal();

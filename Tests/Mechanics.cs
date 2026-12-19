@@ -8,6 +8,7 @@ static partial class Checks
     {
         Paths(new Atlas(new()));
         ChamberChecks();
+        Portraits();
         Mechanics();
         Crossings();
     }

@@ -11,9 +11,9 @@ static partial class Checks
         game.Tick(Key(Enter));
         Expect(game.Mode==Screen.Setup && Game.SetupNames[game.Choice]=="BEGIN JOURNEY","English setup");
         game.Tick(Key(Enter));
-        Expect(game.Mode==Screen.Talk && game.Speaker=="THE SEA ABOVE" && game.Speech.StartsWith("You are Mira"),"English intro");
+        Expect(game.Mode==Screen.Talk && game.Speaker=="THE SEA ABOVE" && game.Speech.StartsWith("You are Nerelle"),"English intro");
         game.Tick(Key(Enter));
-        Expect(game.Mode==Screen.Play && game.Live?.Room.Name=="Wickfield" && Atlas.Regions[5].Story.StartsWith("Mira, the sea"),"English village");
+        Expect(game.Mode==Screen.Play && game.Live?.Room.Name=="Wickfield" && Atlas.Regions[5].Story.StartsWith("Nerelle,"),"English village");
         Expect(Catalog.Name("bow")=="Star Bow" && Catalog.Foes[0].Name=="Briar Beetle" && Atlas.Vaults[0].Name=="Bellroot" &&
             Atlas.Promises[0][1].StartsWith("My compass"),"English campaign data");
         Console.WriteLine(Program.Build+" title, setup, intro and campaign data OK.");
@@ -99,6 +99,8 @@ static partial class Checks
             resume.Tick(Key(X));
             Expect(!t.Hero.Carry && t.Battle.Shots.Any(b=>b.Kind=="fist"),"Throw boulder");
             t.Hero.Hp=0;resume.Tick(new());
+            Expect(t.Hero.Fall==1,"Defeat animation");
+            for(int i=1;i<48;i++)resume.Tick(new());
             Expect(t.Hero.Hp==t.Bag.MaxHp && t.Data.Deaths==1 && t.Room.Id==t.Data.Anchor,"Checkpoint");
             File.WriteAllText(store.Slot(0),"partial");
             Expect(store.Load(0)?.Room=="e6","Backup");

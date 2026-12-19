@@ -5,6 +5,7 @@ static partial class Checks
     public static void Gallery(string path)
     {
         Directory.CreateDirectory(path);
+        Portraits(path);
         Canvas.WriteIcon(Path.Combine(path,"RandoQuest.ico"));
         string temporary=Directory.CreateTempSubdirectory("rq-gallery-").FullName;
         try

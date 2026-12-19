@@ -66,7 +66,7 @@ sealed partial class Game
         if(g.Notice>0)
         {
             int age=Max(0,Time-g.Opened);
-            int x=(int)p.Pos.X,y=(int)p.Pos.Y-26-Min(12,age/2)-Max(0,25-g.Notice);
+            int x=(int)p.Pos.X,y=(int)p.Pos.Y-35-Min(10,age/2)-Max(0,25-g.Notice);
             y=Max(c.Y+Hud+23,y);
             c.Icon(g.Discovery,x,y);
             string label=Catalog.Name(g.Discovery);

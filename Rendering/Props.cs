@@ -161,7 +161,7 @@ sealed partial class Canvas
             bool taken=g.Data.Taken.Contains(c.Id);
             if(c.Kind=="Villager")
             {
-                Person(x,y,0,System.Numerics.Vector2.UnitY,t,true,r.Layer==0?0x9963a2:0x5297be);
+                Local(x,y,t,r.Region,r.Layer==1,System.Numerics.Vector2.Distance(g.Hero.Pos,c.Pos)<43);
                 if(!taken){int bob=t/22%2;Diamond(x,y-27+bob,8,Ink);Center("!",y-30+bob,Gold,1,x);}
             }
             else if(c.Kind=="Shop")

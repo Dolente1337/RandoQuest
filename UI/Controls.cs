@@ -152,6 +152,7 @@ sealed partial class Game
                 if(i.Accept||cancel||i.Hit(Act.Use))Mode=Screen.Play;
                 break;
             case Screen.Play:
+                if(Live!.Hero.Hp<=0){Live.Update(i);break;}
                 if(i.Hit(Act.Pause)){Mode=Screen.Pause;Choice=0;break;}
                 if(i.Hit(Act.Bag)){Mode=Screen.Pack;Choice=Math.Max(0,Array.FindIndex(Owned(),a=>a.Id==Live!.Hero.Active));break;}
                 if(i.Hit(Act.Map)){OpenMap();break;}

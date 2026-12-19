@@ -4,128 +4,6 @@ namespace RandoQuest;
 
 sealed partial class Canvas
 {
-    static readonly string[] Front={
-        "       kk      ",
-        "     kkwk k    ",
-        "    kwwwkwk    ",
-        "   kwwwggwwk   ",
-        "  kwgggggggwk  ",
-        " kwgwwwwwwggk  ",
-        " kwgwssswswgk  ",
-        "  kgskbssbsgk  ",
-        "  kgskbssbsk   ",
-        "  kksssssokk   ",
-        "   krryrrrk    ",
-        "  ktrrrrtttk   ",
-        "  ktbtyttbtk   ",
-        "  kskttttksk   ",
-        "  kskbyybksk   ",
-        "   kttbbttk    ",
-        "   kbbbbbbk    ",
-        "    kkk kk     "};
-    static readonly string[] Back={
-        "       kk      ",
-        "    kkkwk k    ",
-        "   kwwwwwwk    ",
-        "  kwwwggwwwk   ",
-        "  kwgggggggwk  ",
-        " kwgwgwwwwggk  ",
-        " kwgwwwwwwggk  ",
-        "  kgwwwwwggk   ",
-        "  kggggggggk   ",
-        "   kggggggk    ",
-        "   krrrrrrk    ",
-        "  kttrrrrttk   ",
-        "  ktbggggbtk   ",
-        "  kskgyygksk   ",
-        "  kskggggksk   ",
-        "   kttbbttk    ",
-        "   kbbbbbbk    ",
-        "    kkk kk     "};
-    static readonly string[] Side={
-        "       kk      ",
-        "    kkkwkk     ",
-        "   kwwwwwwk    ",
-        "  kwwwwgwwwk   ",
-        "  kwggggggggk  ",
-        " kwgwwwwwwwggk ",
-        " kwgwwgssswgk  ",
-        " kwgggssbssgk  ",
-        "  kggossbssk   ",
-        "   kggsssssk   ",
-        "   krrrrrrk    ",
-        "  kgttrrttk    ",
-        "  kgytttbtk    ",
-        "  kggkssktk    ",
-        "  kggksskak    ",
-        "   kttbbttk    ",
-        "   kbbbbbbk    ",
-        "    kkk kk     "};
-    public void Person(int x,int y,int step,Vector2 face,int time,bool npc=false,int color=0,bool shadow=true)
-    {
-        if(shadow)Shadow(x,y+3,8,3);
-        int walk=step==0?0:(int)Round(2*Sin(step*PI/12));
-        int coat=npc?color:0x358fa4,hair=npc?0xf9aa60:0xfff1ce,scarf=npc?0xffcd6c:0xed484b;
-        int bob=step!=0?(int)Round(1-Cos(step*PI/6)):time%140<70?0:1;
-        for(int i=-1;i<=1;i+=2)
-        {
-            int leg=x+i*3+(int)(face.X*walk*i),foot=y+2+i*walk;
-            Box(leg-2,y-2,5,foot-y+4,Ink);Box(leg-1,foot-1,3,2,0x925439);
-        }
-        if(!npc)
-        {
-            int dir=face.X<0?1:-1;
-            for(int j=0;j<13;j++)
-            {
-                int k=y-6+(int)(Sin(j*.3+time*.16)*(1+j*.21))+j/4;
-                Box(x+dir*j,k,2,4,0x8c293d);Box(x+dir*j,k,2,2,scarf);
-            }
-        }
-        var a=Abs(face.X)>.5?Side:face.Y<0?Back:Front;
-        for(int j=0;j<a.Length;j++)
-        for(int i=0;i<a[j].Length;i++)
-        {
-            int col=a[j][i] switch{
-                'k'=>Ink,'w'=>hair,'g'=>npc?0xa86651:0xc2b09a,'s'=>0xf1ad78,'b'=>0x29304d,
-                'r'=>scarf,'t'=>coat,'o'=>0xe78265,'y'=>Gold,'a'=>0x89503a,_=>-1};
-            if(col>=0) Dot(x+(face.X<0?7-i:i-7),y-17+j-bob,col);
-        }
-        if(npc){Box(x-8,y-13-bob,17,2,Dark(coat,50));Box(x-5,y-17-bob,11,4,coat);Box(x-4,y-15-bob,9,1,Gold);}
-    }
-    void Tumble(Hero p,int x,int y,int time)
-    {
-        float u=(Hero.RollLength-p.Roll)/(Hero.RollLength-1f);
-        Vector2 v=p.RollDir;
-        int direction=v.X<0 || v.X==0 && v.Y<0?-1:1;
-        if(u<.13f || u>.86f)
-        {
-            int tuck=(int)Round(Min(u,1-u)*30);
-            Shadow(x,y+3,8+tuck,3);
-            Person(x+(int)(v.X*tuck),y+tuck,0,v,time,shadow:false);
-            return;
-        }
-        double phase=(u-.13)/.73;
-        double spin=Tau*phase*direction;
-        Shadow(x,y+3,8,3);
-        y-=4+(int)Round(3*Sin(PI*phase));
-        int dx=(int)Round(5*Sin(spin)),dy=-(int)Round(5*Cos(spin));
-        for(int i=14;i>0;i--)
-        {
-            int sx=x-(int)(v.X*i),sy=y-(int)(v.Y*i*.62+3*Sin(i*.32-spin));
-            Box(sx-1,sy,3,3,0x802439);Box(sx-1,sy,3,2,0xf34c50);
-        }
-        Oval(x,y,8,8,Ink);Oval(x,y,7,7,0x1d5269);Oval(x-1,y-1,6,6,0x369bac);
-        for(int k=-1;k<=1;k+=2)
-        {
-            int ex=x-dx+dy*k/2,ey=y-dy-dx*k/2;
-            Oval(ex,ey,3,3,Ink);Oval(ex,ey-1,2,2,0x9b593d);
-        }
-        Line(x-dy,y+dx,x+dy,y-dx,Gold);
-        Oval(x+dx,y+dy,6,5,Ink);Oval(x+dx,y+dy,5,4,0xc0ad95);
-        Oval(x+dx-1,y+dy-1,4,3,0xffefcf);
-        Oval(x+dx/2,y+dy/2,4,3,0xe34943);
-        Box(x+dx/2-2,y+dy/2-1,4,1,0xff9d64);
-    }
     void Chain(Vector2 a,Vector2 b)
     {
         int n=Max(1,(int)(Vector2.Distance(a,b)/4));
@@ -136,10 +14,11 @@ sealed partial class Canvas
             Frame(x-2,y-1,5,3,Ink);Box(x-1,y-1,3,2,j%2==0?Paper:Sea);
         }
     }
-    void Player(Hero p,int time,bool wet)
+    public void Player(Hero p,int time,bool wet,bool treasure)
     {
         int x=(int)Round(p.Pos.X),y=(int)Round(p.Pos.Y);
-        if(p.Roll>0){Tumble(p,x,y,time);return;}
+        var action=Action(p,wet,treasure);
+        if(action==Pose.Roll){Tumble(p,x,y,time);return;}
         Vector2 facing=p.Swing>0?p.SlashDir:p.Face;
         if(p.Pull>0)Chain(p.Pos,p.Anchor);
         Shadow(x,y+4,wet?6:9,3);
@@ -163,23 +42,31 @@ sealed partial class Canvas
             float lean=p.Swing>11?-1:p.Slashing?2:1;
             x+=(int)(facing.X*lean);y+=(int)(facing.Y*lean);
         }
-        Person(x,y,p.Hurt>0?0:p.Stride,facing,time,shadow:false);
-        if(wet && !p.Airborne)
-        {
-            Box(x-6,y,13,4,0x3d8aa3);Box(x-8,y,8,1,0x99f5ea);
-            Box(x+2,y+1,6,1,Paper);
-        }
+        RoyalBody(p,x,y,facing,time,action,wet);
         if(p.Hurt>0 || p.Invuln<60 && p.Invuln>0 && time%7<3)
             Light(x,y-7,16,p.Hurt>0?Rose:White,p.Hurt>0?161:75);
         if(p.Carry)
         {
-            Box(x-8,y-18,3,10,0xe7a172);Box(x+6,y-18,3,10,0xe7a172);
-            Rock(x,y-22,0xc49b7b);Diamond(x,y-24,3,Gold);
+            Rock(x,y-30,0xc49b7b);Diamond(x,y-32,3,Gold);
         }
         if(p.Cast>0 && p.Swing==0 && !p.Carry && !p.Airborne)
         {
-            int reach=10+(9-p.Cast)/2;
-            Icon(p.Active,x+(int)(facing.X*reach),y-6+(int)(facing.Y*reach));
+            int reach=9+thrust[p.Cast-1];
+            int hx=x+(int)(facing.X*reach),hy=y-8+(int)(facing.Y*reach);
+            if(action==Pose.Cast){hx=x+(facing.X<0?-1:1)*reach;hy=y-10-thrust[p.Cast-1];}
+            if(p.Active=="bow")
+            {
+                Vector2 side=new(-facing.Y*8,facing.X*8);
+                int dx=(int)side.X,dy=(int)side.Y,ax=hx-(int)(facing.X*4),ay=hy-(int)(facing.Y*4);
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    Line(hx,hy,ax+sign*dx,ay+sign*dy,Gold);
+                    Line(hx+1,hy+1,ax+sign*dx,ay+sign*dy,0xba602d);
+                    Line(ax+sign*dx,ay+sign*dy,ax-(int)(facing.X*(p.Cast-3)),ay-(int)(facing.Y*(p.Cast-3)),Paper);
+                }
+                Star(hx,hy,2,Sea);
+            }
+            else Icon(p.Active,hx,hy);
         }
         if(p.Swing==0)return;
         double arc=p.BladeAngle;
@@ -292,24 +179,7 @@ sealed partial class Canvas
                 Diamond(x+s*(r+2),y+8-bob,3,Gold);
             }
         }
-        Oval(x,y,r+1,r,Ink); Oval(x,y-1,r,r-1,dark);Oval(x,y-3,r-1,r-3,col);
-        Box(x-r/2,y-r+1,r/2+1,2,light);
-        if(v is 13 or 22 or 18 or 2) {Box(x-r,y-4,2*r,4,mid);Box(x-1,y-r,3,r+3,Gold);}
-        if(boss) {Diamond(x,y-9,6,Ink);Diamond(x,y-9,4,Gold);Diamond(x,y-9,2,White);}
-        Box(x-r+2,y-2,2*r-3,boss?9:5,Ink);
-        if(v is 5 or 10 or 11 or 19 or 21 or 24)
-        {
-            Diamond(x,y+1,boss?5:2,0xff755d);Dot(x,y,White);
-        }
-        else
-        {
-            for(int s=-1;s<=1;s+=2)
-            {
-                int u=x+s*(r/2-1)+(int)Round(m.Face.X);
-                Box(u-1,y,2,boss?4:2,m.Tell>0?Rose:Paper);
-                if(boss)Line(u,y,u+4*s,y-2,Gold);
-            }
-        }
+        Carapace(m,x,y,t,col);
         if(m.Exposed)
         {
             double axis=Atan2(m.Core.Y,m.Core.X);

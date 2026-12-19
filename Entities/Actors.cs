@@ -6,7 +6,7 @@ sealed class Hero
     public const int RollLength=22, SwingLength=15;
     public Vector2 Pos,Face=Vector2.UnitY,RollDir,SlashDir,Velocity,Impulse;
     public int Hp,Invuln,Swing,Recovery,Cooldown,Roll,Rest,Stride,Kills,Salves;
-    public int Hurt,Buffer,RollBuffer,Cast,Reveal,Glide,Pull;
+    public int Hurt,Fall,Buffer,RollBuffer,Cast,Reveal,Glide,Pull;
     public float Step;
     public Vector2 Landing,Origin,Anchor;
     public bool Airborne=>Glide>0 || Pull>0;
@@ -23,7 +23,7 @@ sealed class Hero
         Pos=Origin=position;
         Carry=Landed=false;
         Invuln=75;
-        Swing=Recovery=Roll=Stride=Hurt=Buffer=RollBuffer=Cast=Glide=Pull=0;
+        Swing=Recovery=Roll=Stride=Hurt=Fall=Buffer=RollBuffer=Cast=Glide=Pull=0;
         Step=0;
         Velocity=Impulse=Vector2.Zero;
     }
