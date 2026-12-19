@@ -1,0 +1,60 @@
+name: Build and verify RandoQuest
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: windows-latest
+            rid: win-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libsdl2-2.0-0
+      - run: dotnet build -c Release
+      - run: dotnet bin/Release/net8.0/RandoQuest.dll --test 1000
+      - run: dotnet publish -c Release -r ${{ matrix.rid }} --self-contained true -p:DebugType=None -o dist
+      - name: Smoke test published game
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: dotnet dist/RandoQuest.dll --smoke
+      - if: runner.os == 'Linux'
+        run: tar -C dist -czf RandoQuest-linux-x64.tar.gz .
+      - if: runner.os == 'Windows'
+        run: Compress-Archive -Path dist/* -DestinationPath RandoQuest-win-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RandoQuest-${{ matrix.rid }}
+          path: RandoQuest-${{ matrix.rid }}.*
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release RandoQuest v')
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish the tested builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          version=$(printf '%s' "$MESSAGE" | head -1 | cut -d' ' -f3)
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release create "$version" RandoQuest-win-x64.zip RandoQuest-linux-x64.tar.gz --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "RandoQuest $version" --notes "Windows and Linux x64. Extract the archive and run RandoQuest. Linux requires SDL2. See README for controls, settings and seed logic."
