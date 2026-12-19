@@ -18,7 +18,7 @@ sealed class Terrain(int width,int height)
     public static Vector2 Point(int x,int y) => new(x*16+8,y*16+8);
     public char At(Vector2 p)=>this[(int)Floor(p.X/16),(int)Floor(p.Y/16)];
     public bool Walk(int x,int y) => Ground(this[x,y]);
-    public static bool Ground(char c)=>c is '.' or ',' or '=' or ':' or '+' or '!' or '*' or '^' or 'w' or 'o';
+    public static bool Ground(char c)=>c is '.' or 'y' or ',' or '=' or ':' or '+' or '!' or '*' or '^' or 'w' or 'o';
     static bool Pass(char c,Travel mode)
     {
         if(Ground(c))return mode!=Travel.Enemy || c is not ('*' or 'w' or '^' or 'o');

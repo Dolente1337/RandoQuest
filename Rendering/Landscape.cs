@@ -35,6 +35,7 @@ sealed partial class Canvas
             soil=Mix(soil,0x44406e,170);leaf=Mix(leaf,0x584092,162);
             path=Mix(path,0x735187,164);water=Mix(water,0x43297c,172);
         }
+        int region=g.Room.Region+(echo?12:0);
         int xmin=Max(0,X/16-1),xmax=Min(t.W,(X+Width)/16+2),ymin=Max(0,Y/16-1),ymax=Min(t.H,(Y+Height)/16+4);
         for(int iy=ymin;iy<ymax;iy++)
         for(int ix=xmin;ix<xmax;ix++)
@@ -47,10 +48,18 @@ sealed partial class Canvas
                 Chasm(t,ix,iy,tile,time,n);
                 continue;
             }
-            if(tile is '~' or '*' or '=' or '?' or '^' or 'u' or 'v' or 's' or 'w' or 'f' or 'L' or 'o')
+            if(tile is '~' or 'y' or '*' or '=' or '?' or '^' or 'u' or 'v' or 's' or 'w' or 'f' or 'L' or 'o')
             {
                 bool boiling=tile is 'f' or 'L' || g.Molten && tile=='~';
                 int w=boiling?0xb63b23:tile is 'u' or 's' or 'v' or 'w'?0x267ca2:outside?water:Mix(0x0d152b,accent,44);
+                if(tile=='y')w=Mix(w,soil,83);
+                else if(tile is '~' or '*' && !boiling && !outside)w=Mix(w,0x16638f,93);
+                if(tile is '~' or '*' or 'y' && outside && !boiling)
+                {
+                    bool shallow=t[ix+1,iy]=='y'||t[ix,iy+1]=='y'||t[ix-1,iy]=='y'||t[ix,iy-1]=='y';
+                    if(!shallow && tile!='y')w=Dark(w,44);
+                    w=Bright(w,(int)(10+9*Sin(ix*.8+iy*1.3+time*.027)));
+                }
                 int ripple=(int)(Sin(time*.05+iy*1.6+ix*.6)*2);
                 Box(x,y,16,16,w);
                 if(tile!='=' && !Wet(t[ix,iy-1]))
@@ -108,6 +117,7 @@ sealed partial class Canvas
                     if(t[ix-1,iy]=='~')Box(x,y,2,16,Dark(pier,62));
                     if(t[ix+1,iy]=='~')Box(x+14,y,2,16,Dark(pier,62));
                 }
+                if(!boiling)Reflection(g,ix,iy,x,y,w,time,n,region,tile);
                 continue;
             }
             if(!outside)
@@ -117,6 +127,13 @@ sealed partial class Canvas
                 Box(x,y,15,15,baseCol);
                 Box(x+1,y,13,1,Bright(baseCol,12));
                 if(n%4==0){Box(x+4,y+11,4,1,Dark(soil,41));Dot(x+8,y+10,Dark(soil,55));}
+                if(!cave && tile=='.')
+                {
+                    int d=g.Room.Dungeon;
+                    if(d==6)Tile("hull",x,y,masonry[d]);
+                    else if((ix+2*iy)%4==0 && d is 5 or 7 or 9 or 10)Tile("tile",x,y,masonry[d]);
+                    else if(n%7==0)Tile("slab",x,y,masonry[d]);
+                }
                 if(tile is ',' or '+')
                 {
                     int c=Mix(baseCol,accent,39);
@@ -131,14 +148,19 @@ sealed partial class Canvas
                     Frame(x+2,y+2,12,12,heat<44?Rose:Muted);
                     for(int a=0;a<3;a++) Diamond(x+4+a*4,y+8,heat<44?3:1,heat<44?Gold:heat>80?Rose:Cloth);
                 }
-                if(tile=='#') Wall(x,y,accent,n,iy==0);
+                if(tile=='#')
+                {
+                    if(cave)Cliff(x,y,Mix(0x28253c,accent,36),n,t[ix,iy-1]!='#');
+                    else Wall(x,y,Chambers.Style(g.Room.Dungeon).Trim,n,t.Walk(ix,iy+1));
+                }
                 continue;
             }
             int grass=Dark(soil,n%6);
             Box(x,y,16,16,grass);
             if(tile is ',' or '+')
             {
-                int sand=Mix(grass,path,202+n%14);
+                int sand=Mix(grass,path,188+n%31);
+                if(reg.Biome=="town" && tile=='+')sand=Mix(sand,0xcc8660,45);
                 Box(x,y,16,16,sand);
                 for(int k=0;k<16;k+=2)
                 {
@@ -148,33 +170,21 @@ sealed partial class Canvas
                     if(t[ix-1,iy] is '.' or 'T' or ':')Box(x,y+k,h,2,grass);
                     if(t[ix+1,iy] is '.' or 'T' or ':')Box(x+16-h,y+k,h,2,grass);
                 }
+                if(reg.Biome=="town" && (tile=='+' || n%9==1))
+                    Tile("brick",x,y,pavers[region],n%2==1?-1:1);
+                if(reg.Biome=="sand" && n%4==2)Tile("dune",x,y,turf[region]);
                 if(n%4==1){Box(x+5,y+9,4,1,Dark(sand,40)); Box(x+6,y+8,3,1,Bright(sand,64));}
                 if(n%2==0) Box(x+11,y+3,2,1,Dark(sand,18));
-                if(tile=='+' && reg.Biome=="town" && (ix+iy)%2==0)
+                if(tile=='+' && reg.Biome=="town" && n%7==0)
                 {
                     Box(x+2,y+5,9,4,Dark(sand,24));Box(x+2,y+4,9,4,Bright(sand,24));
                     Box(x+8,y+10,6,3,Dark(sand,19));Box(x+8,y+9,6,3,Bright(sand,16));
                 }
             }
-            else
-            {
-                for(int i=0;i<3;i++)
-                {
-                    int v=Noise(x+i,y+9),gx=x+v%14,gy=y+4+(v/19)%12;
-                    int blade=Dark(soil,25);
-                    if(tile==':' && Abs(g.Hero.Pos.X-gx)<13 && Abs(g.Hero.Pos.Y-gy)<10)
-                        gx+=gx>g.Hero.Pos.X?3:-3;
-                    Box(gx,gy,2+i,1,blade);Dot(gx,gy-1,blade);Dot(gx+2,gy-2,Bright(soil,62));
-                    if((tile==':' && i>0) || n%17==0 && i==0)
-                    {
-                        int blossom=(echo?0x89eaea:v%3==0?0xff9278:0xffe6a3);
-                        Box(gx,gy-2,1,3,Dark(leaf,40));Box(gx-1,gy-3,3,1,blossom);Dot(gx,gy-4,White);
-                    }
-                }
-            }
+            else Meadow(g,x,y,n,time,tile,region);
         }
     }
-    static bool Wet(char c)=>c is '~' or '*' or '=' or '?' or '^' or 'w' or 's' or 'v' or 'u' or 'f' or 'L' or 'o';
+    static bool Wet(char c)=>c is '~' or 'y' or '*' or '=' or '?' or '^' or 'w' or 's' or 'v' or 'u' or 'f' or 'L' or 'o';
     void Shore(int x,int y,int w,int time,int sign)
     {
         for(int i=0;i<16;i+=2)
@@ -186,7 +196,7 @@ sealed partial class Canvas
     }
     void Wall(int x,int y,int accent,int n,bool top)
     {
-        int c=Mix(0x38344a,accent,37);
+        int c=Mix(0x38344a,accent,67);
         Box(x,y,16,16,Deep);
         Box(x,y-2,15,13,Dark(c,n%28));Box(x,y-3,15,2,Bright(c,39));
         Box(x,y+1,16,1,Dark(c,107));Box(x,y+2,1,8,Dark(c,95));
@@ -194,27 +204,74 @@ sealed partial class Canvas
         Box(x+1,y+12,14,2,Dark(c,85));
         if(top && n%5==1){Diamond(x+7,y+6,3,Ink);Diamond(x+7,y+6,2,accent);}
     }
-    void Cliff(int x,int y,int c,int n,bool rim)
+    void Cliff(int x,int y,int c,int n,bool rim,bool baseEdge=false)
     {
-        Box(x,y,16,16,c);
-        int split=3+n%9;
-        Box(x,y,split,15,Dark(c,24+n%50));Box(x+split,y,1,13,Dark(c,82));
-        Box(x+split+2,y+1,2,6+n%6,Bright(c,20));
-        Box(x,y+14,16,2,Dark(c,101));Box(x+n%7,y+4+n%6,4,1,Bright(c,22));
-        if((n&3)==2){Box(x,y+11,7,3,Dark(c,60));Dot(x+8,y+10,Bright(c,37));}
-        if(rim)
+        int col=Mix(c,0x535475,41),shade=Dark(c,66);
+        Box(x,y,16,16,col);
+        int run=0;
+        for(int i=0;i<16;i+=run)
         {
-            Box(x,y-3,16,7,Bright(c,47));Box(x,y-4,16,2,Bright(c,100));
-            Box(x+n%10,y+4,4,2,Bright(c,28));
+            int noise=Noise(x+i,y/32);
+            run=Min(16-i,3+(noise%7));
+            int top=noise%5;
+            Box(x+i,y,run,16,Dark(col,noise%49));
+            Box(x+i,y+top,1,16-top,shade);
+            Box(x+i+1,y+top,1,5+noise%7,Bright(col,39));
+            if((noise&7)<3)Box(x+i+1,y+top+8,run-1,2,shade);
         }
+        if(baseEdge)
+        {
+            Box(x,y+13,16,3,Dark(col,101));
+            Shade(x,y+16,16,4,0x15122e,61);
+            for(int j=0;j<3;j++)
+            {
+                int k=Noise(n,j),u=x+k%14;
+                Box(u,y+13-k%3,3,k%3+3,shade);
+                Box(u,y+13-k%3,2,1,Bright(col,34));
+            }
+        }
+        if(!rim)
+        {
+            if(n%4==1)
+            {
+                for(int i=1;i<14;i++)
+                {
+                    int drop=(i+3)/6;
+                    Box(x+i,y+drop+2,1,5,Dark(col,72));Box(x+i,y+drop+1,1,3,Bright(col,26));
+                }
+            }
+            if(n%9==2)
+            {
+                Diamond(x+5,y+5,3,Dark(col,88));Diamond(x+5,y+4,2,Bright(c,76));
+                Box(x+8,y+7,2,2,Bright(col,74));
+            }
+            return;
+        }
+        for(int j=0;j<16;j+=2)
+        {
+            int drop=Noise((x+j)/5,y)%4;
+            int rise=Noise((x+j)/8,y)%4;
+            Box(x+j,y-4-rise,2,11+drop+rise,shade);
+            Box(x+j,y-4-rise,2,8+drop+rise,Bright(col,65));
+            Box(x+j,y-4-rise,2,2,Bright(col,95));
+            Box(x+j,y+3+drop,2,1,Dark(col,8));
+        }
+        int u0=x+n%9;
+        Line(u0,y+1,u0+3,y-2,shade);Box(u0+3,y-2,3,1,shade);
     }
     public void Tree(int x,int y,int c,int n,int time)
     {
         Shadow(x+2,y+4,12,5);
         Box(x-4,y-8,8,14,0x392937);Box(x-2,y-6,4,11,0x794837);Box(x-2,y,1,4,0xb47142);
+        for(int s=-1;s<=1;s+=2)
+        {
+            Line(x+s*2,y,x+s*8,y+5,0x562e2e);Line(x+s*2,y,x+s*7,y+4,0x935038);
+            Line(x+s*2,y+2,x+s*4,y+6,0x794837);
+        }
         int offset=(int)Round(Sin(time*.035+x*.13));
         y-=8;x+=offset;
         c=Bright(c,n%21);
+        y-=n%6;
         int mid=Mix(c,0xa0ca47,75),sun=Bright(mid,69);
         void Bush(int dx,int dy,int r,int col)
         {
@@ -224,23 +281,38 @@ sealed partial class Canvas
             Box(x+dx-3,y+dy-r+2,4,2,Bright(col,39));
         }
         Bush(0,0,9,Dark(c,48));Bush(-6,-3,6,c);Bush(6,-4,6,c);Bush(1,-9,8,mid);Bush(-4,-9,5,mid);
-        for(int i=0;i<9;i++)
+        for(int i=0;i<15;i++)
         {
             int a=Noise(n,i),bx=x-8+a%16,by=y-12+a/23%14;
             Box(bx,by,2,2,by<y-8?sun:mid);Dot(bx+2,by-1,mid);
+            if(i%3==0)Line(bx,by+2,bx+2,by+1,Dark(c,76));
             if(a%21==0){Box(bx,by,3,3,0xe76550); Dot(bx,by,Gold);}
         }
     }
     void Pine(int x,int y,int col)
     {
-        Shadow(x,y+4,10,5);Box(x-2,y-2,4,9,0x554042);
+        int n=Noise(x,y);
+        Shadow(x,y+4,11,5);Box(x-3,y-7,6,13,0x392937);Box(x-2,y-6,2,11,0x9f7154);
+        y-=n%6;x+=n/3%5-2;
         for(int l=0;l<3;l++)
-        for(int j=0;j<10-l;j++)
         {
-            int top=y-8-l*7;
-            Box(x-j,top+j,1+j*2,3,Dark(col,110));
-            Box(x-j,top+j,1+j*2,1,j<6?0xd4e8e4:col);
+            int v=y-4-l*7;
+            for(int j=0;j<=10-l*2;j++)
+            {
+                int h=v-10+j/2+j*j/24;
+                int c=Dark(col,22+n%66);
+                for(int s=-1;s<=1;s+=2)
+                {
+                    int u=x+s*j,k=Noise(u,v)%4;
+                    Box(u,h,1,8+k,Dark(c,96));
+                    Box(u,h,1,6+k,c);
+                    Box(u,h-1,1,3+k,s==1?0x8db6cd:0xc2e8eb);
+                    Box(u,h-2,1,2,0xf2f9f4);
+                    if(k==0)Dot(u,h+5,0xd7e6f4);
+                }
+            }
         }
+        Diamond(x,y-31,2,0xeafeff);
     }
     void Cactus(int x,int y,int col)
     {
@@ -284,11 +356,30 @@ sealed partial class Canvas
             Box(xx-7,y-20,14,13,oak);Box(xx-5,y-18,10,9,0xffcb70);
             Box(xx-4,y-17,8,5,0xffec9e);Box(xx-1,y-18,2,9,oak);Box(xx-5,y-14,10,1,oak);
             Box(xx-8,y-8,16,2,wood);
+            for(int j=-7;j<=7;j+=2)
+            {
+                int h=Noise(xx,j)%4;
+                Box(xx+j,y-9-h,2,h+2,0x41633e);
+                if(h>=2)Box(xx+j,y-10-h,2,2,style==0?0xfd7581:0xffe68d);
+            }
+            Light(xx,y-13,24,0xffcf6e,echo?44:25);
         }
         Box(x-9,y-21,18,21,Ink);Box(x-7,y-19,14,19,oak);
         for(int j=-6;j<=4;j+=4) Box(x+j,y-17,3,17,wood);
         Diamond(x,y-14,3,Gold);Box(x+4,y-8,2,2,Gold); Box(x-11,y,22,3,0x97644c);Box(x-11,y,22,1,wall);
         for(int i=0;i<15;i++)Box(x-i,y-38+i,2*i+1,1,oak);
+        for(int j=-12;j<=12;j++)
+        {
+            int yy=y-42+Abs(j);
+            Box(x+j,yy,1,5,Ink);Box(x+j,yy,1,3,roof);
+            Dot(x+j,yy,Bright(roof,96));
+        }
+        for(int j=0;j<2;j++)
+        {
+            int u=x+17+j*7;
+            Box(u,y-54,5,7,Ink);Box(u+1,y-53,3,4,0xffd184);
+            Box(u,y-55,5,1,Gold);Box(u,y-51,5,1,oak);
+        }
         Diamond(x,y-28,6,Ink);Diamond(x,y-28,4,Gold);Diamond(x,y-28,2,Paper);
     }
 }

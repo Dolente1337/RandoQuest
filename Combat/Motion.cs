@@ -41,7 +41,7 @@ sealed partial class Battle
     {
         float distance=Vector2.Distance(old,P.Pos);
         if(distance<.08f){P.Stride=0;return;}
-        bool water=map.At(P.Pos) is '*' or 'w';
+        bool water=map.At(P.Pos) is '*' or 'w' or 'y';
         float step=P.Step;
         P.Step=(step+distance)%32;
         P.Stride=1+(int)(P.Step*23/32);
@@ -94,12 +94,13 @@ sealed partial class Battle
             float u=(Hero.RollLength-P.Roll+.5f)/Hero.RollLength;
             float speed=.48f+3.45f*Pow(Sin(PI*Pow(u,.8f)),1.6f);
             Vector2 next=map.Move(P.Pos,P.RollDir*speed);
-            if(P.Roll%4==0 && next!=P.Pos)Burst(P.Pos,map.At(P.Pos) is '*' or 'w'?0x87edff:0xe9cc91,2,.34f);
+            if(P.Roll%4==0 && next!=P.Pos)Burst(P.Pos,map.At(P.Pos) is '*' or 'w' or 'y'?0x87edff:0xe9cc91,2,.34f);
             if(P.Roll==4)Play?.Invoke(Sound.Land);
             P.Pos=next;return;
         }
         Vector2 old=P.Pos;
         float pace=1.76f+P.Bag["spur"]*.16f;
+        if(map.At(old)=='y')pace*=.89f;
         if(map.At(old) is 'w' or '*')pace*=.7f;
         if(input.Is(Act.Walk))pace*=.55f;
         if(P.Carry)pace*=.74f;

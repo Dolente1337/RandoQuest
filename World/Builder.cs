@@ -10,6 +10,7 @@ record Landscape(Terrain Tiles,List<Building> Houses,List<Vector2> Spawns,List<P
 static class Builder
 {
     static readonly string[][] Forms=Catalog.Rows("landforms").Select(a=>a[0].Split(';')).ToArray();
+    public static readonly string[][] Trails=Catalog.Rows("trails").ToArray();
     static readonly Site[][] Posts=Catalog.Rows("patrols").Select(row=>row.Select(cell=>
     {
         var xy=cell.Split(' ');
@@ -74,9 +75,17 @@ static class Builder
             for(int x=0;x<t.W;x++)
             for(int y=0;y<t.H;y++)
                 if(x<2 || y<2 || x>=t.W-2 || y>=t.H-2) t[x,y]=rock?'#':'T';
+            var junctions=Trails[r.Region].Take(2).Select(v=>
+            {
+                var coords=v.Split(' ');
+                int x=int.Parse(coords[0]),y=int.Parse(coords[1]);
+                return r.Layer==0?new Site(x,y):new Site(54-x,38-y);
+            }).ToArray();
+            foreach(var j in junctions)Path(27,19,j.X,j.Y,1);
             foreach(var site in Sites(r))
             {
-                Path(27,19,site.X,site.Y,site is Door {Kind:"road"}?1:0);
+                var start=junctions.Append(r.Shrine).MinBy(j=>Vector2.DistanceSquared(j.Pos,site.Pos))!;
+                Path(start.X,start.Y,site.X,site.Y,site is Door {Kind:"road"}?1:0);
                 Paint(site.X,site.Y,1,'+');
                 if(site is Door {Kind:"vault" or "cave"})
                 {
@@ -108,6 +117,8 @@ static class Builder
             for(int y=2;y<t.H-2;y++)
             for(int x=2;x<t.W-2;x++)
             {
+                if(biome is "coast" or "bog" or "lake" or "town" && t[x,y]=='.' &&
+                    (t[x-1,y]=='~' || t[x+1,y]=='~' || t[x,y-1]=='~' || t[x,y+1]=='~'))t[x,y]='y';
                 if(biome=="snow" && t[x,y]=='%') t[x,y]='i';
                 if(r.Layer==1 && t[x,y]=='~' && (x%11==5 || y%9==4))t[x,y]='?';
             }
@@ -118,6 +129,7 @@ static class Builder
         if(r.Outside)
         {
             var sites=Sites(r).ToArray();
+            t.Props[r.Shrine.X+r.Shrine.Y*t.W]=6;
             foreach(var check in r.Checks)
             {
                 if(paths.Any(p=>p.Site==check))continue;

@@ -46,7 +46,7 @@ sealed partial class Game
                 var t=g.Land.Tiles;
                 for(int y=0;y<t.H;y++)
                 for(int x=0;x<t.W;x++)
-                    c.Box(25+x*4,51+y*4,4,4,t[x,y] switch{'~' or '*' or '?' or 'w' or 'v' or 'u' or 's'=>0x38689b,'^'=>Sea,',' or '+'=>0xba9966,'='=>0x855144,'H'=>0xb95638,_=>t.Walk(x,y)?0x69905d:0x27443e});
+                    c.Box(25+x*4,51+y*4,4,4,t[x,y] switch{'~' or 'y' or '*' or '?' or 'w' or 'v' or 'u' or 's'=>0x38689b,'^'=>Sea,',' or '+'=>0xba9966,'='=>0x855144,'H'=>0xb95638,_=>t.Walk(x,y)?0x69905d:0x27443e});
                 foreach(var site in Builder.Sites(g.Room))
                 {
                     if(site is Check f && g.Data.Taken.Contains(f.Id))continue;

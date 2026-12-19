@@ -1,0 +1,13 @@
+# West and east junctions, signature ground cover, accent. Mirrored on the Echo coast.
+19 16|33 22|shell|ffc79b
+22 15|33 17|mushroom|f77552
+21 24|31 15|shale|f8ab52
+24 22|35 16|ice|95dafe
+19 19|33 18|brick|d87253
+21 19|33 19|anemone|fd796b
+19 23|35 15|rush|79f6cf
+22 22|32 16|dune|ffd77c
+21 17|33 21|mushroom|c999f1
+19 21|34 18|brick|c9bdd9
+21 16|31 22|coal|ff5939
+22 15|33 18|ice|ffe5a2

@@ -279,7 +279,7 @@ sealed class Pilot(Game game)
         if(P.Hp<=0 || P.Airborne || P.Roll>0)return;
         if(S.Puzzle!=null){Puzzle(S.Puzzle);return;}
         var nearest=S.Battle.Mobs.MinBy(m=>Vector2.DistanceSquared(m.Pos,P.Pos));
-        if(nearest!=null && (!Room.Outside||Vector2.Distance(P.Pos,nearest.Pos)<43 && S.Land.Tiles.Clear(P.Pos,nearest.Pos)))
+        if(nearest!=null && (!Room.Outside||Vector2.Distance(P.Pos,nearest.Pos)<43 && S.Land.Tiles.Clear(P.Pos,nearest.Pos,5,Travel.Foot)))
         {
             Fight(nearest);source="";return;
         }

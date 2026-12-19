@@ -87,12 +87,8 @@ sealed partial class Game
             }
             c.Light((int)p.Pos.X,(int)p.Pos.Y-8,68,0xffac55,g.Bag.Has("lantern")?32:16);
         }
+        c.Air(g,Time);
         c.X=c.Y=0;
-        for(int i=0;i<27;i++)
-        {
-            int x=(i*167+Time/(2+i%4))%Width,y=Hud+((i*57+Time/(3+i%3))%241);
-            if((Time/12+i)%5<=1)c.Dot(x,y,dark?Sea:Paper);
-        }
         if(fight.Flash>0)c.Shade(0,0,Width,Height,Rose,fight.Flash*9);
         HudBar(c,g);
         if(Mode!=Screen.Play)return;

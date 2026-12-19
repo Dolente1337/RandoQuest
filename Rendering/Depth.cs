@@ -87,7 +87,7 @@ sealed partial class Canvas
                             else if(reg.Biome=="snow")Pine(x,y,leaf);
                             else Tree(x,y,leaf,n,time);
                             break;
-                        case '#':Cliff(x-8,y-8,Dark(reg.Path,echo?150:92),n,t[ix,iy-1]!='#');break;
+                        case '#':Cliff(x-8,y-8,Dark(reg.Path,echo?150:92),n,t[ix,iy-1]!='#',t[ix,iy+1]!='#');break;
                         case 'I':case 'i':
                             Rock(x,y,0x6699c9);
                             Diamond(x,y-4,6,0xc3ebff);Diamond(x+1,y-3,4,0x77bbc8);Star(x-3,y-6,2,White);

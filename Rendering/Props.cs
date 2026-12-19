@@ -30,9 +30,55 @@ sealed partial class Canvas
         Diamond(x,y,2,Paper);
         Dot(x-3+(t/7)%6,y-6-t/6%7,Gold);
     }
-    public void Beacon(int x,int y,int t,bool on)
+    public void Beacon(int x,int y,int t,bool on,int region)
     {
         int c=on?Sea:0xe9a34e;
+        int accent=Catalog.Hex(Builder.Trails[region][3]);
+        for(int s=-1;s<=1;s+=2)
+        {
+            int u=x+s*13;
+            if(region is 0 or 6)
+            {
+                for(int l=0;l<9;l++)
+                {
+                    int py=y-17-l*l/8;
+                    Box(u+s*l,py,1,7-l/2,Ink);
+                    Box(u+s*l,py+1,1,5-l/2,l%3==0?Paper:0x45b2bb);
+                }
+                Star(u,y-7,2,Paper);
+            }
+            else if(region is 1 or 8)
+            {
+                for(int j=0;j<21;j++)
+                {
+                    int stem=u+(int)(3*Sin(j*.3+t*.03));
+                    Dot(stem,y-20+j,0x45734c);
+                    if(j%4==0)Oval(stem+s*2,y-20+j,3,2,0x85be51);
+                }
+                Diamond(u,y-21,3,accent);Dot(u,y-22,White);
+            }
+            else if(region is 2 or 3 or 10)
+            {
+                for(int j=0;j<2;j++)
+                {
+                    int l=u+s*j*5,v=y-9+j*3;
+                    Diamond(l,v,5,Ink);Diamond(l,v,4,Dark(accent,78));Line(l,v-7,l,v+4,accent);
+                    Star(l-1,v-2,2,Paper);
+                }
+            }
+            else
+            {
+                Box(u-2,y-20,5,15,Dark(accent,110));
+                Box(u-1,y-20,3,12,accent);Diamond(u,y-7,2,Gold);
+                if(region is 4 or 5)
+                {
+                    Box(u-4,y-20,9,1,Ink);Box(u-3,y-19,7,1,Gold);
+                    Diamond(u,y-14,2,Paper);
+                }
+                else if(region==9)Stamp(cast["skull"],u,y-11,hideColors[11]);
+                else Line(u,y-20,u+s*7,y-29,Gold);
+            }
+        }
         Shadow(x,y+4,18,6);
         for(int i=0;i<3;i++)
         {
@@ -108,7 +154,7 @@ sealed partial class Canvas
                 else Box(x-9,y,19,3,rail);
                 return;
             }
-            if(d.Kind=="mirror"){Beacon(x,y,t,g.Data.Beacons.Contains(r.Id));return;}
+            if(d.Kind=="mirror"){Beacon(x,y,t,g.Data.Beacons.Contains(r.Id),r.Region);return;}
             if(d.Kind=="vault"||d.Kind=="cave")
             {
                 Portal(x,y,d.Kind=="vault"?Atlas.Vaults[g.World.Rooms[d.To].Dungeon].Color:Gold,d.Kind=="cave");
