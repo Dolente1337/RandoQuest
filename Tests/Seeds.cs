@@ -1,0 +1,33 @@
+using System.Diagnostics;
+namespace RandoQuest;
+
+static partial class Checks
+{
+    static void Expect(bool ok,string reason)
+    {
+        if(!ok) throw new Exception(reason);
+    }
+    public static void Seeds(int count)
+    {
+        Stopwatch watch=Stopwatch.StartNew();
+        int low=1000,high=0,late=0,shuffled=0;
+        var layouts=new HashSet<string>();
+        for(int n=0;n<count;n++)
+        {
+            Settings s=new("TEST-"+n,n%3,n%7!=4,n%5!=3,n%4!=3,n%2==0,n%3==0,n%25);
+            var run=new Run(s);
+            var world=run.World;
+            var proof=run.Proof;
+            Expect(proof.Won && proof.Found.Count==280 && proof.Inventory["boss"]==10 && proof.Inventory["shard"]==24 && proof.Inventory["star"]==3,s.ToString());
+            Expect(Atlas.Tools.All(proof.Inventory.Has),"tool");
+            Expect(world.Checks.Values.Count(c=>c.Item.StartsWith("key"))==22,"keys");
+            Expect(world.Checks.Values.All(c=>c.Item!="" && Catalog.Get(c.Item)!=null),"item");
+            if(!s.Bosses) Expect(world.Checks.Values.All(c=>c.Kind!="Fyr"||c.Item=="shard"),"boss");
+            if(s.Entrances) {shuffled++;layouts.Add(string.Join(",",world.Locations));}
+            if(world.Checks.Values.Any(c=>c.Kind=="Fyr" && Atlas.Tools.Contains(c.Item)))late++;
+            if(n%31==0) Expect(run.Spoiler()==new Run(s).Spoiler(),"repeatability");
+            low=Math.Min(low,proof.Spheres.Count); high=Math.Max(high,proof.Spheres.Count);
+        }
+        Console.WriteLine($"{count} verified. {shuffled} shuffled entrances ({layouts.Count} layouts), {late} runs with tools on bosses, {low}-{high} spheres, {watch.Elapsed.TotalSeconds:F2}s.");
+    }
+}

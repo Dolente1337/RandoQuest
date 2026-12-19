@@ -1,0 +1,29 @@
+# id|namn|liv|hastighet x100|färg|svaghet|fältanteckning
+0|Snårkryp|4|53|9eda58|fire|Söker upp spåret av dina steg.
+1|Lodmygg|3|92|dd78ac|frost|Flyger i sicksack.
+2|Kvarnvakt|6|38|de9461|bomb|Ruskar på sig innan den rusar.
+3|Saltspottare|4|46|70dcce|vine|Backar och skjuter salt.
+4|Klyvfrö|5|43|86b255|fire|Delar sig i två mindre frön.
+5|Glasmal|3|83|ebc3fa|lens|Svärmar i spiral.
+6|Sotkrabba|7|41|fc7956|fist|Tål ett frontalangrepp.
+7|Frostsvala|4|98|72dfef|fire|Gör långa dykningar.
+8|Skuggål|5|70|9b90ec|bell|Försvinner innan den biter.
+9|Mossdruid|6|36|adc36e|prism|Helar sina följeslagare.
+10|Sjöpigg|6|28|5eb8de|hook|Skjuter i fyra väderstreck.
+11|Gravklocka|5|64|f6a558|wind|Lämnar ett brinnande spår.
+12|Spegelfly|4|88|9dc5ff|bow|Härmar dina rörelser.
+13|Rostsoldat|9|60|d3ab8b|frost|Höjer skölden före ett anfall.
+14|Blåslampa|5|33|ff5576|tide|Spottar en solfjäder av eld.
+15|Nålspindel|4|85|ecdd6c|bomb|Kastar sig åt sidan och biter.
+16|Fröunge|2|109|bada64|fire|Liten men envis.
+17|Rotmodern|46|45|a6d94d|fire|Bränn rotkronan. Akta de spirande fröna.
+18|Koppargeten|55|62|ff9a5d|bomb|Lägg en laddning där den stannar efter ett språng.
+19|Djupton|53|50|52deda|hook|Dra dig genom vågorna när den sjunger.
+20|Nattvävaren|56|58|ba91fa|lens|Avslöja kroppen när väven mörknar.
+21|Torksol|61|46|ff6858|frost|Gå mellan strålarna. Kyla släcker kärnan.
+22|Kalkväktaren|67|39|e5be8d|fist|Slå sönder pansaret från nära håll.
+23|Virvelvinge|60|77|91daf9|wind|Följ luftströmmen mellan vindkasten.
+24|Den ihåliga|62|48|c69bff|bell|En klang hejdar de dödas dans.
+25|Rimjätten|73|37|8edbff|vine|Bind fötterna medan isen faller.
+26|Ljussmeden|74|60|ffdf81|prism|Bryt smedens ljus före nästa korseld.
+27|Lotsen utan namn|114|65|ff688b|blade|Gå nära efter varje hopp. Klingan minns hans namn.

@@ -1,0 +1,142 @@
+using System.Numerics;
+namespace RandoQuest;
+
+record Region(string Name,string Biome,int Soil,int Leaf,int Path,int Water,int[] Enemies,string Speaker,string Story,string Echo,string Mouth,string Rift,string Cache,string[] Caves);
+record Dungeon(string Name,string Place,string Need,int Color,string[] Games,string[] Map,string Story,int[] Enemies);
+record Site(int X,int Y)
+{
+    public Vector2 Pos=>Terrain.Point(X,Y);
+}
+record Door(int X,int Y,string To,Rule Gate,string Kind):Site(X,Y);
+record Check(int X,int Y,string Id,string Room,string Kind,Rule Gate):Site(X,Y)
+{
+    public string Item="";
+}
+sealed class Room(string id,string name,int region,int layer,int dungeon=-1,string task="",int gx=0,int gy=0)
+{
+    public readonly string Id=id, Name=name, Task=task;
+    public readonly int Region=region,Layer=layer,Dungeon=dungeon,GX=gx,GY=gy;
+    public readonly List<Door> Doors=new();
+    public readonly List<Check> Checks=new();
+    public bool Outside=>Id[0] is 's' or 'e';
+    public bool Cave=>Id[0]=='c';
+    public string Flag=>"@"+Id;
+    public string Label=>Name+(Outside?(Layer==0?" / DAG":" / EKO"):"");
+    public Site Shrine=>new(27,19);
+}
+sealed class Atlas
+{
+    static int[] Numbers(string a)=>a.Split(',').Select(int.Parse).ToArray();
+    public static readonly Region[] Regions=Catalog.Rows("regions").Select(a=>new Region(a[0],a[1],Catalog.Hex(a[2]),Catalog.Hex(a[3]),Catalog.Hex(a[4]),Catalog.Hex(a[5]),Numbers(a[6]),a[7],a[8],a[9],a[10],a[11],a[12],a[13].Split(','))).ToArray();
+    public static readonly Dungeon[] Vaults=Catalog.Rows("dungeons").Select(a=>new Dungeon(a[0],a[1],a[2],Catalog.Hex(a[3]),a[4].Split(','),a[5].Split('/'),a[6],Numbers(a[7]))).ToArray();
+    public static readonly string[][] Roads=Catalog.Rows("roads").ToArray();
+    public readonly Dictionary<string,Room> Rooms=new();
+    public readonly Dictionary<string,Check> Checks=new();
+    public readonly Settings Config;
+    public const string Home="s5",Final="d10.I";
+    public static string Field(int n,int layer)=>(layer==0?"s":"e")+n;
+    public static readonly string[] Tools={"hook","fire","fist","tide","lens","wind","bomb","bell","vine","frost","prism","lantern"};
+    public static readonly string[] CommonPuzzles={"step","flip","aim","race","push"};
+    public readonly string[] Locations=Vaults.Select(d=>d.Place).ToArray();
+    public Atlas(Settings config)
+    {
+        Config=config;
+        for(int i=0;i<12;i++)
+        {
+            for(int layer=0;layer<=1;layer++)
+            {
+                string id=Field(i,layer);
+                var a=Regions[i];
+                var room=new Room(id,a.Name,i,layer);
+                Rooms.Add(id,room);
+                var roll=new Dice("positions/"+id);
+                int sx=roll.Pick(5),sy=roll.Pick(4);
+                room.Doors.Add(new(27,19,Field(i,1-layer),new("bell"),"mirror"));
+                Add(room,22,18,"Samtal");
+                Add(room,6+sx,7+sy,"Kista");
+                Add(room,47-sx,30-sy,"Gömma",layer==0?a.Cache:Tools[(i+2)%Tools.Length]);
+                Add(room,35+sx,9+sy,"Utsikt",layer==1?"lens":"-");
+                if(layer==0 || i%3==0) Add(room,31,21,"Butik");
+                string cave="c"+(layer*12+i)+".";
+                string gate=layer==0?a.Mouth:a.Rift;
+                room.Doors.Add(new(10+sy,29-sx,cave+"0",new(gate),"cave"));
+                string puzzle=CommonPuzzles[(i+layer*2)%5];
+                var entry=new Room(cave+"0",a.Caves[layer]+" / I",i,layer,-1,(i+layer)%2==0?puzzle:"fight",0,1);
+                var end=new Room(cave+"1",a.Caves[layer]+" / II",i,layer,-1,entry.Task=="fight"?puzzle:"fight",0,0);
+                Rooms.Add(entry.Id,entry); Rooms.Add(end.Id,end);
+                entry.Doors.Add(new(13,13,id,new(),"exit"));
+                entry.Doors.Add(new(13,1,end.Id,new(entry.Flag),"door"));
+                end.Doors.Add(new(13,13,entry.Id,new(),"door"));
+                Add(entry,19,10,"Grotta",entry.Flag);
+                Add(end,13,3,"Djup",end.Flag);
+            }
+        }
+        foreach(var road in Roads)
+        {
+            int from=int.Parse(road[0]),to=int.Parse(road[1]);
+            for(int l=0;l<=1;l++)
+            {
+                bool east=to==from+1;
+                Room a=Rooms[Field(from,l)],b=Rooms[Field(to,l)];
+                Rule need=new(road[2+l]);
+                a.Doors.Add(new(east?53:27,east?19:37,b.Id,need,"road"));
+                b.Doors.Add(new(east?1:27,east?19:1,a.Id,need,"road"));
+            }
+        }
+        if(config.Entrances)
+        {
+            var swapped=Locations.Take(10).ToArray();
+            new Dice(config.Seed+"/entries").Shuffle(swapped);
+            swapped.CopyTo(Locations,0);
+        }
+        for(int i=0;i<Vaults.Length;i++) BuildDungeon(i);
+    }
+    void Add(Room room,int x,int y,string kind,string rule="-")
+    {
+        var c=new Check(x,y,room.Id+"/"+kind,room.Id,kind,new(rule));
+        room.Checks.Add(c);
+        Checks.Add(c.Id,c);
+    }
+    void BuildDungeon(int i)
+    {
+        Dungeon def=Vaults[i];
+        var outside=Rooms[Locations[i]];
+        string prefix="d"+i+".",key="key"+i;
+        string gate=i==10?"boss:10+star:3+shard:"+Config.Shards+"+fire+lens+prism+lantern":"-";
+        outside.Doors.Add(new(44-i%4,7+i%3,prefix+"A",new(gate),"vault"));
+        Dictionary<char,Room> nodes=new();
+        for(int y=0;y<def.Map.Length;y++)
+        for(int x=0;x<def.Map[y].Length;x++)
+        {
+            char role=def.Map[y][x];
+            if(role=='.') continue;
+            string task=role switch
+            {
+                'B' or 'E' or 'H'=>"fight",'C'=>def.Games[0],'F'=>def.Games[1],'G'=>def.Games[2],'I'=>"boss",_=>""
+            };
+            var r=new Room(prefix+role,def.Name+" / "+role,outside.Region,outside.Layer,i,task,x,y);
+            Rooms.Add(r.Id,r); nodes.Add(role,r);
+            string kind=role switch{'I'=>"Fyr",'J' or 'K'=>"Hemlighet",'C' or 'F' or 'G'=>"Sigill",_=>"Kista"};
+            if(i!=10 || role!='I') Add(r,role=='A'?8:13,role=='A'?7:4,kind,task==""?"-":r.Flag);
+        }
+        nodes['A'].Doors.Add(new(18,13,outside.Id,new(),"exit"));
+        foreach(var (a,room) in nodes)
+        foreach(var (b,next) in nodes)
+        {
+            int dx=next.GX-room.GX,dy=next.GY-room.GY;
+            if(Math.Abs(dx)+Math.Abs(dy)!=1) continue;
+            string rule=b switch
+            {
+                'D' or 'E'=>key,
+                'F'=>key+"+"+def.Need,
+                'G'=>key+":2+@"+prefix+"C+@"+prefix+"F+"+def.Need,
+                'H'=>"@"+prefix+"G",
+                'I'=>"@"+prefix+"H",
+                'J'=>Tools[(i+6)%12],
+                'K'=>Tools[(i+4)%12]+"+"+key,
+                _=>"-"
+            };
+            room.Doors.Add(new(13+12*dx,7+6*dy,next.Id,new(rule),b is 'J' or 'K'?"secret":"door"));
+        }
+    }
+}

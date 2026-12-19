@@ -1,0 +1,18 @@
+# från|till|krav dag|krav eko. Plus är OCH, snedstreck är ELLER inom en term.
+0|1|hook/tide|wind
+0|4|tide|lens/bomb
+1|2|fist/bomb|fire
+1|5|-|vine
+2|3|fire+wind/hook|frost
+2|6|hook|prism/fist
+3|7|wind|fire+vine
+4|5|-|-
+4|8|vine/tide|lantern
+5|6|tide/hook|-
+5|9|bomb/lantern|lens
+6|7|frost/wind|prism
+6|10|frost+fist|hook
+7|11|star:2|wind+star
+8|9|lens|-
+9|10|frost|bomb
+10|11|star+prism|star:2

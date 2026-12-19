@@ -1,0 +1,56 @@
+using System.Diagnostics;
+using static RandoQuest.Sdl;
+namespace RandoQuest;
+
+static unsafe class Host
+{
+    public static void Run(Game game,int frames=0)
+    {
+        const int W=Canvas.Width,H=Canvas.Height;
+        Sdl.Check(SDL_Init(0x20|0x2000)==0);
+        nint window=SDL_CreateWindow("RandoQuest",0x2fff0000,0x2fff0000,W*3,H*3,0x24);
+        Sdl.Check(window!=0);
+        nint renderer=SDL_CreateRenderer(window,-1,6);
+        if(renderer==0) renderer=SDL_CreateRenderer(window,-1,1);
+        Sdl.Check(renderer!=0);
+        SDL_RenderSetLogicalSize(renderer,W,H);
+        nint tex=SDL_CreateTexture(renderer,0x16362004,1,W,H);
+        Sdl.Check(tex!=0);
+        Canvas canvas=new();
+        Input input=new();
+        bool full=false;
+        var clock=Stopwatch.StartNew();
+        double last=0, step=1d/60, debt=step;
+        while(!game.Quit)
+        {
+            while(SDL_PollEvent(out var e)!=0)
+            {
+                if(e.Type==0x100) game.Quit=true;
+                if(frames==0 && e.Type==0x200 && e.WindowEvent==13) game.LoseFocus();
+                if(e.Type==0x300 && e.Repeat==0)
+                {
+                    if(e.Key==Input.F11) SDL_SetWindowFullscreen(window,(full=!full)?0x1001u:0);
+                    else input.Pressed.Add(e.Key);
+                }
+            }
+            double now=clock.Elapsed.TotalSeconds;
+            debt+=frames>0?step:Math.Min(.2,now-last); last=now;
+            if(debt<step){ Thread.Sleep(1); continue; }
+            input.Read();
+            while(debt>=step)
+            {
+                game.Tick(input);
+                input.Pressed.Clear();
+                debt-=step;
+            }
+            game.Draw(canvas);
+            fixed(int* p=canvas.Pixels) Sdl.Check(SDL_UpdateTexture(tex,0,p,4*W)==0);
+            SDL_RenderClear(renderer);
+            Sdl.Check(SDL_RenderCopy(renderer,tex,0,0)==0);
+            SDL_RenderPresent(renderer);
+            if(frames>0 && --frames==0) {canvas.Dump("smoke.ppm"); break;}
+        }
+        game.Close();
+        SDL_DestroyTexture(tex); SDL_DestroyRenderer(renderer); SDL_DestroyWindow(window); SDL_Quit();
+    }
+}

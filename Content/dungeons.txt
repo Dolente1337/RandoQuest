@@ -1,0 +1,12 @@
+# namn|entré|huvudkrav|färg|rum C,F,G|layout / skiljer rader|bossens minne|fiender
+Klockroten|s5|-|92cd62|step,aim,flip|..I../..H../..G../KEDF./.CABJ|När Lyktäng sjönk tog din far min rot till rep. Han drog upp hela byn.|0,4,9
+Bronsgruvan|s2|bomb|e9a363|push,fuse,step|.J.../.BADG/.CFEH/...KI|Jag slog den första länken. Han bad mig smida nio till.|2,6,13
+Vågsvalget|s6|hook/tide|53cacc|aim,race,flip|.J.../.BACE/.FD.K/..GH./...I.|Vattnet föll uppåt. Vi fångade regnet i våra händer.|3,10,5
+Mörkerspinnet|e1|lens|af82e9|flip,veil,aim|IH../.GFK/.DE./BAC./J...|Jag vävde en stad av alla chanser vi aldrig fick.|8,5,12
+Solfällan|s7|frost|f78050|race,ice,push|KEF../.DGHI/BAC../J....|Vi gav honom en vinter. Han vägrade låta den ta slut.|14,11,15
+Porslinsfortet|s4|fist|e7bb84|step,stone,flip|...I./.K.H./.EFG./.CDJ./.BA..|Vi byggde murar runt ditt hus så att tidvattnet skulle gå förbi.|6,13,2
+Galeonen|s3|wind|94cdeb|aim,gust,race|.JBA./..CDK/..FE./.IHG.|Jag såg honom gå på luften. I hans famn låg du och sov.|7,1,10
+Benkören|e9|bell|cf8dc2|flip,chime,step|..K../.JEF./.BADG/.C..H/....I|Han bad oss sjunga tills du vaknade. Vi sjöng i sjutton år.|8,12,11
+Vinterträdgården|e8|vine|91d4ba|push,grow,race|IHG../.KDEF/..ABC/..J..|Isen höll dig vid liv. Nu är det din tur att välja åt oss.|4,9,7
+Spegelgjuteriet|e10|prism|ffce72|race,beam,aim|.K.EF/.HGD./.I.AB/..JC.|Jag slipade bort hans namn från spegeln. Han ville glömma vad han offrat.|12,15,14
+Sista fyren|s11|star:3+lantern|ff8797|veil,torch,beam|..I../..H../K.G../FED../.CABJ|Mira. Så hette morgonen som jag aldrig vågade släppa fram.|13,12,14

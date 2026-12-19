@@ -1,0 +1,36 @@
+# id | namn | typ | ikonfärg | funktion
+blade|Fyrklinga|base|d7efff|Håll mellanslag för att slås med klingan.
+bow|Stjärnbåge|active|ffb757|Skjuter ljuspilar. Fylls på av sig själv.
+hook|Grapple Chain|active|8bdafa|Korsa raviner. Dra dig mot en fiende med X.
+fire|Ember Wand|active|ff6945|Tänd facklor, smält is och skjut glödklot.
+fist|Stone Gauntlets|active|dbad87|Flytta stenblock och slå en chockvåg runt dig.
+tide|Tide Boots|passive|5fcbf7|Vada i grunt vatten och korsa malströmmar.
+lens|Echo Lens|active|bc96ff|Se osynliga broar. X blottar dolda mål och bedövar.
+wind|Wind Cloak|active|99f7b5|Korsa vindgap. X ger ett långt skyddat språng.
+bomb|Mining Bombs|active|f68b72|Spräng sprickor och skada allt nära laddningen.
+star|Celestial Key|count|ffdf68|Tre permanenta nycklar styr himlaportarna.
+bell|Skymningsklocka|active|bcabfb|Byt värld vid fyrar med E. X sänder en ljudring.
+vine|Rotflöjt|active|9ce451|Väck sovande rötter och snärj fiender med X.
+frost|Rimnål|active|8bfffd|Frys lava och fiender med en kall salva.
+prism|Solprisma|active|f6f7a2|Bryt strålar i speglar. X skapar en solfjäder.
+lantern|Veklykta|passive|ffc382|Lys upp mörka tunnlar och förstärk synfältet.
+heart|Livsglas|stat|ff567b|Ett extra livsstreck och full läkning.
+edge|Klingmalm|stat|e9f4ed|Förstärker dina närstridshugg.
+quiver|Pilfjäder|stat|ffe3ad|Ökar pilskadan med ett steg.
+mail|Vågplåt|stat|79b5e5|Minskar skada. Du förlorar alltid minst ett liv.
+spur|Kvicksilver|stat|5ce4cf|Ökar löphastigheten.
+coil|Stormspole|stat|fff79d|Kortare väntan mellan aktiva förmågor.
+salve|Växtsalva|stat|63cf8c|Läk fyra liv med R. Fyll på vid en fyr.
+charm|Askamulet|stat|f88154|Återuppstår en gång vid död. Laddas vid fyren.
+ring|Bärnstensring|stat|ffc057|Förlänger osårbarheten vid en träff.
+mirror|Månsköld|stat|97b3ec|Stoppar fientliga skott framifrån mellan hugg.
+map|Vandrarkarta|stat|f5d490|Visar återstående fynd per plats på kartan.
+magnet|Polsten|stat|fa9072|Tredubblar mängden koppar från fiender.
+hilt|Spiralgrepp|stat|f9cb82|Huggen når längre och träffar även bakom dig.
+sap|Fyrsaft|stat|75edbe|Läker ett liv efter vart femte fällt odjur.
+wing|Svalvinge|stat|a3dfec|Kortare väntan mellan undanmanövrer.
+shard|Gryningsskärva|count|69f9cf|Samla tillräckligt många för att nå sista fyren.
+key|Kammarnyckel|count|f4d184|Passar bara i en helgedom. Förbrukas aldrig.
+copper|Koppar|loot|e89461|Betala vid en handelsdisk. Fiender ger mer.
+fruit|Havsplommon|loot|ff817e|Läker fyra liv och ger två koppar.
+nectar|Nattnektar|loot|c997fd|Fyller på liv och salva. Ger två koppar.
