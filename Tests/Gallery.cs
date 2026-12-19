@@ -32,6 +32,16 @@ static partial class Checks
                 live.Enter(id,"",live.World.Rooms[id].Outside?Terrain.Point(27,21):Terrain.Point(13,11));Shot(id);
             }
             live.Enter(Atlas.Home,"",Terrain.Point(44,10));Shot("gate");
+            foreach(var d in live.Room.Doors.Where(a=>a.Kind=="road"))
+            {
+                live.Enter(Atlas.Home,"",d.Pos);live.Entry=0;
+                Shot("trail-"+d.To);
+            }
+            foreach(string id in new[]{"d0.A","d1.D","d2.D","d4.H","d6.B","d7.E","d10.H","c3.0"})
+            {
+                live.Enter(id,"",Terrain.Point(13,10));live.Entry=0;
+                Shot("hall-"+id);
+            }
             foreach(string tool in Atlas.Tools)live.Hero.Pickup(tool);
             foreach(string item in new[]{"hook","wind","fire","fist","lens","prism","bomb","frost","bell","lantern"})
             {

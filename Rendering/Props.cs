@@ -168,31 +168,9 @@ sealed partial class Canvas
                     Line(x,y-5,x-3,y,Ink);Line(x-3,y,x+2,y,Ink);Line(x+2,y,x-1,y+6,Ink);
                     return;
                 }
-                int color=d.Kind=="road"?Gold:d.Kind=="exit"?Sea:accent;
-                if(!r.Outside)
-                {
-                    Box(x-10+sx*7,y-10+sy*7,21,21,Ink);
-                    Frame(x-9+sx*7,y-9+sy*7,19,19,Dark(color,43));
-                    Box(x-6+sx*8,y-6+sy*8,13,13,Deep);
-                }
-                else
-                {
-                    Shadow(x,y+5,10,3);Box(x-2,y-1,5,10,Ink);Box(x-1,y,2,8,0x874838);
-                    Box(x-10,y-10,21,14,Ink);Box(x-9,y-9,19,12,0x723e31);
-                    Box(x-8,y-9,17,1,0xe59850);y-=3;
-                }
-                if(open && g.Accessible(d))
-                {
-                    if(!r.Outside && System.Numerics.Vector2.DistanceSquared(g.Hero.Pos,d.Pos)<1100)
-                    {
-                        Light(x,y,21,color,85);
-                        int gap=Min(8,(int)(34-System.Numerics.Vector2.Distance(g.Hero.Pos,d.Pos)));
-                        for(int sign=-1;sign<=1;sign+=2)
-                            Box(x+sy*gap*sign-Abs(sx)*7,y+sx*gap*sign-Abs(sy)*7,2+13*Abs(sx),2+13*Abs(sy),color);
-                    }
-                    int d1=(t/12)%3;
-                    for(int i=-4;i<=4;i++)Box(x+sx*(d1-Abs(i))+sy*i-1,y+sy*(d1-Abs(i))+sx*i,3,2,color);
-                }
+                if(r.Outside)TrailEnd(g,d,x,y,sx,sy,t);
+                else Threshold(g,d,x,y,sx,sy,t,d.Kind=="exit"?Sea:accent);
+                return;
             }
             if(!open)
             {
