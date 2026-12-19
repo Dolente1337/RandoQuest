@@ -26,8 +26,8 @@ sealed partial class Game
     {
         if(Editing)
         {
-            if(i.Hit(Esc)){Editing=false;return;}
-            if(i.Hit(Enter)){Options=Options with{Seed=Draft.Length>0?Draft:NewSeed()};Editing=false;return;}
+            if(i.Hit(Esc)||i.ControllerCancel){Editing=false;return;}
+            if(i.Hit(Enter)||i.ControllerAccept){Options=Options with{Seed=Draft.Length>0?Draft:NewSeed()};Editing=false;return;}
             if(i.Hit(Back) && Draft.Length!=0)Draft=Draft[..^1];
             if(i.Hit(V) && (i.Is(224)||i.Is(228)))
             {

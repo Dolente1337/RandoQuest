@@ -10,6 +10,8 @@ sealed unsafe class Input
     public HashSet<int> Held=new();
     readonly HashSet<int> previousPad=new();
     nint pad;
+    public bool ControllerAccept=>previousPad.Contains(E) && Hit(E);
+    public bool ControllerCancel=>previousPad.Contains(Shift) && Hit(Shift);
     public bool Hit(int key) => Pressed.Contains(key);
     public bool Is(int key) => Held.Contains(key) || Hit(key);
     public bool Accept => Hit(Enter)||Hit(E)||Hit(Space)||Hit(Z);
@@ -29,7 +31,7 @@ sealed unsafe class Input
         int x=SDL_GameControllerGetAxis(pad,0), y=SDL_GameControllerGetAxis(pad,1);
         void Key(int button,int key,bool axis=false)
         {
-            if(axis || SDL_GameControllerGetButton(pad,button)!=0)
+            if(axis || (button>=0 && SDL_GameControllerGetButton(pad,button)!=0))
             {
                 Held.Add(key);
                 if(previousPad.Add(key)) Pressed.Add(key);
@@ -37,6 +39,7 @@ sealed unsafe class Input
             else previousPad.Remove(key);
         }
         Key(0,E); Key(1,Shift); Key(2,Space); Key(3,X); Key(4,M); Key(6,Esc);
+        Key(-1,R,SDL_GameControllerGetAxis(pad,5)>16000); Key(-1,F5,SDL_GameControllerGetAxis(pad,4)>16000);
         Key(7,Tab); Key(8,H); Key(9,Q); Key(10,C);
         Key(11,Up,y< -13000); Key(12,Down,y>13000); Key(13,Left,x< -13000); Key(14,Right,x>13000);
     }

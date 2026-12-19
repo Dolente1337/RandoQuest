@@ -165,6 +165,34 @@ sealed partial class Canvas
             case "hook":Line(x-6,y+6,x+4,y-4,c);Line(x+4,y-5,x-1,y-5,c);Line(x+4,y-5,x+4,y+1,c);for(int i=0;i<3;i++)Frame(x-7+i*3,y+3-i*3,4,4,Paper);break;
             case "star":case "key":Diamond(x+3,y-3,5,c);Diamond(x+3,y-3,2,Ink);Line(x-6,y+6,x+3,y-3,c);Line(x-6,y+6,x-3,y+6,c);break;
             case "heart":Oval(x-3,y-2,4,4,c);Oval(x+3,y-2,4,4,c);Diamond(x,y,7,c);Box(x-4,y-4,2,1,White);break;
+            case "tide":case "spur":
+                Box(x-5,y-6,7,10,c);Box(x-5,y+2,12,5,c);Box(x-6,y-6,9,2,Paper);
+                Box(x-5,y+6,12,1,Dark(c,99));Box(x-3,y-2,4,1,Ink);break;
+            case "lantern":
+                Frame(x-3,y-8,7,5,c);Frame(x-5,y-4,11,11,c);Diamond(x,y+1,4,Gold);Star(x,y,2,Paper);break;
+            case "salve":case "sap":
+                Box(x-2,y-6,5,7,c);Box(x-3,y-7,7,2,Gold);Oval(x,y+2,6,5,c);
+                Box(x-3,y+1,7,2,Paper);Box(x-1,y-1,2,6,Paper);break;
+            case "edge":
+                Rock(x,y+1,0x617599);Diamond(x,y-2,4,Paper);Star(x-3,y-4,3,c);break;
+            case "quiver":
+                for(int j=-4;j<=4;j+=4){Line(x+j,y+5,x+j,y-4,c);Diamond(x+j,y-5,2,Paper);}
+                Box(x-6,y,13,7,0x985e43);Box(x-6,y,13,2,c);break;
+            case "mail":case "mirror":
+                for(int j=0;j<7;j++)Box(x-6+j,y+j,13-j*2,2,c);
+                Box(x-6,y-6,13,7,c);Frame(x-5,y-5,11,7,Dark(c,88));Star(x,y-1,3,Paper);break;
+            case "ring":case "charm":
+                Oval(x,y+1,6,6,c);Oval(x,y+1,4,4,Cloth);Diamond(x,y-5,3,Rose);Star(x,y-5,1,White);break;
+            case "magnet":
+                for(int s=-1;s<=1;s+=2){Box(x+s*4-2,y-6,4,11,c);Box(x+s*4-2,y-6,4,4,Paper);}
+                Box(x-4,y+3,8,4,c);break;
+            case "map":
+                Box(x-7,y-5,15,11,c);Box(x-2,y-5,2,11,Dark(c,36));Line(x-4,y+3,x+4,y-3,Ink);Diamond(x+4,y-3,2,Rose);break;
+            case "coil":case "hilt":
+                for(int j=0;j<4;j++)Frame(x-5,y-7+j*4,11,3,c);
+                Box(x-2,y-6,5,13,Dark(c,92));break;
+            case "wing":
+                for(int j=0;j<4;j++){Line(x-5,y+6-j*2,x+7-j*2,y-3-j,c);Line(x-5,y+5-j*2,x+7-j*2,y-4-j,Paper);}break;
             case "prism":for(int i=0;i<8;i++)Box(x-i,y-5+i,1+i*2,2,Mix(c,Sea,i*28));Star(x,y-2,2,Paper);break;
             default: Diamond(x,y,7,Dark(c,90));Diamond(x,y-1,6,c);Diamond(x,y-1,4,Dark(c,63));Star(x,y-1,3,White);break;
         }
