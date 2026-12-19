@@ -47,7 +47,7 @@ sealed class Bindings
             {
                 int k=row[j];
                 if(k==0)continue;
-                if(!seen.Add(k) || (j<3?k is <4 or >=Pad:k is <Pad or >=Chord+30 || k>=Pad+30 && k<Chord))return false;
+                if(!seen.Add(k) || (j<3?k is <4 or >=Pad:k is <Pad or >=Chord+30 || k>=Pad+30 && k<Chord || k>=Chord+11 && k<=Chord+14 || k>=Chord+21 && k<=Chord+28))return false;
             }
         }
         return true;
@@ -104,6 +104,7 @@ sealed class Bindings
     static string KeyName(int k)
     {
         string name=Marshal.PtrToStringUTF8(Sdl.SDL_GetScancodeName(k))?.ToUpperInvariant()??"";
-        return name.Length>0?name.Replace("KEYPAD ","NUM "):"KEY "+k;
+        name=name.Replace("KEYPAD ","NUM ").Replace("LEFT ","L ").Replace("RIGHT ","R ");
+        return name.Length is >0 and <=12 && name.All(c=>char.IsAsciiLetterOrDigit(c) || " +-/*.".Contains(c))?name:"KEY "+k;
     }
 }

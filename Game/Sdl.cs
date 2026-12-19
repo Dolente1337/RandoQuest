@@ -59,6 +59,13 @@ static unsafe class Sdl
     [DllImport(Lib)] public static extern nint SDL_GetClipboardText();
     [DllImport(Lib)] public static extern void SDL_free(nint p);
     [DllImport(Lib)] public static extern int SDL_NumJoysticks();
+    [DllImport(Lib)] public static extern int SDL_JoystickAttachVirtual(int type,int axes,int buttons,int hats);
+    [DllImport(Lib)] public static extern int SDL_JoystickDetachVirtual(int index);
+    [DllImport(Lib)] public static extern nint SDL_JoystickOpen(int index);
+    [DllImport(Lib)] public static extern void SDL_JoystickClose(nint stick);
+    [DllImport(Lib)] public static extern int SDL_JoystickSetVirtualButton(nint stick,int button,byte value);
+    [DllImport(Lib)] public static extern int SDL_JoystickSetVirtualAxis(nint stick,int axis,short value);
+    [DllImport(Lib)] public static extern void SDL_PumpEvents();
     [DllImport(Lib)] public static extern nint SDL_GameControllerOpen(int index);
     [DllImport(Lib)] public static extern void SDL_GameControllerClose(nint pad);
     [DllImport(Lib)] public static extern int SDL_GameControllerGetAttached(nint pad);

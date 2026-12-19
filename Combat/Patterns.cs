@@ -45,6 +45,12 @@ sealed partial class Battle
         }
         if(m.Ward>0)
         {
+            if(m.Id==19 && m.Ward is <=91 and >52 && !P.Airborne && !P.Dodging)
+            {
+                float current=P.Bag.Has("tide")?.16f:1.04f;
+                P.Pos=map.Move(P.Pos,(side*.55f+f)*current);
+                if(m.Ward%5==0)Burst(P.Pos,0x68dbe5,2,.48f);
+            }
             int k=--m.Ward;
             if(k==0){m.Ward=132;return;}
             if(m.Exposed)

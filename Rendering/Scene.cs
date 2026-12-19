@@ -118,7 +118,8 @@ sealed partial class Game
         else if(g.Entry>0 && g.Puzzle==null)
         {
             string label=g.Room.Dungeon>=0 && g.Room.Id.EndsWith(".A") && g.Entry<70?
-                Chambers.Style(g.Room.Dungeon).Note:g.Room.Label;
+                Chambers.Style(g.Room.Dungeon).Note:g.Room.Dungeon<0?g.Room.Label:g.Room.Label+"   "+Chambers.Name(g.Room);
+            label=Short(label,67);
             c.Card(204-label.Length*3,34,24+label.Length*6,18,Gold);
             c.Center(label,40,Gold);
         }
@@ -143,35 +144,6 @@ sealed partial class Game
             c.Card(206-s.Length*3,y,s.Length*6+20,19,Gold);
             c.Center(s,y+6,Paper);
         }
-    }
-    void HudBar(Canvas c,Session g)
-    {
-        Hero p=g.Hero;
-        c.Box(0,0,432,30,Deep);c.Box(0,28,432,1,0x444859);
-        c.Text("HP",9,6,Rose);
-        c.Text($"{p.Hp}/{p.Bag.MaxHp}",33,6);
-        for(int k=0;k<p.Bag.MaxHp;k++)
-        {
-            int w=p.Bag.MaxHp>15?4:6;
-            c.Box(9+k*w,17,w-1,6,k<p.Hp?0xe74c61:Cloth);
-            if(k<p.Hp)c.Box(9+k*w,17,w-1,2,0xff9a7f);
-        }
-        c.Box(9,25,78,2,Cloth);
-        int rest=p.Bag.Has("wing")?35:48;
-        c.Box(9,25,Max(0,78-p.Rest*78/rest),2,p.Rest>0?Muted:Sea);
-        c.Box(105,4,22,21,Cloth);
-        c.Icon(p.Active,116,14);
-        c.Text(Short(Catalog.Name(p.Active),15),132,6,Paper);
-        c.Text(Key(Act.Use),133,22,Gold);
-        c.Box(134,18,76,3,Cloth);
-        c.Box(134,18,Max(0,76-p.Cooldown*76/62),3,p.Cooldown>0?Muted:Sea);
-        c.Diamond(230,10,4,Sea);c.Text(g.Bag["shard"]+"/"+g.Data.Config.Shards,239,7);
-        c.Diamond(230,20,3,Gold);c.Text(g.Bag["boss"]+"/10",239,17);
-        c.Text(Key(Act.Heal)+" "+p.Salves,282,7,Sea);
-        c.Text(g.Room.Dungeon>=0?"K "+g.Bag["key"+g.Room.Dungeon]+"/2":"C "+g.Bag["copper"],282,17,Gold);
-        if(g.Data.Config.Timer)c.Right(g.Data.Time(),421,6,Paper);
-        else c.Right(g.Room.Layer==0?"DAY":"ECHO",421,6,Paper);
-        c.Right(Labels("{Map} MAP  {Bag} BAG"),421,17,Muted);
     }
 }
 sealed partial class Canvas

@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using static RandoQuest.Sdl;
 using static RandoQuest.Bindings;
 namespace RandoQuest;
@@ -56,14 +57,30 @@ sealed unsafe class Input
     public Vector2 Aim=>Direction!=Vector2.Zero || Sight(true)==Vector2.Zero?Sight(false):Vector2.Zero;
     public bool At(int x,int y,int w,int h)=>Click==1 && MouseX>=x && MouseX<x+w && MouseY>=y && MouseY<y+h;
     public void ClearEdges(){Pressed.Clear();Click=0;}
-    public void Read()
+    public bool EditSeed(ref string draft,out bool apply)
+    {
+        apply=Hit(Enter)||ControllerAccept;
+        if(apply || Hit(Esc)||ControllerCancel)return true;
+        if(Hit(Back) && draft.Length>0)draft=draft[..^1];
+        if(Hit(V) && (Is(224)||Is(228)))
+        {
+            var clip=SDL_GetClipboardText();
+            draft=Game.SeedText(Marshal.PtrToStringUTF8(clip)??"");SDL_free(clip);
+            return false;
+        }
+        foreach(int k in Pressed)
+            if(k>=4 && k<=39 && draft.Length<24)draft+="ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"[k-4];
+            else if(k==45 && draft.Length<24)draft+="-";
+        return false;
+    }
+    public void Read(int? device=null)
     {
         Held.Clear();Array.Clear(axes);
         var state=SDL_GetKeyboardState(out int count);
         for(int i=4;i<count;i++)if(state[i]!=0)Held.Add(i);
         if(pad!=0 && SDL_GameControllerGetAttached(pad)==0){SDL_GameControllerClose(pad);pad=0;previousPad.Clear();}
         if(pad==0)
-            for(int i=0;i<SDL_NumJoysticks() && pad==0;i++)pad=SDL_GameControllerOpen(i);
+            for(int i=device??0;i<SDL_NumJoysticks() && pad==0;i++)pad=SDL_GameControllerOpen(i);
         if(pad==0)return;
         int bits=0;
         for(int b=0;b<=20;b++)if(SDL_GameControllerGetButton(pad,b)!=0)bits|=1<<b;

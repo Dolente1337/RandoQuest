@@ -264,7 +264,7 @@ sealed partial class Canvas
                     case 10:Rock(x,y,0x459ad0);Diamond(x,y-5,7,0xa9faff);Star(x-3,y-7,2,Paper);break;
                 }
             }
-            return;
+            if(!puzzle.Push)return;
         }
         if(puzzle.Push)
         {

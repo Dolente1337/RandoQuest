@@ -54,7 +54,19 @@ sealed partial class Canvas
         Box(x+3,y+1,w-6,1,edge);Box(x+3,y+h-2,w-6,1,Mix(edge,Deep,100));
         Box(x+1,y+3,1,h-6,edge);Box(x+w-2,y+3,1,h-6,edge);
         foreach(int i in new[]{x+2,x+w-3})
-        {Dot(i,y+2,Gold);Dot(i,y+h-3,Gold);}
+        {
+            Dot(i,y+2,Gold);Dot(i,y+h-3,Gold);
+            if(h<45)continue;
+            int sign=i==x+2?1:-1;
+            for(int j=0;j<2;j++)
+            {
+                int v=j==0?y+3:y+h-4,k=1-2*j;
+                Line(i+sign,v,i+sign*7,v,edge);
+                Line(i+sign,v,i+sign,v+6*k,edge);
+                Diamond(i+3*sign,v+2*k,2,Deep);Diamond(i+3*sign,v+2*k,1,Gold);
+                Dot(i+9*sign,v,Sea);
+            }
+        }
     }
     public void Star(int x,int y,int r,int col)
     {

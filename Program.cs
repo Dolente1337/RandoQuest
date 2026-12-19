@@ -13,6 +13,8 @@ static class Program
                 Checks.Replay(new Settings(args.Length>1?args[1]:"BEACON",Entrances:args.Length>2));
                 return 0;
             }
+            if(args.Contains("--pad-test")){Checks.Controller();return 0;}
+            if(args.Contains("--benchmark")){Checks.Benchmark();return 0;}
             if(args.Contains("--mechanics")){Checks.Physics();return 0;}
             if(args.Contains("--gallery")){Checks.Gallery(args[1]);return 0;}
             if(args.Contains("--test"))

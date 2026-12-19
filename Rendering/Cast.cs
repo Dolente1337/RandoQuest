@@ -46,7 +46,7 @@ sealed partial class Canvas
     static int[] Hide(int color)=>Palette("kncdlwgrh",Ink,0x241733,color,Dark(color,118),Bright(color,91),White,Gold,Rose,0x8c542d);
     static readonly int[][] hideColors=Catalog.Foes.Select(m=>Hide(m.Color)).ToArray();
     static readonly int[] hitColors=Hide(0xffefd7),stunColors=Hide(0x82e0ed);
-    void Carapace(Mob m,int x,int y,int t,int c)
+    void Carapace(Mob m,int x,int y,int t,int c,string counter)
     {
         int v=m.Id;
         int scale=m.Boss?2:1,sign=m.Face.X<0?-1:1;
@@ -87,11 +87,11 @@ sealed partial class Canvas
             Light(x,y,scale*11,Rose,64);
             for(int j=-1;j<=1;j+=2)Star(x+j*3*scale,y,scale,Rose);
         }
-        if(m.Boss && m.Ward>0 && m.Retreats==1)
+        if(counter!="")
         {
             int frame=t/5%8;
             Diamond(x,y-26+steps[frame],10,Deep);
-            Icon(v switch{17=>"bow",27=>"lantern",_=>m.Type.Weak},x,y-26+steps[frame]);
+            Icon(counter,x,y-26+steps[frame]);
         }
     }
 }

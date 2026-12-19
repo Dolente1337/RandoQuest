@@ -78,11 +78,12 @@ sealed partial class Game
     void OptionPage(Canvas c)
     {
         c.Card(44,17,344,236,Sea);
-        c.Text("SETTINGS",64,34,Gold,2);
+        c.TitleBar(64,34,301,"SETTINGS",Time);
         static string On(bool on)=>on?"ON":"OFF";
         string[] values={">",Music+" / 10",Effects+" / 10",On(Keys.Fullscreen),Keys.IntegerScale?"INTEGER":"FIT",On(Keys.Shake),"<"};
         for(int j=0;j<preferences.Length;j++)Row(c,61,62+22*j,310,preferences[j],j==option,values[j]);
-        c.Center(Labels("{West} / {East}  ADJUST    {Interact}  SELECT    {Pause}  BACK"),229,Muted);
+        c.Volume(235,88,Music);c.Volume(235,110,Effects);
+        c.Center(Labels("{Interact}  SELECT    {Pause}  BACK"),229,Muted);
     }
     void Capture(Input i)
     {
@@ -125,7 +126,14 @@ sealed partial class Game
             bind=Top+(i.MouseY-52)/14;
             if(i.MouseX>=147)column=PadTab?3+(i.MouseX-147)/132:(i.MouseX-147)/88;
         }
-        if(i.Click==3 && column is 1 or 2 or 4 && bind<count)
+        if(i.Click==3 && i.MouseX>=147 && i.MouseX<410 && i.MouseY>=52 && i.MouseY<52+Rows*14)
+        {
+            int row=Top+(i.MouseY-52)/14;
+            int cell=PadTab?3+(i.MouseX-147)/132:(i.MouseX-147)/88;
+            if(cell is 1 or 2 or 4){Keys.Keys[row][cell]=0;WriteOptions();}
+            return;
+        }
+        if(i.Hit(Act.Hint) && column is 1 or 2 or 4 && bind<count)
         {
             Keys.Keys[bind][column]=0;WriteOptions();return;
         }
@@ -143,6 +151,7 @@ sealed partial class Game
         c.Text("CONTROLS",23,16,Gold);c.Right((Math.Min(bind+1,Bindings.Actions.Length))+" / "+Bindings.Actions.Length,407,16,Muted);
         c.Text("KEYBOARD",24,36,PadTab?Muted:Gold);c.Text("CONTROLLER   LT + BUTTON",166,36,PadTab?Gold:Muted);
         c.Text("<<    >>",350,36,Sea);
+        c.Box(PadTab?166:24,46,PadTab?143:48,1,Gold);
         int start=PadTab?3:0,w=PadTab?132:88;
         for(int n=0;n<Rows;n++)
         {
@@ -160,7 +169,8 @@ sealed partial class Game
         }
         Row(c,21,225,180,"RESTORE DEFAULTS",bind==Bindings.Actions.Length);
         Row(c,312,225,98,"BACK",bind>Bindings.Actions.Length);
-        c.Center(Labels("{Interact}  CHANGE    {Previous} / {Next}  DEVICE    {Pause}  BACK"),247,Muted);
+        string footer=column is 1 or 2 or 4?"{Interact} CHANGE   {Hint} CLEAR   {Pause} BACK":"{Interact} CHANGE   {Next} DEVICE   {Pause} BACK";
+        c.Center(Labels(footer),247,Muted);
         if(!capturing)return;
         c.Shade(0,0,Width,Height,Deep,164);c.Card(42,87,348,104,Gold);
         c.Center(Bindings.Names[bind],99,Gold);

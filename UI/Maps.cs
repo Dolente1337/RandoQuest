@@ -14,7 +14,7 @@ sealed partial class Game
     {
         c.Card(10,9,412,252,Sea);
         c.Text(AtlasView?"BEACONS":g.Room.Label,25,22,Gold);
-        c.Right(AtlasView?(MapLayer==0?"DAY":"ECHO"):"LOCAL",405,22,Sea);
+        c.Right(AtlasView?(MapLayer==0?"DAY":"ECHO"):g.Room.Dungeon>=0?Chambers.Name(g.Room):"LOCAL",405,22,Sea);
         if(AtlasView)
         {
             for(int j=0;j<12;j++)

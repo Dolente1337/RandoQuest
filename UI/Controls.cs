@@ -1,5 +1,3 @@
-using System.Runtime.InteropServices;
-using static RandoQuest.Input;
 namespace RandoQuest;
 
 sealed partial class Game
@@ -26,18 +24,11 @@ sealed partial class Game
     {
         if(Editing)
         {
-            if(i.Hit(Esc)||i.ControllerCancel){Editing=false;return;}
-            if(i.Hit(Enter)||i.ControllerAccept){Options=Options with{Seed=Draft.Length>0?Draft:NewSeed()};Editing=false;return;}
-            if(i.Hit(Back) && Draft.Length!=0)Draft=Draft[..^1];
-            if(i.Hit(V) && (i.Is(224)||i.Is(228)))
+            if(i.EditSeed(ref Draft,out bool apply))
             {
-                var clip=Sdl.SDL_GetClipboardText();
-                Draft=SeedText(Marshal.PtrToStringUTF8(clip)??"");Sdl.SDL_free(clip);
-                return;
+                if(apply)Options=Options with{Seed=Draft.Length>0?Draft:NewSeed()};
+                Editing=false;
             }
-            foreach(int k in i.Pressed)
-                if(k>=4 && k<=39 && Draft.Length<24) Draft+="ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"[k-4];
-                else if(k==45 && Draft.Length<24) Draft+="-";
             return;
         }
         if(i.Cancel){Mode=Screen.Title;return;}
@@ -126,6 +117,7 @@ sealed partial class Game
             case Screen.Title:
                 Slot=Wrap(Slot+i.Horizontal,3);
                 TitleOption=Wrap(TitleOption+i.Vertical,5);
+                if(i.At(134,121,164,29))Slot=Wrap(Slot+(i.MouseX<216?-1:1),3);
                 bool hit=i.At(134,153,164,80);
                 if(hit)TitleOption=(i.MouseY-153)/16;
                 if(!i.Accept && !hit)break;
@@ -163,6 +155,11 @@ sealed partial class Game
             case Screen.Pack:
                 var items=Owned();
                 Choice=Wrap(Choice+i.Horizontal+i.Vertical*8,items.Length);
+                if(i.At(126,46,280,120))
+                {
+                    int item=(i.MouseX-126)/35+8*((i.MouseY-46)/30);
+                    if(item<items.Length)Choice=item;
+                }
                 QuickSlot(i,items[Choice]);
                 if(i.Accept && items[Choice].Kind=="active"){Live!.Hero.Active=items[Choice].Id;Mode=Screen.Play;}
                 if(cancel||i.Hit(Act.Bag)) Mode=Screen.Play;

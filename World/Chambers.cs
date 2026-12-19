@@ -17,6 +17,23 @@ static class Chambers
     public static District Style(int n)=>districts[n];
     public static int CenterX(int n)=>n switch{1 or 6 or 9=>18,2 or 4 or 10=>17,_=>16};
     public static int CenterY(int n)=>n switch{0 or 3 or 5 or 8 or 10=>10,_=>9};
+    public static string Name(Room room)
+    {
+        if(room.Task=="boss")return Catalog.Foes[17+room.Dungeon].Name;
+        return Plan(room) switch
+        {
+            "arbor"=>"The Tangle","shaft"=>"Ore Chute","harbor"=>"Low Wharf","lantern"=>"Lantern Walk",
+            "nave"=>"Crown Hall","cloister"=>"West Cloister","gantry"=>"Chain Bridge","weir"=>"Mill Weir",
+            "organ"=>"Reed Gallery","grove"=>"Old Orchard","foundry"=>"Casting Floor","reef"=>"Salt Reaches",
+            "bastion"=>"Inner Ward","court"=>"Cistern Court","arcade"=>"Twin Colonnade","gallery"=>"High Gallery",
+            "deck"=>"Quarterdeck","gorge"=>"The Cleft","pools"=>"Spillway","basin"=>"Sluice Basin",
+            "press"=>"Piston Hall","meadow"=>"Wind Court","quarry"=>"Blast Gallery","forge"=>"Copper Run",
+            "eclipse"=>"Umbra","web"=>"The Shuttle","loom"=>"Weaver's Loft","furnace"=>"Glass Kiln",
+            "scales"=>"The Counterweight","rigging"=>"Torn Rigging","choir"=>"Chancel","rosary"=>"Belfry",
+            "garden"=>"Seed Beds","prism"=>"Hall of Mirrors","sanctuary"=>"Winter Chapel",
+            string name=>char.ToUpperInvariant(name[0])+name[1..]
+        };
+    }
     public static string Plan(Room r)
     {
         if(r.Cave)return ((int.Parse(r.Id[1..r.Id.IndexOf('.')])+r.GY)%3) switch

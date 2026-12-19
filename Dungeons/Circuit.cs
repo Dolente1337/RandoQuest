@@ -13,17 +13,14 @@ sealed partial class Trial
         3 when Priming=>"lens",4 when Priming=>"frost",5=>"fist",7=>"bell",8=>"vine",
         9=>"prism",10 when Priming=>"fire",_=>Requirement(Task)
     };
+    static readonly Rule[] wards=Atlas.Vaults.Select(d=>new Rule(d.Need)).ToArray();
     public static bool Possible(Room room,Bag bag)
     {
         string tool=Requirement(room.Task);
         if(tool!="" && tool!="bow" && !bag.Has(tool))return false;
         if(!room.Id.EndsWith(".G") && room.Task!="boss")return true;
-        return Atlas.Vaults[room.Dungeon].Need switch
-        {
-            "-"=>true,"hook/tide"=>bag.Has("tide") || bag.Has("hook"),
-            "star:3+lantern"=>bag.Has("lantern") && bag.Has("fire") && bag.Has("prism") && bag["star"]>=3,
-            string id=>bag.Has(id)
-        };
+        if(room.Dungeon==10 && (!bag.Has("fire") || !bag.Has("prism")))return false;
+        return wards[room.Dungeon].Allows(bag);
     }
     public string Hint=>Circuit switch
     {

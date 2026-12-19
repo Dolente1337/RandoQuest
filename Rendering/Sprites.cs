@@ -87,7 +87,7 @@ sealed partial class Canvas
         Diamond(x+ex/3,y+ey/3,3,Gold);
         if(p.Slashing)Star(x+ex,y+ey,2,White);
     }
-    public void Monster(Mob m,int t,bool lens)
+    public void Monster(Mob m,int t,bool lens,string counter)
     {
         int x=(int)m.Pos.X,y=(int)m.Pos.Y;
         int v=m.Id;
@@ -100,7 +100,8 @@ sealed partial class Canvas
         Shadow(x,y+4,r+1,boss?5:3);
         if(m.Hidden && !lens && !m.Exposed && m.Tell==0){Star(x,y-4,2,0xa898ec);return;}
         int col=m.Hit>0?White:m.Stun>0?0x88ebf5:m.Type.Color;
-        if(m.Exposed)Light(x,y,33,Gold,82);
+        bool gold=m.Exposed && counter is "" or "tide";
+        if(gold)Light(x,y,33,Gold,82);
         else if(m.Ward>0)
         {
             for(int j=0;j<20;j++)
@@ -109,6 +110,15 @@ sealed partial class Canvas
                 Diamond(x+(int)(24*Cos(a)),y-6+(int)(24*Sin(a)),j%5==0?3:1,Sea);
             }
             Light(x,y-6,35,Sea,65);
+        }
+        if(v==19 && m.Ward is <=108 and >52)
+        {
+            int radius=(108-m.Ward)*3;
+            for(int j=0;j<52;j++)
+            {
+                double angle=j*Tau/52+t*.02;
+                Box(x+(int)(radius*Cos(angle)),y+(int)(radius*Sin(angle)),3,1,j%2==0?Sea:Paper);
+            }
         }
         if(m.State==Intent.Notice)Center("!",y-r*2-11,Paper,1,x,true);
         if(m.Tell>0)
@@ -179,8 +189,8 @@ sealed partial class Canvas
                 Diamond(x+s*(r+2),y+8-bob,3,Gold);
             }
         }
-        Carapace(m,x,y,t,col);
-        if(m.Exposed)
+        Carapace(m,x,y,t,col,counter);
+        if(gold)
         {
             double axis=Atan2(m.Core.Y,m.Core.X);
             for(int j=-12;j<=12;j++)
