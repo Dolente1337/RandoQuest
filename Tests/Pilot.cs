@@ -11,6 +11,8 @@ sealed class Pilot(Game game)
     Input input=new();
     int ticks,stuck,entries;
     string last="";
+    readonly Dictionary<string,int> revisitAfter=new();
+    readonly Dictionary<string,int> defeats=new();
     Vector2 lastPos;
     static readonly (int,int)[] directions={(1,0),(0,1),(-1,0),(0,-1)};
     readonly Queue<Vector2> route=new();
@@ -64,13 +66,39 @@ sealed class Pilot(Game game)
     void Fight(Mob mob)
     {
         string weapon=S.Bag.Has("fire")?"fire":"bow";
+        if(mob.Boss && S.Bag.Has(mob.Type.Weak) && mob.Type.Weak is "fire" or "prism" or "frost" or "vine" or "fist" or "bell" or "lens")
+            weapon=mob.Type.Weak;
+        int attempt=defeats.GetValueOrDefault(Room.Id);
+        if(mob.Boss && attempt>0 && mob.Type.Weak!="fist")
+        {
+            string[] alternatives={"frost","prism","fire","bow","bomb","fist"};
+            var options=alternatives.Where(P.Bag.Has).ToArray();
+            weapon=options[(attempt-1)%options.Length];
+        }
         Equip(weapon);
         var delta=mob.Pos-P.Pos;
-        if(delta.Length()>9)Head(delta);
+        bool circle=mob.Boss && mob.Ward>0 && attempt>0;
+        var side=new Vector2(-delta.Y,delta.X)*(attempt%2==0?1:-1);
+        if(mob.Boss && attempt>0 && weapon=="fist")
+        {
+            float radius=mob.Ward>0?78:35;
+            if(delta.Length()>radius+4)Head(delta);
+            else if(delta.Length()<radius-4)Head(-delta);
+            else Head(side);
+            if(delta.Length()<43)input.Held.Add(X);
+            if(delta.Length()<31)input.Held.Add(Space);
+            if(P.Hp<=P.Bag.MaxHp-4 && P.Salves>0)input.Pressed.Add(R);
+            if(P.Invuln<5 && P.Rest==0 && (delta.Length()<24 || S.Battle.Shots.Any(b=>b.Hostile && Vector2.Distance(b.Pos+b.Velocity*6,P.Pos)<16)))input.Pressed.Add(Shift);
+            return;
+        }
+        if(circle)Head(side+new Vector2(216,120)-P.Pos);
+        else if(delta.Length()>9)Head(delta);
         input.Held.Add(Space);input.Held.Add(X);
         if(stuck>30)Walk(mob.Pos);
         if(P.Hp<=P.Bag.MaxHp-4 && P.Salves>0)input.Pressed.Add(R);
-        if(delta.Length() is >36 and <62 && P.Invuln<5 && P.Rest==0)input.Pressed.Add(Shift);
+        bool incoming=S.Battle.Shots.Any(b=>b.Hostile && Vector2.Distance(b.Pos+b.Velocity*6,P.Pos)<16);
+        if(P.Invuln<5 && P.Rest==0 && (delta.Length() is >36 and <62 || mob.Boss && delta.Length()<24 || incoming))
+            input.Pressed.Add(Shift);
     }
     static int Switch(Trial trial)
     {
@@ -135,9 +163,10 @@ sealed class Pilot(Game game)
         if(room.Id==Atlas.Final && S.Data.Taken.Count<S.World.Checks.Count)return false;
         return room.Task!="" && !P.Bag.Has(room.Flag) || Find(room)!=null;
     }
-    Check? Find(Room r)=>r.Checks.FirstOrDefault(c=>!S.Data.Taken.Contains(c.Id) && c.Gate.Allows(P.Bag) && (c.Kind!="Butik" || P.Bag["copper"]>=5));
+    Check? Find(Room r)=>r.Checks.FirstOrDefault(c=>!S.Data.Taken.Contains(c.Id) && c.Gate.Allows(P.Bag) && (c.Kind!="Shop" || P.Bag["copper"]>=5));
     Door Next()
     {
+        Door? fallback=null;
         var q=new Queue<(Room,Door?)>();
         var seen=new HashSet<string>{Room.Id};
         q.Enqueue((Room,null));
@@ -147,10 +176,16 @@ sealed class Pilot(Game game)
             {
                 if(!d.Gate.Allows(P.Bag)||!seen.Add(d.To))continue;
                 Room r=S.World.Rooms[d.To];
-                if(Needs(r))return a.Item2??d;
+                if(Needs(r))
+                {
+                    if(revisitAfter.GetValueOrDefault(d.To)<=S.Data.Taken.Count)return a.Item2??d;
+                    fallback??=a.Item2??d;
+                    continue;
+                }
                 q.Enqueue((r,a.Item2??d));
             }
         }
+        if(fallback!=null)return fallback;
         throw new Exception($"Dead end after {S.Data.Taken.Count} at {Room.Id}. Copper {P.Bag["copper"]}");
     }
     Site? destination;
@@ -184,7 +219,13 @@ sealed class Pilot(Game game)
             if(++ticks>600000 || ++since>4600)
                 throw new Exception($"Pilot blocked {Room.Id} tick {ticks} at {P.Pos} target {destination?.Pos}, {S.Puzzle?.Task} progress {S.Puzzle?.Progress}, {S.Data.Taken.Count} checks, {P.Hp} hp, {S.Data.Deaths} deaths, {S.Battle.Mobs.Count} mobs, {P.Active}");
             input.Held.Clear();input.Pressed.Clear();
+            int losses=S.Data.Deaths;
             Plan();game.Tick(input);
+            if(S.Data.Deaths>losses)
+            {
+                revisitAfter[last]=S.Data.Taken.Count+15;
+                defeats[last]=defeats.GetValueOrDefault(last)+1;
+            }
         }
         Console.WriteLine($"Input replay {S.Data.Config.Seed} cleared. {ticks} ticks, {entries} room visits, {S.Data.Taken.Count} checks, {S.Data.Kills} kills, {S.Data.Deaths} falls.");
     }

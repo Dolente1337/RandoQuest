@@ -10,14 +10,14 @@ sealed partial class Game
     public int Music=5,Effects=7,MapRegion,MapLayer;
     public int TitleOption;
     public Screen GuideBack=Screen.Title;
-    public static readonly string[] DifficultyNames={"LUGN","NORMAL","SVÅR"};
-    public static readonly string[] SetupNames={"SEED","SLUMPA SEED","SVÅRIGHET","BLANDA FÖREMÅL","BLANDA NYCKLAR","BOSSBELÖNINGAR","BLANDA INGÅNGAR","SLUMPA STARTKIT","SKÄRVOR","TIDTAGNING","BÖRJA RESAN"};
-    public static readonly string[] PauseNames={"FORTSÄTT","SPARA","KARTA","TILL FYREN","MUSIK","LJUDEFFEKTER","KOPIERA SEED","SKRIV SPOILERLOGG","SÅ SPELAR DU","TITELSKÄRM"};
+    public static readonly string[] DifficultyNames={"EASY","NORMAL","HARD"};
+    public static readonly string[] SetupNames={"SEED","RANDOM SEED","DIFFICULTY","SHUFFLE ITEMS","SHUFFLE KEYS","SHUFFLE BOSS REWARDS","SHUFFLE ENTRANCES","RANDOM STARTING GEAR","SHARDS REQUIRED","RUN TIMER","BEGIN JOURNEY"};
+    public static readonly string[] PauseNames={"CONTINUE","SAVE GAME","MAP","RETURN TO BEACON","MUSIC","SOUND EFFECTS","COPY SEED","WRITE SPOILER LOG","HOW TO PLAY","TITLE SCREEN"};
     public static string SeedText(string s)=>new(s.ToUpperInvariant().Where(c=>char.IsAsciiLetterOrDigit(c)||c=='-').Take(24).ToArray());
     public static string NewSeed()=>Guid.NewGuid().ToString("N")[..10].ToUpperInvariant();
     public string[] SetupValues()
     {
-        static string Toggle(bool b)=>b?"PÅ":"AV";
+        static string Toggle(bool b)=>b?"ON":"OFF";
         var s=Options;
         return new[]{Editing?Draft+"_":s.Seed,"<>",DifficultyNames[s.Difficulty],Toggle(s.Items),Toggle(s.Keys),Toggle(s.Bosses),
             Toggle(s.Entrances),Toggle(s.Start),s.Shards+" / 24",Toggle(s.Timer),">"};
@@ -73,7 +73,7 @@ sealed partial class Game
     }
     void CopySeed(string seed)
     {
-        Notify(Sdl.SDL_SetClipboardText(seed)==0?"SEED KOPIERAT":"KUNDE INTE KOPIERA");
+        Notify(Sdl.SDL_SetClipboardText(seed)==0?"SEED COPIED":"COPY FAILED");
     }
     void BackToTitle()
     {
@@ -90,18 +90,18 @@ sealed partial class Game
             if(Choice==4)Music=Wrap(Music+d,11);
             else Effects=Wrap(Effects+d,11);
             try {File.WriteAllText(Path.Combine(Storage.Root,"sound.txt"),Music+" "+Effects);}
-            catch(Exception e) when(e is IOException or UnauthorizedAccessException){Notify("KUNDE INTE SPARA VOLYMERNA");}
+            catch(Exception e) when(e is IOException or UnauthorizedAccessException){Notify("COULD NOT SAVE VOLUME SETTINGS");}
         }
         if(!i.Accept)return;
         switch(Choice)
         {
             case 0:Mode=Screen.Play;break;
-            case 1:Notify("SPARAT"); Live!.SaveNow();break;
+            case 1:Notify("SAVED"); Live!.SaveNow();break;
             case 2:OpenMap();break;
             case 3:Live!.Warp(Live.Data.Anchor);break;
             case 6:CopySeed(Live!.Data.Config.Seed);break;
             case 7:
-                try{StoreLog();}catch(Exception e) when(e is IOException or UnauthorizedAccessException){Notify("KUNDE INTE SPARA LOGGEN");}
+                try{StoreLog();}catch(Exception e) when(e is IOException or UnauthorizedAccessException){Notify("COULD NOT SAVE LOG");}
                 break;
             case 8:Mode=Screen.Guide;GuideBack=Screen.Pause;break;
             case 9:BackToTitle();break;
@@ -111,7 +111,7 @@ sealed partial class Game
     {
         string path=Storage.Log(Live!.Run,Slot);
         Sdl.SDL_SetClipboardText(path);
-        Notify("LOGG SPARAD  /  FILSÖKVÄGEN HAR KOPIERATS");
+        Notify("LOG SAVED  /  PATH COPIED TO CLIPBOARD");
     }
     public Item[] Owned()=>Catalog.Items.Values.Where(a=>Live!.Bag.Has(a.Id) && a.Kind!="loot").OrderBy(a=>a.Kind!="active").ToArray();
     public void Tick(Input i)
@@ -130,7 +130,7 @@ sealed partial class Game
                 if(TitleOption==0 && Slots[Slot] is Save data) Start(data.Config,data);
                 else if(TitleOption<=1)
                 {
-                    Options=new(TitleOption==0?"LYKTA":NewSeed());
+                    Options=new(TitleOption==0?"BEACON":NewSeed());
                     Mode=Screen.Setup; Choice=10;
                 }
                 else if(TitleOption==2){GuideBack=Screen.Title;Mode=Screen.Guide;}
@@ -150,8 +150,8 @@ sealed partial class Game
                 if(i.Hit(Esc)){Mode=Screen.Pause;Choice=0;break;}
                 if(i.Hit(Tab)||i.Hit(I)){Mode=Screen.Pack;Choice=Math.Max(0,Array.FindIndex(Owned(),a=>a.Id==Live!.Hero.Active));break;}
                 if(i.Hit(M)){OpenMap();break;}
-                if(i.Hit(H) && Live!.Puzzle==null){Say("FYRENS RÅD",Live.Hint());break;}
-                if(i.Hit(F5)){Notify("SPARAT"); Live!.SaveNow();}
+                if(i.Hit(H) && Live!.Puzzle==null){Say("BEACON HINT",Live.Hint());break;}
+                if(i.Hit(F5)){Notify("SAVED"); Live!.SaveNow();}
                 Live!.Update(i); break;
             case Screen.Pack:
                 var items=Owned();
@@ -170,7 +170,7 @@ sealed partial class Game
                     if(!AtlasView){AtlasView=true;break;}
                     string id=Atlas.Field(MapRegion,MapLayer);
                     if(Live!.Data.Beacons.Contains(id)) Live.Warp(id);
-                    else Notify("VILA VID FYREN FÖR ATT LÅSA UPP RESAN");
+                    else Notify("REST AT THIS BEACON TO UNLOCK FAST TRAVEL");
                 }
                 break;
             case Screen.Pause: Pause(i);break;

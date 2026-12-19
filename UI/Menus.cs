@@ -18,44 +18,44 @@ sealed partial class Game
         c.Logo(Time);
         c.Card(121,118,190,115,0xbe9272);
         var save=Slots[Slot];
-        c.Center("<   PLATS "+(Slot+1)+"   >",129,Sea);
-        c.Center(save==null?"TOM":Short(save.Config.Seed,14)+"  "+save.Time(),142,Muted);
-        string[] labels={save==null?"STANDARDKAMPANJ":save.Finished?"EFTERSPEL":"FORTSÄTT","NYTT SEED","SÅ SPELAR DU","AVSLUTA"};
+        c.Center("<   SLOT "+(Slot+1)+"   >",129,Sea);
+        c.Center(save==null?"EMPTY":Short(save.Config.Seed,14)+"  "+save.Time(),142,Muted);
+        string[] labels={save==null?"STANDARD CAMPAIGN":save.Finished?"POSTGAME":"CONTINUE","NEW SEED","HOW TO PLAY","QUIT"};
         for(int k=0;k<4;k++) Row(c,134,157+k*17,164,labels[k],TitleOption==k);
-        c.Center("PILAR  VÄLJ     ENTER  BEKRÄFTA     F11  HELSKÄRM",250,Paper,1,216,true);
+        c.Center("ARROWS  SELECT     ENTER  CONFIRM     F11  FULLSCREEN",250,Paper,1,216,true);
     }
     void SettingsPage(Canvas c)
     {
         c.Card(35,12,362,246,Gold);
-        c.Text("NY RESA",52,26,Gold,2);c.Right("STANDARD  /  LOGIK PÅ",380,30,Sea);
+        c.Text("NEW RUN",52,26,Gold,2);c.Right("STANDARD  /  LOGIC ON",380,30,Sea);
         string[] values=SetupValues();
         for(int j=0;j<11;j++)Row(c,48,50+j*16,336,SetupNames[j],Choice==j,values[j]);
-        c.Center(Editing?"SKRIV SEED   CTRL+V   ENTER   ESC":"PILAR  ÄNDRA     ENTER  VÄLJ     ESC  TILLBAKA",236,Muted);
+        c.Center(Editing?"TYPE SEED   CTRL+V   ENTER   ESC":"ARROWS  CHANGE     ENTER  SELECT     ESC  BACK",236,Muted);
     }
     void PausePage(Canvas c,Session g)
     {
         c.Card(55,14,322,242,Sea);
-        c.Text("PAUS",73,28,Gold,2);c.Right(g.Data.Time(),357,32);
+        c.Text("PAUSED",73,28,Gold,2);c.Right(g.Data.Time(),357,32);
         c.Text("SEED   "+g.Data.Config.Seed,75,54,Sea);
         for(int j=0;j<10;j++)
             Row(c,68,71+j*16,296,PauseNames[j],Choice==j,j switch{4=>Music+" / 10",5=>Effects+" / 10",_=>""});
-        c.Center("PILAR  VÄLJ     ENTER  BEKRÄFTA     ESC  SPELA",238,Muted);
+        c.Center("ARROWS  SELECT     ENTER  CONFIRM     ESC  RESUME",238,Muted);
     }
     void Guide(Canvas c)
     {
         c.Card(25,11,382,248,Sea);
-        c.Text("FYRVAKTARENS BOK",43,25,Gold,2);
-        string[] a={"WASD / PILAR","MELLANSLAG / Z","SHIFT","E / ENTER","X / K","Q / C","TAB","R","M","H","ESC / F5"};
-        string[] b={"GÅ I ÅTTA RIKTNINGAR","HÅLL FÖR ATT HUGGA","UNDVIK ETT ANFALL","PRATA, ÖPPNA, AKTIVERA","ANVÄND VALT VERKTYG","BYT VERKTYG","ÖPPNA VÄSKAN","ANVÄND VÄXTSALVA","KARTA OCH SNABBRESA","RÅD ELLER ÅTERSTÄLL PUSSEL","MENY / SPARA"};
+        c.Text("KEEPER'S GUIDE",43,25,Gold,2);
+        string[] a={"WASD / ARROWS","SPACE / Z","SHIFT","E / ENTER","X / K","Q / C","TAB","R","M","H","ESC / F5"};
+        string[] b={"MOVE IN EIGHT DIRECTIONS","HOLD TO SLASH","DODGE","TALK, OPEN, ACTIVATE","USE EQUIPPED TOOL","SWITCH TOOL","OPEN INVENTORY","USE HERBAL SALVE","MAP AND FAST TRAVEL","HINT OR RESET PUZZLE","MENU / SAVE"};
         for(int j=0;j<a.Length;j++)
         {c.Text(a[j],44,56+j*13,Sea);c.Text(b[j],183,56+j*13);}
-        c.Wrap("Vila vid en fyr med E. Klockan byter dag mot eko. Nycklar och verktyg används automatiskt vid portar.",44,205,57,Muted,10);
-        c.Center("ENTER  TILLBAKA",240,Gold);
+        c.Wrap("Press E to rest at a beacon. The bell switches between Day and Echo. Gates use your keys and tools automatically.",44,205,57,Muted,10);
+        c.Center("ENTER  BACK",240,Gold);
     }
     void Pack(Canvas c,Session g)
     {
-        c.Card(24,12,384,246,Sea);c.Text("VÄSKA",42,26,Gold,2);
-        c.Right($"{g.Data.Taken.Count} / {g.World.Checks.Count} FYND",390,30,Sea);
+        c.Card(24,12,384,246,Sea);c.Text("INVENTORY",42,26,Gold,2);
+        c.Right($"{g.Data.Taken.Count} / {g.World.Checks.Count} FINDS",390,30,Sea);
         Item[] items=Owned();
         for(int i=0;i<items.Length;i++)
         {
@@ -67,17 +67,17 @@ sealed partial class Game
             if(g.Bag[items[i].Id]>1)c.Right(g.Bag[items[i].Id].ToString(),x+35,y+18,Paper);
         }
         var a=items[Choice];
-        c.Text(a.Name,43,182,Gold);c.Right(a.Kind=="active"?"AKTIV":"UTRUSTNING",387,182,Sea);
+        c.Text(a.Name,43,182,Gold);c.Right(a.Kind=="active"?"ACTIVE":"EQUIPMENT",387,182,Sea);
         c.Wrap(a.Info,43,197,58);
-        c.Center("PILAR  VÄLJ     E  UTRUSTA     TAB  STÄNG",237,Muted);
+        c.Center("ARROWS  SELECT     E  EQUIP     TAB  CLOSE",237,Muted);
     }
     void End(Canvas c,Session g)
     {
         c.Card(33,38,366,196,Gold);
-        c.Center("HAVET FALLER",56,Gold,2);
+        c.Center("THE SEA FALLS",56,Gold,2);
         c.Wrap(Atlas.Vaults[10].Story,55,89,54,Sea);
-        c.Wrap("När din far släpper repet faller havet som varmt regn. I hamnen står Ylva och räknar båtarna. För första gången räcker lyktorna till.",55,122,54);
-        c.Center(g.Data.Time()+"   /   "+g.Data.Taken.Count+" FYND   /   "+g.Data.Deaths+" FALL",181,Gold);
-        c.Center("SEED "+g.Data.Config.Seed,195,Muted);c.Center("ENTER  TITELSKÄRM",214,Paper);
+        c.Wrap("Your father lets go. The sea falls as warm rain. Down at the docks, Ylva counts the boats. For the first time, there is a lantern for each one.",55,122,54);
+        c.Center(g.Data.Time()+"   /   "+g.Data.Taken.Count+" FINDS   /   "+g.Data.Deaths+" FALLS",181,Gold);
+        c.Center("SEED "+g.Data.Config.Seed,195,Muted);c.Center("ENTER  TITLE SCREEN",214,Paper);
     }
 }

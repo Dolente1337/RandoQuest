@@ -3,7 +3,7 @@ namespace RandoQuest;
 
 sealed class Save
 {
-    public int Version {get;set;}=1;
+    public int Version {get;set;}=2;
     public Settings Config {get;set;}=new();
     public string Room {get;set;}=Atlas.Home;
     public string Anchor {get;set;}=Atlas.Home;
@@ -33,6 +33,19 @@ sealed class Store
         Directory.CreateDirectory(Root);
     }
     public string Slot(int slot)=>Path.Combine(Root,$"mira-{slot+1}.json");
+    // Version 1 used localized check names in its save format.
+    static string UpgradeCheckId(string id)
+    {
+        int split=id.IndexOf('/');
+        if(split<0)return id;
+        string kind=id[(split+1)..] switch
+        {
+            "Samtal"=>"Villager","Butik"=>"Shop","Kista"=>"Chest","Gömma"=>"Cache",
+            "Utsikt"=>"Lookout","Fyr"=>"Beacon","Grotta"=>"Cave","Djup"=>"Depths",
+            "Sigill"=>"Seal","Hemlighet"=>"Secret",var other=>other
+        };
+        return id[..(split+1)]+kind;
+    }
     public Save? Load(int slot)
     {
         foreach(string file in new[]{Slot(slot),Slot(slot)+".bak"})
@@ -41,7 +54,12 @@ sealed class Store
             try
             {
                 var state=JsonSerializer.Deserialize<Save>(File.ReadAllText(file));
-                if(state is {Version:1} && state.Pack.Has("bow")) return state;
+                if(state is {Version:1})
+                {
+                    state.Taken=state.Taken.Select(UpgradeCheckId).ToHashSet();
+                    state.Version=2;
+                }
+                if(state is {Version:2} && state.Pack.Has("bow")) return state;
             }
             catch(Exception e) when (e is IOException or JsonException) { Console.Error.WriteLine("Unreadable save file. Trying backup."); }
         }

@@ -1,13 +1,13 @@
-# krav på uppdrag i eko|dialog före belöningen
-@c0.1|Min kompass ligger i Skrovgraven. Rensa den innersta kammaren i dagsljus så seglar vi igen.
-@d0.I|Lossa Klockrotens grepp om skogen. Sök upp mig igen när du mött Rotmodern.
-@c2.1|En gruvarbetare är kvar längst in i Malmfickan. Befria hans väg på dagsidan.
-@d6.I|Fäll Virvelvinge i Galeonen så att min systers brev kan färdas söderut.
-@c4.1|Hitta mitt gamla marknadsstånd i Krukvalvets sista rum på dagen. Jag har ett paket åt dig.
-@c5.1|Rensa båda rummen i Humlebo på dagen. Jag lämnade en sak där när du var liten.
-@d2.I|Tysta Djupton i Vågsvalget. Då kanske sjön låter mig dyka igen.
-@c7.1|Glasblåsarens sista rum gömmer en spegel. Klara rummet i dagsljus och kom tillbaka.
-@c8.1|Ta dig längst in i Torvögat på dagen. Dimman lättar när rummet är klart.
-@d7.I|Låt Benkören få vila. Den ihåliga håller sången vid liv.
-@c10.1|Rensa Kolugnen ända in på dagsidan så att vi kan smida en lykta åt dig.
-boss:8|Befria minst åtta av fyrarna, så berättar jag vad Lotsen håller kvar.
+# echo quest requirement|dialogue before reward
+@c0.1|My compass lies in Hull Grave. Clear the inner chamber in Day and we can sail again.
+@d0.I|Free the forest from Bellroot. Return to me when you have faced Rootmother.
+@c2.1|A miner is trapped deep in Ore Pocket. Clear the last room in Day.
+@d6.I|Defeat Whirlwing in The Galleon so my sister's letter can fly south.
+@c4.1|My old stall is in the last room of Potter's Vault. Clear it in Day. I have a parcel for you.
+@c5.1|Clear both rooms of Bumbleburrow in Day. I left something there when you were little.
+@d2.I|Silence Undertone in Tide Maw. Then the lake might let me dive again.
+@c7.1|There is a mirror in the last room of Glassworks. Clear that room in Day and come back.
+@c8.1|Reach the depths of Peat Eye in Day. The mist will lift when the room is clear.
+@d7.I|Let the Bone Choir rest. The Hollow keeps their song alive.
+@c10.1|Clear both rooms of Charcoal Kiln in Day so we can make you a lantern.
+boss:8|Free at least eight beacons and I will tell you what the Ferryman is holding on to.

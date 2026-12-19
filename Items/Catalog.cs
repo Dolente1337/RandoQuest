@@ -11,5 +11,5 @@ static class Catalog
     public static readonly Dictionary<string,Item> Items=Rows("items").Select(a=>new Item(a[0],a[1],a[2],Hex(a[3]),a[4])).ToDictionary(i=>i.Id);
     public static readonly Species[] Foes=Rows("foes").Select(a=>new Species(int.Parse(a[0]),a[1],int.Parse(a[2]),int.Parse(a[3])/100f,Hex(a[4]),a[5],a[6])).ToArray();
     public static Item Get(string id) => Items[id.StartsWith("key") ? "key":id];
-    public static string Name(string id) => id.StartsWith("key") ? "Nyckel "+(int.Parse(id[3..])+1) : Get(id).Name;
+    public static string Name(string id) => id.StartsWith("key") ? "Key "+(int.Parse(id[3..])+1) : Get(id).Name;
 }

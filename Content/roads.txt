@@ -1,4 +1,4 @@
-# från|till|krav dag|krav eko. Plus är OCH, snedstreck är ELLER inom en term.
+# from|to|day requirements|echo requirements. Plus means AND, slash means OR within a term.
 0|1|hook/tide|wind
 0|4|tide|lens/bomb
 1|2|fist/bomb|fire

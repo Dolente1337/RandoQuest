@@ -8,7 +8,7 @@ static class Program
         {
             if(args.Contains("--playthrough"))
             {
-                Checks.Replay(new Settings(args.Length>1?args[1]:"LYKTA",Entrances:args.Length>2));
+                Checks.Replay(new Settings(args.Length>1?args[1]:"BEACON",Entrances:args.Length>2));
                 return 0;
             }
             if(args.Contains("--gallery")){Checks.Gallery(args[1]);return 0;}
@@ -17,14 +17,14 @@ static class Program
                 Checks.Integration();
                 Checks.Paths(new Atlas(new()));
                 Checks.Replay(new());
-                Checks.Replay(new("SKYMNING",Entrances:true,Start:true,Shards:24));
-                Checks.Replay(new("DAG",0,false,false,false,true,false,0));
+                Checks.Replay(new("DUSK",Entrances:true,Start:true,Shards:24));
+                Checks.Replay(new("DAY",0,false,false,false,true,false,0));
                 Checks.Seeds(args.Length>1?int.Parse(args[1]):1000);
                 return 0;
             }
             if(args.Contains("--spoiler"))
             {
-                var run=new Run(new(args.Length>1?Game.SeedText(args[1]):"LYKTA"));
+                var run=new Run(new(args.Length>1?Game.SeedText(args[1]):"BEACON"));
                 File.WriteAllText("spoiler.txt",run.Spoiler());Console.Write(run.Spoiler());return 0;
             }
             bool smoke=args.Contains("--smoke");

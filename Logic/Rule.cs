@@ -11,8 +11,8 @@ readonly record struct Term(string Id,int Count)
     {
         get
         {
-            if(Id.StartsWith('@')) return "Klara "+Id.Split('.')[^1];
-            if(Id=="boss") return Count+" fyrar";
+            if(Id.StartsWith('@')) return "Clear room "+Id.Split('.')[^1];
+            if(Id=="boss") return Count+" beacons";
             return Catalog.Name(Id)+(Count==1?"":" x"+Count);
         }
     }

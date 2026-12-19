@@ -6,8 +6,8 @@ sealed partial class Game
     void MapPage(Canvas c,Session g)
     {
         c.Card(10,9,412,252,Sea);
-        c.Text(AtlasView?"FYRNÄTET":g.Room.Label,25,22,Gold);
-        c.Right(AtlasView?(MapLayer==0?"DAG":"EKO"):"LOKALT",405,22,Sea);
+        c.Text(AtlasView?"BEACONS":g.Room.Label,25,22,Gold);
+        c.Right(AtlasView?(MapLayer==0?"DAY":"ECHO"):"LOCAL",405,22,Sea);
         if(AtlasView)
         {
             for(int j=0;j<12;j++)
@@ -21,16 +21,16 @@ sealed partial class Game
                 if(g.Room.Region==j && g.Room.Layer==MapLayer)c.Star(x+80,y+25,4,Gold);
                 int index=Array.IndexOf(g.World.Locations,id);
                 if(index>=0 && seen)
-                    c.Center(g.Bag.Has("@d"+index+".I")?"KLAR":"FYR "+(index+1),y+22,Sea,1,x+46);
+                    c.Center(g.Bag.Has("@d"+index+".I")?"CLEAR":"BEACON "+(index+1),y+22,Sea,1,x+46);
                 if(seen && g.Bag.Has("map"))
                 {
                     int n=g.World.Checks.Values.Count(s=>g.World.Rooms[s.Room].Region==j && g.World.Rooms[s.Room].Layer==MapLayer && !g.Data.Taken.Contains(s.Id));
-                    c.Center(n+" KVAR",y+34,Muted,1,x+46);
+                    c.Center(n+" LEFT",y+34,Muted,1,x+46);
                 }
             }
             int dungeon=Array.IndexOf(g.World.Locations,Atlas.Field(MapRegion,MapLayer));
-            c.Center(dungeon<0?"GRÖN RUTER  /  AKTIV FYR":Atlas.Vaults[dungeon].Name,211,Gold);
-            c.Center("PILAR  VÄLJ   E  RES   Q / C  BYT LAGER",225,Paper);
+            c.Center(dungeon<0?"GREEN DIAMOND  /  ACTIVE BEACON":Atlas.Vaults[dungeon].Name,211,Gold);
+            c.Center("ARROWS  SELECT   E  TRAVEL   Q / C  LAYER",225,Paper);
         }
         else
         {
@@ -51,9 +51,9 @@ sealed partial class Game
                 foreach(var d in g.Room.Doors)
                 {
                     c.Text(Short(g.World.Rooms[d.To].Name,23),261,line,d.Gate.Allows(g.Bag)?Sea:Rose);
-                    c.Text(d.Gate.Allows(g.Bag)?"ÖPPEN":Short(d.Gate.Missing(g.Bag),23),261,line+10,Muted);line+=23;
+                    c.Text(d.Gate.Allows(g.Bag)?"OPEN":Short(d.Gate.Missing(g.Bag),23),261,line+10,Muted);line+=23;
                 }
-                c.Center("GUL  FYND    RÖD  TEMPEL    LILA  GROTTA    VIT  VÄG",220,Gold);
+                c.Center("GOLD  ITEM    RED  TEMPLE    PURPLE  CAVE    WHITE  ROAD",220,Gold);
             }
             else
             {
@@ -77,11 +77,11 @@ sealed partial class Game
                 foreach(var d in g.Room.Doors)
                 {
                     c.Text(Short(g.World.Rooms[d.To].Label,23),258,line,d.Gate.Allows(g.Bag)?Sea:Rose);
-                    line=c.Wrap(d.Gate.Allows(g.Bag)?"ÖPPEN":d.Gate.Missing(g.Bag),258,line+12,23,Muted,10)+9;
+                    line=c.Wrap(d.Gate.Allows(g.Bag)?"OPEN":d.Gate.Missing(g.Bag),258,line+12,23,Muted,10)+9;
                 }
-                c.Center("GUL  FYND KVAR    GRÖN  BESÖKT    RÖD BOKSTAV  BOSS",220,Gold);
+                c.Center("GOLD  ITEM LEFT    GREEN  VISITED    RED LETTER  BOSS",220,Gold);
             }
         }
-        c.Center("TAB  BYT KARTA      M  STÄNG",242,Muted);
+        c.Center("TAB  SWITCH MAP      M  CLOSE",242,Muted);
     }
 }

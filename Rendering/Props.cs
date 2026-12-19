@@ -141,12 +141,12 @@ sealed partial class Canvas
         {
             int x=c.X*16+8,y=c.Y*16+8;
             bool taken=g.Data.Taken.Contains(c.Id);
-            if(c.Kind=="Samtal")
+            if(c.Kind=="Villager")
             {
                 Person(x,y,0,System.Numerics.Vector2.UnitY,t,true,r.Layer==0?0x9963a2:0x5297be);
                 if(!taken){Diamond(x,y-27,7,Ink);Center("!",y-30,Gold,1,x);}
             }
-            else if(c.Kind=="Butik")
+            else if(c.Kind=="Shop")
             {
                 Shadow(x,y+6,18,4);
                 Box(x-16,y-20,33,28,Ink);Box(x-15,y-4,31,11,0x945837);
@@ -156,9 +156,9 @@ sealed partial class Canvas
                     int color=i%2==0?0xe15d41:Paper;
                     Box(x-17+i*5,y-22,5,10,color);Box(x-17+i*5,y-14,5,4,Dark(color,39));
                 }
-                Center(taken?"SLUT":"5",y-6,Gold,1,x,true);
+                Center(taken?"SOLD":"5",y-6,Gold,1,x,true);
             }
-            else if(c.Kind=="Utsikt" || c.Kind=="Fyr")
+            else if(c.Kind=="Lookout" || c.Kind=="Beacon")
             {
                 Shadow(x,y+4,10,3);
                 Box(x-7,y-4,15,10,Ink);Box(x-6,y-4,13,8,0x647080);Box(x-7,y-4,15,2,Paper);

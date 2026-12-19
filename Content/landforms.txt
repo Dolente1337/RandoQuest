@@ -1,4 +1,4 @@
-# En rad per region. Terräng x y xradie yradie. ~ vatten, T skog, # klippor, : blommor, % sten, . gräs
+# Each region has a list of terrain forms (type x y x-radius y-radius). ~ water, T forest, # cliffs, : flowers, % rock, . grass
 ~ 4 19 10 24;~ 27 35 23 8;# 17 11 4 6;T 40 14 7 9;: 25 25 6 3
 T 13 14 15 13;T 24 29 18 8;T 45 12 14 9;~ 34 8 7 6;. 27 19 7 5;: 14 26 5 4
  # 27 5 34 5;# 18 15 13 5;# 42 23 16 6;~ 18 33 11 6;T 6 26 5 6

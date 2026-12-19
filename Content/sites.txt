@@ -1,4 +1,4 @@
-# Platser i dagsljus. Par av koordinater för boende, köpman, kista, gömma, utsikt, grotta, tempel. Ekot speglar landskapet.
+# Day coordinates in pairs for villager, merchant, chest, cache, lookout, cave and temple. Echo mirrors these locations.
 16 11|37 26|34 6|48 32|8 24|20 32|43 9
 24 12|15 23|8 8|36 31|47 17|11 31|41 6
 17 20|17 17|10 31|48 26|33 5|9 11|41 12

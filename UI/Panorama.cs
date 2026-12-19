@@ -115,6 +115,6 @@ sealed partial class Canvas
             Diamond(u,56,7,Ink);Diamond(u,56,5,k==0?Gold:Sea);Diamond(u,56,2,Paper);
         }
         Star(87,34,2+t/12%4,White);
-        Center("D E   T I O   F Y R A R N A",88,Paper,1,216,true);
+        Center("T H E   T E N   B E A C O N S",88,Paper,1,216,true);
     }
 }

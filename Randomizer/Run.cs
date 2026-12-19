@@ -25,7 +25,7 @@ sealed class Run
         }
         int shards=24;
         if(!s.Bosses)
-            foreach(var c in World.Checks.Values.Where(c=>c.Kind=="Fyr")) {c.Item="shard"; shards--;}
+            foreach(var c in World.Checks.Values.Where(c=>c.Kind=="Beacon")) {c.Item="shard"; shards--;}
         var loot=new Dice((s.Items?s.Seed:"fixed")+"/loot");
         var sequence=Atlas.Tools.Where(t=>!Start.Has(t)).Concat(new[]{"star","star","star"}).ToList();
         loot.Shuffle(sequence);
@@ -36,9 +36,9 @@ sealed class Run
             var open=World.Checks.Values.Where(c=>c.Item=="" && p.Regions.Contains(c.Room) && c.Gate.Allows(p.Inventory)).ToList();
             var fresh=open.Where(c=>!previous.Contains(c.Id)).ToList();
             var pool=fresh.Count>0 && loot.Pick(5)!=0?fresh:open;
-            var bosses=pool.Where(c=>c.Kind=="Fyr").ToList();
+            var bosses=pool.Where(c=>c.Kind=="Beacon").ToList();
             if(bosses.Count>0 && loot.Pick(3)!=0) pool=bosses;
-            if(pool.Count==0) throw new InvalidDataException("Ingen möjlig placering för "+tool);
+            if(pool.Count==0) throw new InvalidDataException("No legal location for "+tool);
             loot.One(pool).Item=tool;
             previous=open.Select(c=>c.Id).ToHashSet();
         }
@@ -50,7 +50,7 @@ sealed class Run
         loot.Shuffle(upgrades);
         var rest=World.Checks.Values.Where(c=>c.Item=="").ToList();
         loot.Shuffle(rest);
-        foreach(Check c in rest.OrderByDescending(c=>c.Kind=="Fyr"))
+        foreach(Check c in rest.OrderByDescending(c=>c.Kind=="Beacon"))
         {
             if(upgrades.Count>0) {c.Item=upgrades[^1]; upgrades.RemoveAt(upgrades.Count-1);}
             else c.Item=loot.One(new[]{"fruit","nectar","copper","copper"});
@@ -58,21 +58,21 @@ sealed class Run
         if(!s.Items && s.Bosses)
         {
             var dice=new Dice(s.Seed+"/boss");
-            var bossLoot=rest.Where(c=>c.Kind=="Fyr").ToList();
+            var bossLoot=rest.Where(c=>c.Kind=="Beacon").ToList();
             var mix=bossLoot.Select(c=>c.Item).ToList();
             dice.Shuffle(mix);
             for(int i=0;i<mix.Count;i++) bossLoot[i].Item=mix[i];
         }
         Proof=Solver.Verify(World,Start);
         if(!Proof.Won || Proof.Found.Count!=World.Checks.Count || Proof.Regions.Count!=World.Rooms.Count)
-            throw new InvalidDataException("Ofullständig seed "+s+" / "+string.Join(" ",World.Rooms.Keys.Except(Proof.Regions)));
+            throw new InvalidDataException("Incomplete seed "+s+" / "+string.Join(" ",World.Rooms.Keys.Except(Proof.Regions)));
     }
     public string Spoiler()
     {
         var sb=new StringBuilder("RANDOQUEST  /  SPOILER\n");
         sb.AppendLine(World.Config.ToString());
         sb.AppendLine("Start  "+string.Join(", ",Start.Counts.Keys.Select(Catalog.Name)));
-        sb.AppendLine("\nPORTAR");
+        sb.AppendLine("\nENTRANCES");
         for(int i=0;i<11;i++) sb.AppendLine(World.Rooms[World.Locations[i]].Label+" -> "+Atlas.Vaults[i].Name);
         for(int i=0;i<24;i++)
         {
@@ -83,15 +83,15 @@ sealed class Run
         int n=0;
         foreach(var step in Proof.Spheres)
         {
-            sb.AppendLine("\nSFÄR "+(++n));
-            foreach(string id in step.Tasks) sb.AppendLine("  Klara "+World.Rooms[id].Label+"  ["+id+"]");
+            sb.AppendLine("\nSPHERE "+(++n));
+            foreach(string id in step.Tasks) sb.AppendLine("  Clear "+World.Rooms[id].Label+"  ["+id+"]");
             foreach(string id in step.Finds)
             {
                 var c=World.Checks[id];
                 sb.AppendLine("  "+World.Rooms[c.Room].Label+" / "+c.Kind+" ("+c.X+","+c.Y+") -> "+Catalog.Name(c.Item));
             }
         }
-        sb.AppendLine("\n"+Proof.Found.Count+" fynd. Slutmål "+(Proof.Won?"OK":"LÅST"));
+        sb.AppendLine("\n"+Proof.Found.Count+" checks. Final goal "+(Proof.Won?"OK":"LOCKED"));
         return sb.ToString();
     }
 }

@@ -24,21 +24,21 @@ sealed class Trial
     public string OrderText=>string.Join(" ",Order.Select(x=>x+1));
     public string Hint=>Task switch
     {
-        "relay"=>"STÅ PÅ PLATTA 1. SKJUT 2, 3 OCH 4 I ORDNING.",
-        "pairs"=>"VÄND RUNOR MED E. HITTA TVÅ LIKADANA PAR.",
-        "step"=>"TRAMPA I ORDNING  "+OrderText,
-        "aim"=>"SKJUT ALLA RUNTAVLOR MED BÅGEN  [X]",
-        "race"=>"RÖR ALLA PLATTOR PÅ 8 SEK   "+(Timer>0?$"{Timer/60f:F1}":""),
-        "push" or "stone"=>"STÅ BAKOM STENEN. E KNUFFAR. H NOLLSTÄLLER.",
-        "flip"=>"E VÄXLAR ÄVEN GRANNARNA. TÄND ALLA FYRA.",
-        "fuse"=>"LÄGG BOMBER VID ALLA SPRICKOR  [X]",
-        "veil"=>Show>0?"MINNS ORDNINGEN  "+OrderText:"X MED LINSEN VISAR ORDNINGEN IGEN",
-        "ice"=>"TRÄFFA ALLA ELDAR MED RIMNÅLEN  [X]",
-        "gust"=>"KORSA ALLA PLATTOR MED MANTELNS SPRÅNG  [X]",
-        "chime"=>"SLÅ AN KLOCKORNA MED E  "+OrderText,
-        "grow"=>"VÄCK SKOTTEN MED E I ORDNING  "+OrderText,
-        "beam"=>"E VRIDER PRISMAN. RIKTA ALLA MOT MITTEN.",
-        "torch"=>"TÄND ELDARNA MED GLÖDSTAVEN  [X]",
+        "relay"=>"STAND ON 1 AND SHOOT 2, 3, 4 IN ORDER.",
+        "pairs"=>"FLIP RUNES WITH E. MATCH BOTH PAIRS.",
+        "step"=>"STEP IN ORDER   "+OrderText,
+        "aim"=>"SHOOT ALL TARGETS WITH YOUR BOW  [X]",
+        "race"=>"TOUCH EVERY PLATE IN 8 SEC   "+(Timer>0?$"{Timer/60f:F1}":""),
+        "push" or "stone"=>"STAND BEHIND STONE. E PUSHES. H RESETS.",
+        "flip"=>"E TOGGLES NEIGHBORS TOO. LIGHT ALL FOUR.",
+        "fuse"=>"BOMB EACH CRACK  [X]",
+        "veil"=>Show>0?"MEMORIZE THE ORDER  "+OrderText:"USE LENS WITH X TO REVEAL THE ORDER",
+        "ice"=>"HIT EVERY FLAME WITH THE FROST NEEDLE  [X]",
+        "gust"=>"DASH OVER EACH PLATE WITH THE CLOAK  [X]",
+        "chime"=>"RING BELLS WITH E  "+OrderText,
+        "grow"=>"WAKE SPROUTS WITH E IN ORDER  "+OrderText,
+        "beam"=>"E ROTATES PRISMS. POINT ALL INWARD.",
+        "torch"=>"LIGHT THE TORCHES WITH THE EMBER WAND  [X]",
         _=>""
     };
     public Trial(Room room)

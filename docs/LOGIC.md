@@ -1,91 +1,91 @@
-# Hur RandoQuest bygger och kontrollerar en omgång
+# How RandoQuest generates and verifies a run
 
-## Samma modell i spelet och i lösaren
+## A shared world model
 
-Atlas skapar en riktad graf. En nod representerar en utomhuskarta i ett visst lager eller ett rum inomhus. Varje dörr anger mål, koordinater, typ och ett krav. Ett fynd har en egen identitet, ett rum, en position, ett lokalt krav och ett fält för det föremål som placeras där.
+Atlas builds a directed graph. A node represents an outdoor map in one world layer or a single indoor room. Each door specifies its destination, coordinates, type and access rule. A check has an identifier, a room, a position, a local rule and a separate field for its placed reward.
 
-| Exempel | Betydelse |
+| Example | Meaning |
 | --- | --- |
-| `s5`, `e5` | Lyktäng på dagen respektive i ekot |
-| `c5.1` | Andra rummet i Humlebo |
-| `d0.C` | Klockrotens första sigillrum |
-| `d0.C/Sigill` | Belöningen efter att rummet klarats |
-| `@d0.C` | Ett permanent framsteg i spelstatus |
-| `d10.I` | Slutbossens rum |
+| `s5`, `e5` | Wickfield in Day and Echo |
+| `c5.1` | Second room of Bumbleburrow |
+| `d0.C` | First seal room of Bellroot |
+| `d0.C/Seal` | Reward for clearing that room |
+| `@d0.C` | Permanent room completion flag |
+| `d10.I` | Final boss arena |
 
-Utomhuskartorna ligger i ett rutnät med fyra kolumner och tre rader. Vägar har separata krav per lager. Klockan förbinder de två versionerna av en region. Snabbresor går enbart till redan aktiverade fyrar. Vanliga gångvägar räcker för att nå kartans markörer. Verktyg kan öppna genvägar på kartan. Förflyttning mellan två rum går alltid genom en kontrollerad dörr.
+The overworld has four columns and three rows. Roads can require different tools in each layer. The Dusk Bell connects the two versions of each region. Fast travel only reaches activated beacons. Each outdoor site has a walking route. Tools open additional shortcuts. Moving between rooms always requires a valid door or an unlocked fast travel destination.
 
-## Krav
+## Requirements
 
-Varje term anger ett namn och ett minsta antal. En ensam term kräver en förekomst. Alla grupper med plustecken måste uppfyllas. Inom en grupp räcker ett alternativ avskilt med snedstreck. Det finns inga nästlade parenteser.
+A term specifies a name and a minimum count. The default count is one. All groups separated by plus signs must be satisfied. Within a group, alternatives are separated by a slash. The grammar has no nested parentheses.
 
-| Uttryck | Tolkning |
+| Expression | Meaning |
 | --- | --- |
-| `-` | Fri passage |
-| `fist` | Stenhandskarna har hittats |
-| `hook/tide` | Kedjan eller stövlarna |
-| `fire+wind/hook` | Glödstaven och antingen vindmanteln eller kedjan |
-| `key2:2` | Båda lokala nycklarna till Vågsvalget |
-| `@d2.I` | Djupton är besegrad |
-| `boss:8` | Minst åtta ordinarie väktare besegrade |
-| `shard:14` | Minst fjorton gryningsskärvor |
+| `-` | Free passage |
+| `fist` | Stone Gauntlets acquired |
+| `hook/tide` | Grapple Chain or Tide Boots |
+| `fire+wind/hook` | Ember Wand and either Wind Cloak or Grapple Chain |
+| `key2:2` | Both local keys for Tide Maw |
+| `@d2.I` | Undertone defeated |
+| `boss:8` | At least eight regular guardians defeated |
+| `shard:14` | At least fourteen Dawn Shards collected |
 
-Nycklar, verktyg och rumstillstånd är permanenta. Förmågorna låses upp när verktyget tillkommer. Strider kräver inga ändliga resurser. Basvapnen räcker mot alla väktare. Verktyg ger fördelar och kan korta sköldfaserna. Ett köp kostar fem koppar. Koppar kan samlas på nytt i startområdet när fiender återkommer. Lösaren antar att spelaren kan tjäna in kostnaden. Den planerar varken myntsaldo, skada eller antal försök.
+Keys, abilities and room completion flags persist. Abilities unlock when their tools are obtained. The starting weapons can damage every guardian and have no ammunition limit. Other weapons exploit weaknesses and can shorten shield phases. Shops charge five copper. Enemies in the starting region respawn when you return and provide a renewable supply. The solver assumes the player can earn the price. It does not simulate the current wallet, incoming damage or the number of attempts.
 
-## Byggordning
+## Generation
 
-1. Läs innehållsfilerna och bygg kartgrafen. Spelet beräknar ett startvärde med FNV-1a på seedets UTF-8-byteföljd och använder sedan SplitMix64 och Fisher–Yates-blandning. Separata strömmar används för tempel, grottor, startutrustning, nycklar och belöningar.
-2. Vid blandade ingångar kopplas tio tempel om med en permutation. Grottorna får egna permutationer inom dag respektive eko. En dörr ut återvänder till den faktiska ingången. Sista fyren ligger kvar på sin ordinarie plats.
-3. Placera två nycklar per tempel. Den första finns i A, B eller C. Den andra finns bland A–E på en annan plats. Utan nyckelblandning används B och E. Med fasta bossbelöningar reserveras tio av de 24 skärvorna till de första tio bossarna.
-4. Ta bort eventuellt startverktyg från verktygslistan. Blanda återstående verktyg och tre himlanycklar. Inför varje placering beräknas vilka platser som redan är nåbara med startutrustning och tidigare placerade fynd. Lägg föremålet på en ledig sådan plats. Nya områden och tillgängliga bossbelöningar ges högre sannolikhet.
-5. Fördela kvarvarande skärvor utanför finaltemplet. Fördela sedan uppgraderingar, läkande föremål och koppar. Ett avstängt föremålsval använder en fast ström. De andra inställningarna kan fortfarande påverka tillgängliga platser. Stäng av samtliga blandningar för samma fasta placeringar oavsett seed.
-6. Verifiera den färdiga grafen från start med tom fyndhistorik. Spelet godtar en omgång när slutbossen, samtliga 193 kartor och alla 280 fynd går att nå. Om ett innehållsfel gör detta omöjligt rapporterar generatorn det berörda seedet och de återstående rummen.
+1. Read the content tables and construct the map graph. Hash the UTF-8 seed bytes with FNV-1a, then use SplitMix64 for deterministic draws and Fisher–Yates for shuffles. Separate streams control the temple entrances, caves, starting equipment, keys and loot.
+2. When entrance shuffle is enabled, permute the first ten temples. Permute the caves separately within Day and Echo. Each exit leads back to the actual entrance. The Last Beacon stays in Skyspire.
+3. Place two permanent keys in each temple. The first is in A, B or C. The second is at a different check in A through E. Fixed keys use B and E. With fixed boss rewards, reserve ten of the 24 shards for the guardians.
+4. Remove any starting tool from the progression pool. Shuffle the remaining tools and three Celestial Keys. Before each placement, recompute reachability using only starting gear and rewards already placed. Pick an empty reachable location, favoring newly available locations and accessible boss rewards.
+5. Distribute the remaining shards outside the final temple. Fill remaining checks with upgrades, healing items and copper. With item shuffle off, the loot stream uses a fixed seed. Other options can still change the eligible locations. Turn off all shuffles and random starting gear for identical placements across seeds.
+6. Verify the completed world from the starting inventory with no claimed locations. Accept only if the final boss, every room and every check are reachable. If edits to the data break that guarantee, the generator reports the failing seed and any missing rooms.
 
-Samma normaliserade seed, inställningar, spelversion och innehåll ger samma värld. Terrängen och själva pusselritningarna är stabila mellan omgångar. Ändringar i grafen eller föremålslistan kan ändra placeringarna. Behåll versionen som skapade sparfilen om du redigerar innehållet.
+Use the same normalized seed, settings, game version and data files to reproduce a run. Region terrain and puzzle layouts are stable across seeds. Content edits can change placements. Keep the matching game version when loading a save from a modified campaign.
 
-## Hur en sfär beräknas
+## Progression spheres
 
-En breddenförstsökning från Lyktäng följer samtliga dörrar vars krav uppfylls av det aktuella inventariet. För varje nåbart rum samlas ännu olösta rumshändelser och tillgängliga, oprövade fynd i två listor. Hela sfären bedöms med samma inventarium. Först därefter läggs händelser och belöningar till. En nyckel i en sfär får alltså öppna sin dörr tidigast i nästa sfär.
+A breadth-first search from Wickfield follows every door whose requirements the current inventory satisfies. For each reachable room, collect all new room events and eligible unclaimed rewards in two lists. Evaluate the entire sphere using the inventory at its start. Apply the events and rewards only after the search finishes. A key found in one sphere can first open a door in the next sphere.
 
-Sökningen stannar när inget nytt tillkommer. Varje lyckad iteration förbrukar minst ett tidigare obehandlat fynd eller en rumshändelse. Spoilerloggen visar en möjlig ordning. Spelaren kan plocka upp saker i annan ordning eller hoppa över valfria fynd. Tipsfunktionen kör samma analys med spelarens faktiska inventarium, avklarade rum och redan tagna belöningar.
+The search stops when a pass discovers nothing. Each successful pass consumes at least one previously unprocessed event or check. The spoiler log gives a possible order. Players can collect items in a different order or skip optional finds. The hint system reruns the analysis with the player's actual inventory, completed rooms and claimed checks.
 
-## Tempel och final
+## Temples and the final gate
 
-Ritningarna anger vilka rum som gränsar till varandra. Vågräta och lodräta grannar får dörrar. Varje tempel har egen ritning, fiendegrupp, färg, minne, boss och uppsättning mekaniker.
+Room diagrams define orthogonal neighbors. Each temple has its own layout, enemy group, accent color, memory, boss and selection of trials.
 
-| Rum | Funktion |
+| Room | Role |
 | --- | --- |
-| A | Entré och återväg |
-| B, E | Strider med lokala belöningar |
-| C | Första sigillet |
-| D | Förbindelser bakom första nyckeln |
-| F | Andra sigillet med temats utrustningskrav |
-| G | Två nycklar, C och F samt huvudkravet. Här finns tredje sigillet |
-| H | Strid bakom tredje sigillet |
-| I | Boss efter H |
-| J, K | Sidokammare med särskilda verktygskrav och extra pussel |
+| A | Entrance and return route |
+| B, E | Combat encounters with local rewards |
+| C | First seal |
+| D | Junction beyond the first key |
+| F | Second seal with the temple's equipment requirement |
+| G | Third seal, requiring two keys, C, F and the main equipment requirement |
+| H | Combat encounter beyond the third seal |
+| I | Guardian after H |
+| J, K | Secret rooms with tool requirements and extra puzzles |
 
-Finalporten kräver tio besegrade väktare, tre Celestial Keys, valt antal skärvor samt glödstav, lins, prisma och lykta. Finalen har ytterligare två lokala nycklar och en egen väktare. Slutscenen låser tiden. Fortsätt från samma sparplats för att leta efter kvarvarande fynd.
+The final gate requires ten guardians, three Celestial Keys, the selected number of shards, the Ember Wand, Echo Lens, Sun Prism and Wick Lantern. The last temple has two more local keys and its own guardian. Defeating the final boss freezes the timer. Continue from the same slot to explore after the ending.
 
-## Vad testerna visar
+## What the tests cover
 
-* **Seeds** bygger två separata omgångar per testseed och jämför hela spoilerloggarna. Inställningarna varierar mellan testerna. Hälften av de första tusen får blandade ingångar. Samtliga tre svårigheter och alla 25 möjliga skärvkrav ingår.
-* **Paths** använder fyllnadssökning på kollisionsrutnätet och kontrollerar att dörrar, fynd, pusselmål och startpositioner inomhus är åtkomliga. Kartan har en garanterad gångväg även utan terrängverktyg.
-* **Integration** testar bland annat dubbla belöningar, alternativa krav, strid, förflyttning, terrängförändringar, checkpoints, en skadad sparfil, båda ljudkanalerna och ett konstruerat cirkelberoende där klockan enbart kan hittas i ekot.
-* **Pilot** använder rörelse, sikte, hugg, föremål och interaktioner via samma inmatningsmodell som en spelare. Den läser kartor och pusseldata för att planera. Den tilldelar inga föremål, ändrar ingen hälsa och sätter inga framstegsflaggor. Tre omgångar körs hela vägen till slutscen och kontrollerad sparfil i huvudtestet.
-* **SDL** startar den publicerade körfilen på både Windows och Linux i GitHub Actions. Virtuella drivrutiner gör det möjligt att kontrollera spelstart, ljudenhet, bildinnehåll och 120 renderade bildrutor utan fysisk skärm. Fysiska handkontroller, ljudkvalitet och mänsklig svårighetsgrad behöver bedömas separat.
+* **Seeds** creates two separate worlds per test seed and compares complete spoiler logs. Half of the first thousand use shuffled entrances. The cases include all three difficulty settings and all 25 shard counts.
+* **Paths** flood-fills the collision grid and checks doors, rewards, puzzle targets and indoor spawn positions. The baseline walking routes require no terrain shortcuts.
+* **Integration** checks duplicate rewards, alternative routes, combat, movement, terrain, checkpoints, backup recovery, legacy save migration, music and effects. A negative test hides the only bell in Echo and verifies that the solver rejects this circular dependency.
+* **Pilot** uses movement, aiming, attacks, active tools and interaction inputs. It reads map and puzzle data to plan actions. It cannot grant items, change health or set completion flags. Three full runs including the final save are part of the main suite. GitHub Actions also plays two entrance-shuffled runs with early boss fights.
+* **SDL** starts each published executable on its target platform in GitHub Actions. Virtual drivers allow the tests to check the audio device, rendered output and 120 frames without a physical display. Controller ergonomics, sound quality and human difficulty need separate playtesting.
 
-## Redigera innehållet
+## Editing the campaign
 
-Tabellerna i Content är UTF-8 med lodstreck mellan fälten. Översta raden beskriver ordningen. Håll ID:n stabila och bevara radordningen i tabeller som refereras med nummer.
+The Content tables use UTF-8 and pipe separators. Each header describes the field order. Keep identifiers stable and preserve row order for tables referenced by number.
 
-| Fil | Innehåll |
+| File | Content |
 | --- | --- |
-| regions.txt, sites.txt, landforms.txt | Biomer, paletter, dialog, markörer och terrängformer |
-| roads.txt | Vägkrav för dag och eko |
-| dungeons.txt | Entréer, ritningar, sigillmekaniker, minnen och fiender |
-| promises.txt | Uppdragsvillkor och ledtrådar |
-| items.txt, foes.txt | Namn, kategorier, färger, stridsvärden och svagheter |
-| music.txt | Tempo, grundton, bas och melodislinga |
+| regions.txt, sites.txt, landforms.txt | Biomes, palettes, dialogue, landmarks and terrain shapes |
+| roads.txt | Traversal requirements in Day and Echo |
+| dungeons.txt | Entrances, room layouts, seal mechanics, memories and enemies |
+| promises.txt | Echo quest conditions and clues |
+| items.txt, foes.txt | Names, categories, colors, combat values and weaknesses |
+| music.txt | Tempo, root, bass progression and melody |
 
-Nya typer av verktyg, fiendebeteenden eller pussel kräver motsvarande C#-kod. Om du lägger till rum eller fynd, uppdatera antalskontrollerna i Tests och kör hela testsviten.
+New kinds of tools, enemy behavior and puzzle mechanics require corresponding C# code. When adding rooms or checks, update the expected totals in Tests and run the entire suite.

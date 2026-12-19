@@ -25,6 +25,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libsdl2-2.0-0
       - run: dotnet build -c Release
       - run: dotnet bin/Release/net8.0/RandoQuest.dll --test 1000
+      - run: dotnet bin/Release/net8.0/RandoQuest.dll --playthrough A-1 shuffle
+      - run: dotnet bin/Release/net8.0/RandoQuest.dll --playthrough SVALA shuffle
       - run: dotnet publish -c Release -r ${{ matrix.rid }} --self-contained true -p:DebugType=None -o dist/RandoQuest
       - name: Start the Windows executable
         if: runner.os == 'Windows'
@@ -68,4 +70,4 @@ jobs:
           [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test -s RandoQuest-win-x64.zip && test -s RandoQuest-linux-x64.tar.gz
           sha256sum RandoQuest-win-x64.zip RandoQuest-linux-x64.tar.gz > SHA256SUMS.txt
-          gh release create "$version" RandoQuest-win-x64.zip RandoQuest-linux-x64.tar.gz SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "RandoQuest $version" --notes "Packa upp spelet och starta RandoQuest. På Linux behövs SDL2. Välj Standardkampanj för att börja med seed LYKTA. Kontroller och bygginstruktioner finns i README."
+          gh release create "$version" RandoQuest-win-x64.zip RandoQuest-linux-x64.tar.gz SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "RandoQuest $version" --notes "Extract the full archive and start RandoQuest. Linux requires SDL2. Choose Standard Campaign to play the BEACON seed. The game, guide, and spoiler logs are in English."

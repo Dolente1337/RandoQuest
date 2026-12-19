@@ -21,7 +21,7 @@ sealed class Room(string id,string name,int region,int layer,int dungeon=-1,stri
     public bool Outside=>Id[0] is 's' or 'e';
     public bool Cave=>Id[0]=='c';
     public string Flag=>"@"+Id;
-    public string Label=>Name+(Outside?(Layer==0?" / DAG":" / EKO"):"");
+    public string Label=>Name+(Outside?(Layer==0?" / DAY":" / ECHO"):"");
     public Site Shrine=>new(27,19);
 }
 sealed class Atlas
@@ -77,11 +77,11 @@ sealed class Atlas
                     Site position=Marker(i,layer,index);
                     Add(room,position.X,position.Y,kind,rule);
                 }
-                Spot(0,"Samtal",layer==0?"-":Promises[i][0]);
-                Spot(2,"Kista");
-                Spot(3,"Gömma",layer==0?a.Cache:Tools[(i+2)%Tools.Length]);
-                Spot(4,"Utsikt",layer==1?"lens":"-");
-                if(layer==0 || i%3==0) Spot(1,"Butik");
+                Spot(0,"Villager",layer==0?"-":Promises[i][0]);
+                Spot(2,"Chest");
+                Spot(3,"Cache",layer==0?a.Cache:Tools[(i+2)%Tools.Length]);
+                Spot(4,"Lookout",layer==1?"lens":"-");
+                if(layer==0 || i%3==0) Spot(1,"Shop");
                 int destination=CaveOrder[layer*12+i];
                 string cave="c"+destination+".";
                 string caveName=Regions[destination%12].Caves[layer];
@@ -95,8 +95,8 @@ sealed class Atlas
                 entry.Doors.Add(new(13,13,id,new(),"exit"));
                 entry.Doors.Add(new(13,1,end.Id,new(entry.Flag),"door"));
                 end.Doors.Add(new(13,13,entry.Id,new(),"door"));
-                Add(entry,19,10,"Grotta",entry.Flag);
-                Add(end,13,3,"Djup",end.Flag);
+                Add(entry,19,10,"Cave",entry.Flag);
+                Add(end,13,3,"Depths",end.Flag);
             }
         }
         foreach(var road in Roads)
@@ -147,7 +147,7 @@ sealed class Atlas
             };
             var r=new Room(prefix+role,def.Name+" / "+role,outside.Region,outside.Layer,i,task,x,y);
             Rooms.Add(r.Id,r); nodes.Add(role,r);
-            string kind=role switch{'I'=>"Fyr",'J' or 'K'=>"Hemlighet",'C' or 'F' or 'G'=>"Sigill",_=>"Kista"};
+            string kind=role switch{'I'=>"Beacon",'J' or 'K'=>"Secret",'C' or 'F' or 'G'=>"Seal",_=>"Chest"};
             if(i!=10 || role!='I') Add(r,role=='A'?8:13,role=='A'?7:4,kind,task==""?"-":r.Flag);
         }
         nodes['A'].Doors.Add(new(18,13,outside.Id,new(),"exit"));

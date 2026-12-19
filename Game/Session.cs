@@ -36,7 +36,7 @@ sealed partial class Game
         if(resume==null)
         {
             Live.SaveNow();
-            if(intro) Say("HAVET VÄNDER MOT HIMLEN","Du är Mira, fyrvaktarens dotter. Havet har hängt över Lyktäng i sjutton år. Rädda de tio fyrarna, finn tre stjärnnycklar och samla "+s.Shards+" skärvor. Börja hos Ylva väster om fyren.","E  FORTSÄTT     M  KARTA     ESC  HJÄLP");
+            if(intro) Say("THE SEA ABOVE","You are Mira, the keeper's daughter. For seventeen years the sea has hung above Wickfield. Free ten beacons, find three Celestial Keys and collect "+s.Shards+" shards. Speak to Ylva west of the beacon.","E  NEXT     M  MAP     ESC  HELP");
         }
     }
     public void LoseFocus()
@@ -81,7 +81,7 @@ sealed partial class Session
         Data.Kills=Hero.Kills; Data.Active=Hero.Active; Data.X=Hero.Pos.X; Data.Y=Hero.Pos.Y;
         try {game.Storage.Write(game.Slot,Data); game.Slots[game.Slot]=Data;}
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException)
-        { game.Notify("KUNDE INTE SPARA. KONTROLLERA DISKEN.",300); }
+        { game.Notify("SAVE FAILED. CHECK DISK SPACE AND PERMISSIONS.",300); }
     }
     public void Enter(string id,string from,Vector2? location=null)
     {
@@ -145,7 +145,7 @@ sealed partial class Session
         float range=26;
         foreach(var s in Builder.Sites(Room))
         {
-            if(s is Check c && Data.Taken.Contains(c.Id) && c.Kind!="Samtal") continue;
+            if(s is Check c && Data.Taken.Contains(c.Id) && c.Kind!="Villager") continue;
             float d=Vector2.Distance(Hero.Pos,s.Pos);
             if(d<range){found=s; range=d;}
         }
@@ -155,14 +155,14 @@ sealed partial class Session
     {
         if(site is Door d)
         {
-            if(d.Kind=="mirror") return Bag.Has("bell")?"VILA OCH BYT VÄRLD":"VILA VID FYREN";
-            if(!d.Gate.Allows(Bag)) return "KRÄVER "+d.Gate.Missing(Bag);
+            if(d.Kind=="mirror") return Bag.Has("bell")?"REST AND SWITCH WORLDS":"REST AT BEACON";
+            if(!d.Gate.Allows(Bag)) return "REQUIRES "+d.Gate.Missing(Bag);
             return World.Rooms[d.To].Label;
         }
         var c=(Check)site;
-        if(c.Kind=="Samtal") return "TALA MED "+Atlas.Regions[Room.Region].Speaker;
-        if(!c.Gate.Allows(Bag)) return c.Gate.Text.StartsWith('@')?"KLARA RUMMET":"KRÄVER "+c.Gate.Missing(Bag);
-        return c.Kind switch{"Samtal"=>"TALA MED "+Atlas.Regions[Room.Region].Speaker,"Butik"=>"KÖP  /  5 KOPPAR","Fyr"=>"TA EMOT FYRENS GÅVA",_=>"UNDERSÖK"};
+        if(c.Kind=="Villager") return "TALK TO "+Atlas.Regions[Room.Region].Speaker;
+        if(!c.Gate.Allows(Bag)) return c.Gate.Text.StartsWith('@')?"CLEAR THE ROOM":"REQUIRES "+c.Gate.Missing(Bag);
+        return c.Kind switch{"Villager"=>"TALK TO "+Atlas.Regions[Room.Region].Speaker,"Shop"=>"BUY  /  5 COPPER","Beacon"=>"CLAIM THE BEACON GIFT",_=>"INSPECT"};
     }
     public void Interact(Site site)
     {
@@ -174,7 +174,7 @@ sealed partial class Session
                 Sfx(Sound.Bell);
                 if(!Bag.Has("bell"))
                 {
-                    game.Notify("SPARAT  /  HITTA KLOCKAN FÖR ATT BYTA VÄRLD");
+                    game.Notify("SAVED  /  FIND THE BELL TO SWITCH WORLDS");
                     SaveNow(); return;
                 }
                 Data.Beacons.Add(d.To); Data.Anchor=d.To;
@@ -182,7 +182,7 @@ sealed partial class Session
             if(!d.Gate.Allows(Bag))
             {
                 Sfx(Sound.Denied);
-                game.Say(World.Rooms[d.To].Label,"Du behöver "+d.Gate.Missing(Bag)+".","VERKTYG ANVÄNDS AUTOMATISKT VID PORTAR");
+                game.Say(World.Rooms[d.To].Label,"You need "+d.Gate.Missing(Bag)+".","GATES USE YOUR TOOLS AUTOMATICALLY");
                 return;
             }
             Sfx(Sound.Open);
@@ -193,43 +193,43 @@ sealed partial class Session
         var check=(Check)site;
         if(!check.Gate.Allows(Bag))
         {
-            if(check.Kind=="Samtal")
+            if(check.Kind=="Villager")
             {
-                string hint="UPPDRAG I EKOT";
+                string hint="ECHO QUEST";
                 string gate=check.Gate.Text;
                 if(gate.StartsWith('@'))
                 {
                     Room target=World.Rooms[gate[1..]];
-                    hint="INGÅNG I "+World.Rooms[Atlas.Field(target.Region,target.Layer)].Label;
+                    hint="ENTRANCE IN "+World.Rooms[Atlas.Field(target.Region,target.Layer)].Label;
                 }
                 game.Say(Atlas.Regions[Room.Region].Speaker,Atlas.Promises[Room.Region][1],hint);
             }
             else {game.Notify(Prompt(check)); Sfx(Sound.Denied);}
             return;
         }
-        if(check.Kind=="Butik" && Bag["copper"]<5)
+        if(check.Kind=="Shop" && Bag["copper"]<5)
         {
-            game.Notify("DU BEHÖVER 5 KOPPAR. JAGA FLER ODJUR."); Sfx(Sound.Denied); return;
+            game.Notify("YOU NEED 5 COPPER. HUNT MORE CREATURES."); Sfx(Sound.Denied); return;
         }
         bool fresh=Data.Taken.Add(check.Id);
         Item item=Catalog.Get(check.Item);
-        string label=check.Item.StartsWith("key")?"Nyckel / "+Atlas.Vaults[Room.Dungeon].Name:Catalog.Name(check.Item);
+        string label=check.Item.StartsWith("key")?"Key / "+Atlas.Vaults[Room.Dungeon].Name:Catalog.Name(check.Item);
         if(fresh)
         {
-            if(check.Kind=="Butik") Bag.Add("copper",-5);
+            if(check.Kind=="Shop") Bag.Add("copper",-5);
             Hero.Pickup(check.Item);
             ApplyTerrain();
             Sfx(Sound.Collect); Battle.Burst(check.Pos,item.Color,24);
             Discovery=check.Item; Notice=125;
             SaveNow();
         }
-        if(check.Kind=="Samtal")
+        if(check.Kind=="Villager")
         {
             Region a=Atlas.Regions[Room.Region];
-            game.Say(a.Speaker,Room.Layer==0?a.Story:a.Echo,fresh?"DU FICK  "+label:"H  VISAR ETT NÅBART MÅL");
+            game.Say(a.Speaker,Room.Layer==0?a.Story:a.Echo,fresh?"RECEIVED   "+label:"H  SHOW A REACHABLE GOAL");
         }
         else if(fresh && item.Kind!="loot")
-            game.Say(label,item.Info,item.Kind=="active"?"Q / C  BYT     X  ANVÄND":"SPARAT");
+            game.Say(label,item.Info,item.Kind=="active"?"Q / C  SWITCH     X  USE":"SAVED");
     }
     public void Warp(string id)
     {
@@ -241,13 +241,13 @@ sealed partial class Session
     public string Hint()
     {
         if(Puzzle!=null)return Puzzle.Hint;
-        if(Data.Finished)return "Havet har fallit. Leta efter de sista gömmorna och fullborda dina löften.";
+        if(Data.Finished)return "The sea has fallen. Find the last caches and keep your promises.";
         if(Room.Task=="boss" && !Bag.Has(Room.Flag))
         {
             var b=Catalog.Foes[17+Room.Dungeon];
-            return b.Info+" Svaghet är "+Catalog.Name(b.Weak)+".";
+            return b.Info+" Weak to "+Catalog.Name(b.Weak)+".";
         }
-        if(Room.Task=="fight" && !Bag.Has(Room.Flag))return "Besegra alla fiender för att öppna rummets kista.";
+        if(Room.Task=="fight" && !Bag.Has(Room.Flag))return "Defeat every enemy in the room to unlock the chest.";
         var proof=Solver.Verify(World,Bag,Data.Taken);
         foreach(var sphere in proof.Spheres)
         {
@@ -256,12 +256,12 @@ sealed partial class Session
                 var c=World.Checks[id];
                 if(Data.Taken.Contains(id) || !(Atlas.Tools.Contains(c.Item) || c.Item is "star" || c.Item=="shard" && Bag["shard"]<Data.Config.Shards || c.Item.StartsWith("key")))continue;
                 var r=World.Rooms[c.Room];
-                return "Sök efter "+c.Kind+" i "+r.Label+". "+(!r.Outside?"Ingång i "+World.Rooms[Atlas.Field(r.Region,r.Layer)].Label+".":"")+" Här finns något viktigt.";
+                return "Look for the "+c.Kind.ToLowerInvariant()+" in "+r.Label+". "+(!r.Outside?"Entrance in "+World.Rooms[Atlas.Field(r.Region,r.Layer)].Label+". ":"")+"Something important awaits.";
             }
             foreach(string id in sphere.Tasks)
-                if(World.Rooms[id].Task=="boss") return "Nå väktaren i "+World.Rooms[id].Label+".";
+                if(World.Rooms[id].Task=="boss") return "Reach the guardian in "+World.Rooms[id].Label+".";
         }
-        return "Ta dig till Sista fyren i Himmelspiren. Där väntar Lotsen.";
+        return "Reach the Last Beacon in Skyspire. The Ferryman awaits.";
     }
     public void Update(Input input)
     {
@@ -273,23 +273,23 @@ sealed partial class Session
         if(Hero.Hp<=0)
         {
             Sfx(Sound.Die); Data.Deaths++; Warp(Data.Anchor);
-            game.Say("HAVET SLÄPPER TAGET","Du vaknar vid din fyr. Alla fynd och klarade rum är kvar.");return;
+            game.Say("THE SEA LETS GO","You wake at your beacon. You keep all your finds and cleared rooms.");return;
         }
         bool used=false;
         if(Puzzle!=null)
         {
-            if(input.Hit(Input.H)){Puzzle=new Trial(Room); Battle.Shots.Clear();game.Notify("PUSSLET ÅTERSTÄLLT",55);}
+            if(input.Hit(Input.H)){Puzzle=new Trial(Room); Battle.Shots.Clear();game.Notify("PUZZLE RESET",55);}
             used=Puzzle.Update(Battle,input);
         }
         if(!Room.Outside && Room.Task!="" && !Bag.Has(Room.Flag) && (Puzzle?.Done??(Battle.Mobs.Count==0)))
         {
             Solver.Clear(Room,Bag); Puzzle=null; Sfx(Sound.Win);
-            game.Notify("RUMMET ÄR KLART  /  HÄMTA BELÖNINGEN",100);
+            game.Notify("ROOM CLEAR  /  CLAIM YOUR REWARD",100);
             if(Room.Task=="boss")
             {
                 Hero.Heal(); Battle.Shots.Clear();
                 if(Room.Id==Atlas.Final){ Data.Finished=true; game.Mode=Screen.End; }
-                else game.Say("MINNE "+Bag["boss"]+" / 10",Atlas.Vaults[Room.Dungeon].Story,"TA GÅVAN VID ALTARET");
+                else game.Say("MEMORY "+Bag["boss"]+" / 10",Atlas.Vaults[Room.Dungeon].Story,"CLAIM THE GIFT AT THE ALTAR");
             }
             SaveNow(); return;
         }

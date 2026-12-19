@@ -18,9 +18,9 @@ sealed partial class Game
             case Screen.Setup:SettingsPage(c);break;
             case Screen.Confirm:
                 c.Card(57,92,318,86,Gold);
-                c.Center("SKRIVA ÖVER PLATS "+(Slot+1)+"?",110);
-                c.Center("DEN GAMLA RESAN ERSÄTTS.",127,Muted);
-                c.Center(Choice==0?"> NEJ      JA":"  NEJ    > JA",150,Gold);break;
+                c.Center("OVERWRITE SLOT "+(Slot+1)+"?",110);
+                c.Center("THIS REPLACES YOUR PREVIOUS RUN.",127,Muted);
+                c.Center(Choice==0?"> NO      YES":"  NO    > YES",150,Gold);break;
             case Screen.Talk:
                 c.Card(15,167,402,93,Gold);
                 c.Text(Speaker,30,179,Gold);
@@ -90,7 +90,7 @@ sealed partial class Game
             c.Center(boss.Type.Name,39,Paper);
             c.Box(91,50,250,3,Ink);c.Box(91,50,boss.Hp*250/boss.MaxHp,3,boss.Ward>0?Sea:Rose);
             c.Box(174,49,1,5,Ink);c.Box(257,49,1,5,Ink);
-            if(boss.Ward>0)c.Center("SKÖLD   /   "+Catalog.Name(boss.Type.Weak),63,Sea,1,216,true);
+            if(boss.Ward>0)c.Center("WARD   /   "+Catalog.Name(boss.Type.Weak),63,Sea,1,216,true);
         }
         else if(g.Entry>0 && g.Puzzle==null)
         {
@@ -102,7 +102,7 @@ sealed partial class Game
         {
             string s=trial.Hint;
             
-            if(trial.Tool!="" && trial.Tool!=p.Active && trial.Task is not ("beam" or "chime" or "grow" or "stone")) s="VÄLJ "+Catalog.Name(trial.Tool)+" I VÄSKAN  [TAB]   /   "+trial.Hint;
+            if(trial.Tool!="" && trial.Tool!=p.Active && trial.Task is not ("beam" or "chime" or "grow" or "stone")) s="EQUIP "+Catalog.Name(trial.Tool)+"  [TAB]   /   "+trial.Hint;
             c.Box(0,30,Width,14,Ink);c.Center(Short(s,71),34,Gold);
         }
         if(g.Nearby() is Site site)
@@ -118,7 +118,7 @@ sealed partial class Game
     {
         Hero p=g.Hero;
         c.Box(0,0,432,30,Deep);c.Box(0,28,432,1,0x444859);
-        c.Text("LIV",9,6,Rose);
+        c.Text("HP",9,6,Rose);
         c.Text($"{p.Hp}/{p.Bag.MaxHp}",33,6);
         for(int k=0;k<p.Bag.MaxHp;k++)
         {
@@ -134,10 +134,10 @@ sealed partial class Game
         c.Diamond(230,10,4,Sea);c.Text(g.Bag["shard"]+"/"+g.Data.Config.Shards,239,7);
         c.Diamond(230,20,3,Gold);c.Text(g.Bag["boss"]+"/10",239,17);
         c.Text("R "+p.Salves,282,7,Sea);
-        c.Text(g.Room.Dungeon>=0?"NY "+g.Bag["key"+g.Room.Dungeon]+"/2":"K "+g.Bag["copper"],282,17,Gold);
+        c.Text(g.Room.Dungeon>=0?"K "+g.Bag["key"+g.Room.Dungeon]+"/2":"C "+g.Bag["copper"],282,17,Gold);
         if(g.Data.Config.Timer)c.Right(g.Data.Time(),421,6,Paper);
-        else c.Right(g.Room.Layer==0?"DAG":"EKO",421,6,Paper);
-        c.Right("M KARTA  TAB VÄSKA",421,17,Muted);
+        else c.Right(g.Room.Layer==0?"DAY":"ECHO",421,6,Paper);
+        c.Right("M MAP  TAB BAG",421,17,Muted);
     }
 }
 sealed partial class Canvas

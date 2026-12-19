@@ -29,4 +29,4 @@ sealed class Dice
         }
     }
 }
-record Settings(string Seed="LYKTA",int Difficulty=1,bool Items=true,bool Keys=true,bool Bosses=true,bool Entrances=false,bool Start=false,int Shards=14,bool Timer=true);
+record Settings(string Seed="BEACON",int Difficulty=1,bool Items=true,bool Keys=true,bool Bosses=true,bool Entrances=false,bool Start=false,int Shards=14,bool Timer=true);

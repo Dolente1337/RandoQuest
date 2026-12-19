@@ -1,36 +1,36 @@
-# id | namn | typ | ikonfärg | funktion
-blade|Fyrklinga|base|d7efff|Håll mellanslag för att hugga med klingan.
-bow|Stjärnbåge|active|ffb757|Skjuter ljuspilar. Fylls på av sig själv.
-hook|Grapple Chain|active|8bdafa|Korsa raviner. Dra dig mot en fiende med X.
-fire|Ember Wand|active|ff6945|Tänd facklor, smält is och skjut glödklot.
-fist|Stone Gauntlets|active|dbad87|Flytta stenblock och slå en chockvåg runt dig.
-tide|Tide Boots|passive|5fcbf7|Vada i grunt vatten och korsa malströmmar.
-lens|Echo Lens|active|bc96ff|Se osynliga broar. X blottar dolda mål och bedövar.
-wind|Wind Cloak|active|99f7b5|Korsa vindgap. X ger ett långt skyddat språng.
-bomb|Mining Bombs|active|f68b72|Spräng sprickor och skada allt nära laddningen.
-star|Celestial Key|count|ffdf68|Tre permanenta nycklar styr himlaportarna.
-bell|Skymningsklocka|active|bcabfb|Byt värld vid fyrar med E. X sänder en ljudring.
-vine|Rotflöjt|active|9ce451|Väck sovande rötter och snärj fiender med X.
-frost|Rimnål|active|8bfffd|Frys lava och fiender med en kall salva.
-prism|Solprisma|active|f6f7a2|Bryt strålar i speglar. X skapar en solfjäder.
-lantern|Veklykta|passive|ffc382|Lys upp mörka tunnlar och förstärk synfältet.
-heart|Livsglas|stat|ff567b|Ett extra livsstreck och full läkning.
-edge|Klingmalm|stat|e9f4ed|Förstärker dina närstridshugg.
-quiver|Pilfjäder|stat|ffe3ad|Ökar pilskadan med ett steg.
-mail|Vågplåt|stat|79b5e5|Minskar skada. Du förlorar alltid minst ett liv.
-spur|Kvicksilver|stat|5ce4cf|Ökar löphastigheten.
-coil|Stormspole|stat|fff79d|Kortare väntan mellan aktiva förmågor.
-salve|Växtsalva|stat|63cf8c|Läk fyra liv med R. Fyll på vid en fyr.
-charm|Askamulett|stat|f88154|Återuppstår en gång vid död. Laddas vid fyren.
-ring|Bärnstensring|stat|ffc057|Förlänger osårbarheten vid en träff.
-mirror|Månsköld|stat|97b3ec|Stoppar fientliga skott framifrån mellan hugg.
-map|Vandrarkarta|stat|f5d490|Visar återstående fynd per plats på kartan.
-magnet|Polsten|stat|fa9072|Tredubblar mängden koppar från fiender.
-hilt|Spiralgrepp|stat|f9cb82|Huggen når längre och träffar även bakom dig.
-sap|Fyrsaft|stat|75edbe|Läker ett liv efter vart femte fällt odjur.
-wing|Svalvinge|stat|a3dfec|Kortare väntan mellan undanmanövrer.
-shard|Gryningsskärva|count|69f9cf|Samla tillräckligt många för att nå sista fyren.
-key|Kammarnyckel|count|f4d184|Passar bara i en helgedom. Förbrukas aldrig.
-copper|Koppar|loot|e89461|Betala vid en handelsdisk. Fiender ger mer.
-fruit|Havsplommon|loot|ff817e|Läker fyra liv och ger två koppar.
-nectar|Nattnektar|loot|c997fd|Fyller på liv och salva. Ger två koppar.
+# id|name|type|icon color|description
+blade|Beacon Blade|base|d7efff|Hold Space to swing your blade in an arc.
+bow|Star Bow|active|ffb757|Fire arrows of light. The bow reloads itself.
+hook|Grapple Chain|active|8bdafa|Cross narrow gaps or pull yourself toward an enemy with X.
+fire|Ember Wand|active|ff6945|Light torches, burn thickets, melt ice and fire embers.
+fist|Stone Gauntlets|active|dbad87|Move heavy blocks. Press X to unleash a shock wave.
+tide|Tide Boots|passive|5fcbf7|Wade through water and pass whirlpools.
+lens|Echo Lens|active|bc96ff|Reveal hidden bridges. Use X to see patterns and stun foes.
+wind|Wind Cloak|active|99f7b5|Cross gaps. Press X for a long dash that protects you.
+bomb|Mining Bombs|active|f68b72|Blast cracked rock and damage nearby enemies.
+star|Celestial Key|count|ffdf68|Three permanent keys control the gates to the sky.
+bell|Dusk Bell|active|bcabfb|Press E at a beacon to switch worlds. X sends out a sound wave.
+vine|Root Flute|active|9ce451|Wake sleeping roots and bind enemies with X.
+frost|Frost Needle|active|8bfffd|Freeze lava and launch a volley of ice at enemies.
+prism|Sun Prism|active|f6f7a2|Bend light through mirrors. X fires a fan of rays.
+lantern|Wick Lantern|passive|ffc382|Light dark tunnels and see farther into the gloom.
+heart|Life Glass|stat|ff567b|Add one point of health and heal completely.
+edge|Blade Ore|stat|e9f4ed|Increase the damage of each sword strike.
+quiver|Arrow Feather|stat|ffe3ad|Your arrows deal one more point of damage.
+mail|Wave Plate|stat|79b5e5|Reduce incoming damage to a minimum of one.
+spur|Quicksilver|stat|5ce4cf|Run faster.
+coil|Storm Coil|stat|fff79d|Shorten the wait between uses of your active tool.
+salve|Herbal Salve|stat|63cf8c|Press R to heal four health. Rest at a beacon to refill.
+charm|Ash Charm|stat|f88154|Survive one fatal blow. Rest at a beacon to recharge.
+ring|Amber Ring|stat|ffc057|Stay invulnerable longer after taking a hit.
+mirror|Moon Shield|stat|97b3ec|Block incoming shots from the front between swings.
+map|Wayfarer Map|stat|f5d490|Show how many finds remain in each region on the world map.
+magnet|Lodestone|stat|fa9072|Triple the copper you earn from enemies.
+hilt|Spiral Hilt|stat|f9cb82|Swing farther and strike enemies behind you.
+sap|Beacon Sap|stat|75edbe|Restore one health for every five creatures defeated.
+wing|Swallow Wing|stat|a3dfec|Dodge more often.
+shard|Dawn Shard|count|69f9cf|Collect enough to enter the Last Beacon.
+key|Chamber Key|count|f4d184|Opens gates in one temple. Never consumed.
+copper|Copper|loot|e89461|Spend at market stalls. Defeat enemies to earn more.
+fruit|Sea Plum|loot|ff817e|Restore four health and gain two copper.
+nectar|Night Nectar|loot|c997fd|Refill health and salve. Gain two copper.

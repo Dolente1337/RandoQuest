@@ -22,7 +22,7 @@ static partial class Checks
             s.Interact(gate);
             Expect(game.Mode==Screen.Talk && s.Room.Id==Atlas.Home,"Gate accepted missing item");
             game.Tick(Key(Enter));
-            var check=s.Room.Checks.First(c=>c.Kind=="Samtal");
+            var check=s.Room.Checks.First(c=>c.Kind=="Villager");
             p.Pos=check.Pos;game.Tick(Key(E));
             Expect(s.Data.Taken.Contains(check.Id) && p.Bag.Has(check.Item),"Pickup");
             int count=p.Bag[check.Item];s.Interact(check);Expect(count==p.Bag[check.Item],"Double pickup");
@@ -57,6 +57,10 @@ static partial class Checks
             Expect(t.Hero.Hp==t.Bag.MaxHp && t.Data.Deaths==1 && t.Room.Id==t.Data.Anchor,"Checkpoint");
             File.WriteAllText(store.Slot(0),"partial");
             Expect(store.Load(0)?.Room=="e6","Backup");
+            var legacy=new Save{Version=1,Pack=p.Bag.Copy(),Taken=new(){"s5/Samtal","s1/Gömma","c0.1/Djup","d3.I/Fyr"}};
+            store.Write(2,legacy);
+            var upgraded=store.Load(2)!;
+            Expect(upgraded.Version==2 && upgraded.Taken.SetEquals(new[]{"s5/Villager","s1/Cache","c0.1/Depths","d3.I/Beacon"}),"Save migration");
             var mixer=new Mixer(game,false);
             var pcm=new short[16000];
             for(int i=0;i<9;i++)

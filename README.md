@@ -1,93 +1,93 @@
 # RandoQuest
 
-**De tio fyrarna** är ett actionäventyr i pixelgrafik för Windows och Linux. Du spelar Mira, fyrvaktarens dotter. För sjutton år sedan stannade havet på himlen över Lyktäng. I dag hör du din fars röst från en fyr som aldrig har tänts.
+**The Ten Beacons** is a top-down action adventure for Windows and Linux. You play as Mira, the beacon keeper's daughter. The sea has hung above Wickfield for seventeen years. This morning, you heard your father's voice coming from a beacon that has never been lit.
 
-[Hämta spelet](https://github.com/Dolente1337/RandoQuest/releases/latest) · [Byggningar och tester](https://github.com/Dolente1337/RandoQuest/actions/workflows/build.yml) · [Progressionslogik](docs/LOGIC.md)
+[Download the latest release](https://github.com/Dolente1337/RandoQuest/releases/latest) · [Builds and tests](https://github.com/Dolente1337/RandoQuest/actions/workflows/build.yml) · [Progression logic](docs/LOGIC.md)
 
-![Startskärmen med fyren vid havet](docs/title.png) ![Mira på torget i Lyktäng](docs/village.png)
+![Wickfield and the sea at sunset](docs/title.png) ![Mira at the village beacon](docs/village.png)
 
-## Kom igång
+## Play
 
-| Plattform | Start |
+| Platform | Instructions |
 | --- | --- |
-| Windows x64 | Packa upp hela `RandoQuest-win-x64.zip` och kör `RandoQuest.exe` i mappen RandoQuest. |
-| Linux x64 | Installera SDL2 om det saknas. Kör `tar -xzf RandoQuest-linux-x64.tar.gz` och sedan `./RandoQuest/RandoQuest`. På Debian och Ubuntu heter paketet `libsdl2-2.0-0`. |
+| Windows x64 | Extract the entire `RandoQuest-win-x64.zip` archive. Open the RandoQuest folder and run `RandoQuest.exe`. |
+| Linux x64 | Install SDL2 if needed. On Debian or Ubuntu use `sudo apt install libsdl2-2.0-0`. Run `tar -xzf RandoQuest-linux-x64.tar.gz` followed by `./RandoQuest/RandoQuest`. |
 
-Båda paketen innehåller .NET. Spelet går att spela offline. Behåll mappen Content bredvid körfilen.
+Both builds include the .NET runtime and work offline. Keep the Content folder and libraries beside the executable.
 
-1. Välj en tom sparplats med vänster eller höger och tryck Enter på **Standardkampanj**.
-2. Välj **Börja resan**. Standardseedet är `LYKTA`, med normal svårighetsgrad och 14 obligatoriska skärvor.
-3. Tala med Ylva väster om fyren. Öppna den lokala kartan med **M**. Gula markeringar visar var du kan hitta föremål. Det röda templet i nordost är Klockroten i standardkampanjen.
-4. Använd **E** nära skyltar och portar för att resa. En låst port visar vad du saknar. **H** ger en ledtråd utifrån din nuvarande utrustning. I ett pusselrum återställer H pusslet.
-5. Befria de tio fyrarna. Ta också gåvan vid varje altare. Sista fyren ligger i Himmelspiren. Du kan fortsätta leta efter saknade fynd efter slutscenen.
+1. Select an empty slot with Left or Right and press Enter on **Standard Campaign**.
+2. Select **Begin Journey**. The default seed is `BEACON`, with Normal difficulty and a goal of 14 Dawn Shards.
+3. Talk to Ylva west of the beacon. Press **M** for the local map. Gold markers show item locations. The red temple northeast of the starting village is Bellroot in the standard campaign.
+4. Press **E** near signs and doorways to travel. A locked gate tells you what you need. **H** gives a hint based on your current gear. In a puzzle room, H resets the puzzle.
+5. Free the ten beacons. Collect the gift at each altar before leaving. The Last Beacon stands in Skyspire. You can keep exploring after the ending.
 
-## Kontroller
+## Controls
 
-| Handling | Tangentbord | Handkontroll med Xbox-layout |
+| Action | Keyboard | Xbox-style controller |
 | --- | --- | --- |
-| Gå och sikta | WASD eller piltangenter | Vänster spak eller styrkors |
-| Hugga, håll för upprepade hugg | Mellanslag, Z eller J | X |
-| Undanmanöver | Shift eller L | B |
-| Öppna, prata, använda port | E eller Enter | A |
-| Använd aktivt föremål | X eller K | Y |
-| Byt aktivt föremål | Q eller C | LB eller RB |
-| Väska, välj med pilar och E | Tab eller I | Tryck vänster spak |
-| Använd växtsalva | R | RT |
-| Karta | M | View |
-| Växla lokal karta och världskarta | Tab eller X på kartan | Y |
-| Ledtråd eller återställ pussel | H | Tryck höger spak |
-| Paus, ljud, spara och spoilerlogg | Esc | Menu |
-| Snabbspara | F5 | LT |
-| Växla helskärm | F11 | Tangentbord |
+| Move and aim | WASD or arrow keys | Left stick or D-pad |
+| Swing sword, hold to repeat | Space, Z or J | X |
+| Dodge | Shift or L | B |
+| Open, talk, travel, activate | E or Enter | A |
+| Use equipped tool | X or K | Y |
+| Cycle tools | Q or C | LB or RB |
+| Inventory | Tab or I | Press left stick |
+| Use Herbal Salve | R | RT |
+| Map | M | View |
+| Switch local and world maps | Tab or X on the map | Y |
+| Hint or reset puzzle | H | Press right stick |
+| Pause, volume, save and spoiler log | Esc | Menu |
+| Quick save | F5 | LT |
+| Toggle fullscreen | F11 | Keyboard |
 
-Pilar och verktyg laddas om automatiskt. Svärdet träffar i en båge. En röd varningslinje visar vart en fiende tänker rusa. När en boss omges av turkosa gnistor kan du korta sköldfasen genom att använda dess svaghet. Tryck H i bossrummet för ett tips.
+Hold the attack button to keep swinging. Arrows and active tools recharge automatically. A warning line shows where a charging enemy is about to strike. When a boss is surrounded by turquoise sparks, use its weakness to shorten the shield phase. Press H in a boss room for a clue.
 
-Vila med E vid en fyr för att läka, fylla på salva och aktivera en återkomstpunkt. Med Skymningsklockan byter du samtidigt mellan dag och eko. Öppna världskartan, välj en aktiverad fyr och tryck E för att resa direkt. Q och C växlar kartlager. **Till fyren** i pausmenyn fungerar även inuti ett tempel.
+Rest at a beacon with E to refill health and salve and set a checkpoint. Once you have the Dusk Bell, resting also switches between Day and Echo. Open the world map, select an active beacon and press E to travel. Q and C switch map layers. **Return to Beacon** in the pause menu also works inside a temple.
 
-## Skapa och dela en omgång
+## Create and share a run
 
-Välj **Nytt seed**. Välj raden **Seed** och tryck Enter, skriv högst 24 tecken med A–Z, siffror och bindestreck eller klistra in med Ctrl+V. Bekräfta med Enter. **Slumpa seed** ger ett nytt förslag.
+Select **New Seed**. Highlight **Seed** and press Enter. Type up to 24 letters, numbers or hyphens, or paste with Ctrl+V. Press Enter to confirm. **Random Seed** suggests a new code. Share the game version and your settings along with the seed.
 
-| Inställning | Effekt |
+| Option | Effect |
 | --- | --- |
-| Svårighet | Lugn, normal eller svår. Påverkar fiendernas hastighet, bossarnas liv och skada mot spelaren. |
-| Blanda föremål | Slumpar fördelningen av verktyg, uppgraderingar, skärvor och andra fynd. |
-| Blanda nycklar | Flyttar de två lokala nycklarna inom varje tempel. De förbrukas aldrig. |
-| Bossbelöningar | Gåvan vid altaret kan vara ett viktigt verktyg. Med valet av får du alltid en skärva. |
-| Blanda ingångar | Blandar de tio första templen och grottorna inom respektive lager. Finalen ligger kvar i Himmelspiren. |
-| Slumpa startkit | Ger ett extra verktyg och en uppgradering. Mira har alltid svärd och båge. |
-| Skärvor | Välj mellan 0 och 24 obligatoriska gryningsskärvor. |
-| Tidtagning | Visar aktiv speltid i HUD. Menyer och dialoger pausar klockan. Tiden fryser efter slutbossen. |
+| Difficulty | Easy, Normal or Hard. Changes movement speed of enemies, boss health and incoming damage. |
+| Shuffle Items | Randomizes tools, upgrades, shards and supplies. |
+| Shuffle Keys | Changes the locations of both keys within each temple. Keys are permanent. |
+| Shuffle Boss Rewards | Allows progression tools at boss altars. When disabled, the ten guardians each give one shard. |
+| Shuffle Entrances | Rearranges the first ten temples and the caves within each layer. The final temple stays in Skyspire. |
+| Random Starting Gear | Grants an extra tool and upgrade. Mira always starts with a sword and bow. |
+| Shards Required | Sets the goal from 0 to 24 Dawn Shards. |
+| Run Timer | Shows active gameplay time. Menus and dialogue pause the clock. The timer stops after the final boss. |
 
-I pausmenyn finns **Kopiera seed**. Dela även alla inställningar och spelversionen. Välj **Skriv spoilerlogg** för att spara alla platser, inställningar och möjliga progressionssteg. Sökvägen kopieras till urklipp.
+Open the pause menu to **Copy Seed**. **Write Spoiler Log** exports settings, entrances, locations and progression spheres to a text file and copies the path to the clipboard.
 
-![Klockrotens plattor](docs/d0.C.png) ![Ljussmeden i Spegelgjuteriet](docs/d9.I.png)
+![A plate puzzle inside Bellroot](docs/d0.C.png) ![The Light Smith in the Mirror Foundry](docs/d9.I.png)
 
-## Världen
+## The world
 
-Det finns 12 regioner med olika terräng och vägar i dag och eko. Templen har sammanlagt 121 rum, inklusive 11 bossarenor. De 24 grottorna består av två rum var. Tillsammans med utomhuskartorna ger det 193 kartor och 280 fyndplatser. I ekot kan du hjälpa tolv invånare att avsluta något de lämnade efter sig.
+Each of the 12 regions has a Day and an Echo map with different paths and residents' stories. The eleven temples contain 121 rooms, including eleven boss arenas. Each of the 24 caves has two rooms. The full campaign has 193 maps, 280 item checks, 17 regular enemy types and 12 Echo quests.
 
-| Tempel | Särdrag | Väktare |
+| Temple | Challenge | Guardian |
 | --- | --- | --- |
-| Klockroten | Trampplattor, bågskytte och ljusväxlar | Rotmodern |
-| Bronsgruvan | Flytta sten och spräng sprickor | Koppargeten |
-| Vågsvalget | Sikta och spring mellan plattor | Djupton |
-| Mörkerspinnet | Minns en väg och avslöja den med linsen | Nattvävaren |
-| Solfällan | Släck lågor med Rimnålen | Torksol |
-| Porslinsfortet | Skjut ett tungt block runt ett hörn | Kalkväktaren |
-| Galeonen | Passera sigill med manteln | Virvelvinge |
-| Benkören | Spela klockorna i rätt ordning | Den ihåliga |
-| Vinterträdgården | Väck frön och rötter | Rimjätten |
-| Spegelgjuteriet | Rikta prismor mot mitten | Ljussmeden |
-| Sista fyren | Kombinera minne, eld och ljus | Lotsen utan namn |
+| Bellroot | Plates, archery and linked switches | Rootmother |
+| Brass Mine | Shift stones and blast cracks | Brass Ram |
+| Tide Maw | Hit targets and race between plates | Undertone |
+| Night Loom | Remember a path and reveal it with the lens | Nightweaver |
+| Suntrap | Extinguish fires with the Frost Needle | Drought Sun |
+| Porcelain Keep | Push a heavy block around a corner | Chalk Warden |
+| The Galleon | Dash through seals with the cloak | Whirlwing |
+| Bone Choir | Ring bells in order | The Hollow |
+| Winter Garden | Awaken dormant roots | Rime Giant |
+| Mirror Foundry | Direct light toward the center | Light Smith |
+| Last Beacon | Combine memory, fire and light | Nameless Ferryman |
 
-## Spara och fortsätta
+## Save files
 
-Tre sparplatser lagras lokalt, normalt i `%LOCALAPPDATA%\RandoQuest` på Windows eller `~/.local/share/RandoQuest` på Linux. Automatiska sparningar sker vid bland annat rumsbyte, fynd, klarade rum och avslut. En separat .bak-fil bevarar föregående sparning. Spelet sparar position, utrustning, liv, ändrad terräng, framsteg, fyrar och tid. När du laddar eller byter rum börjar pågående strider och olösta pussel om. Färdiglösta rum förblir klara.
+Three local slots normally live in `%LOCALAPPDATA%\RandoQuest` on Windows or `~/.local/share/RandoQuest` on Linux. The game saves when you change rooms, claim rewards, clear trials or quit. A .bak file preserves the previous save. Saves include position, equipment, health, cleared rooms, terrain changes, beacons and elapsed time. Unfinished fights and puzzles restart when you leave a room or reload. Completed rooms stay clear. Version 1.1 imports version 1.0 check identifiers on load.
 
-## Bygg från källkod
+## Build from source
 
-Använd .NET 8 SDK. På Linux behövs även systemets SDL2-bibliotek. På Windows x64 finns SDL2 med i projektet.
+Install the .NET 8 SDK. Linux also requires the system SDL2 library. The Windows x64 SDL2 library is in the repository.
 
 ```sh
 git clone https://github.com/Dolente1337/RandoQuest.git
@@ -96,29 +96,29 @@ dotnet build -c Release
 dotnet run -c Release
 ```
 
-Skapa självständiga paket för båda plattformarna med följande kommandon.
+Build self-contained binaries with the following commands.
 
 ```sh
 dotnet publish -c Release -r win-x64 --self-contained true -p:DebugType=None -o ../rq-win
 dotnet publish -c Release -r linux-x64 --self-contained true -p:DebugType=None -o ../rq-linux
 ```
 
-## Verifiering
+## Verification
 
-Kör kommandona i projektmappen.
+Run the following commands from the project directory.
 
 ```sh
 dotnet run -c Release -- --test 1000
-dotnet run -c Release -- --playthrough LYKTA
-dotnet run -c Release -- --playthrough SKYMNING shuffle
-dotnet run -c Release -- --spoiler LYKTA
+dotnet run -c Release -- --playthrough BEACON
+dotnet run -c Release -- --playthrough DUSK shuffle
+dotnet run -c Release -- --spoiler BEACON
 dotnet run -c Release -- --smoke
 ```
 
-Det första kommandot testar bland annat rörelse, strid, verktyg, sparfiler, ljudmixning, kollisionskartor och en avsiktlig låsning. Det kör tre automatiska genomspelningar och genererar 1 000 seeds två gånger vardera. Testet av säkerhetskopian skriver avsiktligt en trasig fil i en tillfällig katalog. `--smoke` kör SDL i 120 bildrutor och skriver `smoke.ppm`. För en skärmlös körning sätts miljövariablerna `SDL_VIDEODRIVER` och `SDL_AUDIODRIVER` till `dummy`. `--spoiler` använder standardinställningarna och skriver `spoiler.txt`.
+The first command checks movement, weapons, tools, saves, sound, collision maps and a deliberately circular dependency. It also runs three complete automated playthroughs and generates 1,000 seeds twice each. The backup test intentionally writes a broken save in a temporary directory. The smoke test runs SDL for 120 frames and writes `smoke.ppm`. For headless use, set both `SDL_VIDEODRIVER` and `SDL_AUDIODRIVER` to `dummy`. The spoiler command uses standard settings and writes `spoiler.txt`.
 
-Testspelaren följer kartan med vanliga spelkommandon och känner till pussellösningarna. Den mäter inte hur lång tid det tar en människa att upptäcka dem. Uppskattning av speltid och finjustering av svårighetsgrad kräver speltester med människor.
+The test player uses the same controls as the player and knows the map and puzzle solutions. Automated runs do not establish human completion time. Campaign length and difficulty still need human playtesting.
 
-## Teknik och resurser
+## Technology and assets
 
-Spelet är skrivet i C# med en fast simulering på 60 uppdateringar per sekund och en bildyta på 432 × 270 pixlar. SDL2 sköter fönster, inmatning, ljudutmatning och presentation. Spelgrafik, sprites, bokstäver och effekter ritas i koden. Nio musikstycken spelas från melodier i textformat med en egen synt. Berättelse, kartor, fiender, uppdrag och föremål kan redigeras i Content. Se [teknisk dokumentation](docs/LOGIC.md) och [beroenden och licenser](DEPENDENCIES.txt).
+The C# game runs at 60 simulation updates per second with a 432 × 270 pixel canvas. SDL2 handles windows, input, audio output and presentation. The game draws its sprites, bitmap lettering, landscapes and effects in code. An original synthesizer plays nine pieces from editable scores. Content files define the story, maps, enemies, quests and equipment. See [Progression logic](docs/LOGIC.md) and [Dependencies and licenses](DEPENDENCIES.txt).
