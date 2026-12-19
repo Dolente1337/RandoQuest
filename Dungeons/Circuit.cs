@@ -7,7 +7,7 @@ sealed partial class Trial
     public readonly List<Vector2> Covers=new();
     public Crossing? Channel {get;private set;}
     public bool Priming=>Covers.Count>0 || Channel!=null;
-    public string Tool=>Circuit switch
+    public string Tool=>Shooting?"bow":Circuit switch
     {
         0=>"bow",1 when Priming=>"bomb",2 or 6 when Priming=>Channel!.Shape.Choices[0],
         3 when Priming=>"lens",4 when Priming=>"frost",5=>"fist",7=>"bell",8=>"vine",
@@ -17,6 +17,11 @@ sealed partial class Trial
     public static bool Possible(Room room,Bag bag)
     {
         string tool=Requirement(room.Task);
+        if(room.Task=="bridge")
+        {
+            var b=Causeway.Plans[room.Dungeon];
+            return b.Drive=="run" || bag.Has(b.Drive=="strike"?"blade":"bow") || bag.Has(b.Alternate);
+        }
         if(tool!="" && tool!="bow" && !bag.Has(tool))return false;
         if(!room.Id.EndsWith(".G") && room.Task!="boss")return true;
         if(room.Dungeon==10 && (!bag.Has("fire") || !bag.Has("prism")))return false;
@@ -39,6 +44,12 @@ sealed partial class Trial
     };
     public void Prepare(Battle fight)
     {
+        if(Bridge is {Alternate:"hook" or "wind"} b)
+        {
+            var span=new Crossing(new(b.Alternate=="wind"?'j':'a',b.Alternate,""),b.Release,b.Landing,
+                new[]{Vector2.Lerp(b.Release,b.Landing,1f/3),Vector2.Lerp(b.Release,b.Landing,2f/3)});
+            fight.Spans=fight.Spans.Append(span).ToArray();
+        }
         if(Circuit is 1 or 3 or 10)
         {
             Covers.Add(Points[0]);Covers.Add(Points[3]);

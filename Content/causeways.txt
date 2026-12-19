@@ -1,0 +1,12 @@
+# name|bank x|bank y|drive|alternative|return room|return x|return y
+Root Drawbridge|7|4|pin|fire|B|11|8
+Slag Hopper|19|10|run|bomb|B|11|7
+Sluice Drum|7|10|twin|hook|C|11|7
+Shuttle Run|19|4|run|lens|B|11|7
+Quench Locks|7|4|twin|frost|C|11|7
+Kiln Hammers|19|10|strike|fist|B|11|7
+Halyard Run|7|10|run|wind|B|11|7
+Resonance Loft|19|4|strike|bell|B|11|7
+Trellis Chime|7|4|strike|vine|B|11|7
+Heliostat|19|10|twin|prism|C|11|7
+Dawn Engine|19|4|twin|lantern|B|11|7

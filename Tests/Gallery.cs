@@ -43,6 +43,11 @@ static partial class Checks
                 Shot("hall-"+id);
             }
             foreach(string tool in Atlas.Tools)live.Hero.Pickup(tool);
+            for(int n=0;n<11;n++)
+            {
+                live.Enter("d"+n+".D","",Terrain.Point(13,7));
+                Shot("bridge-"+n);
+            }
             foreach(string item in new[]{"hook","wind","fire","fist","lens","prism","bomb","frost","bell","lantern"})
             {
                 foreach(var room in live.World.Rooms.Values.Where(r=>r.Outside))

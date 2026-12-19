@@ -135,6 +135,7 @@ sealed partial class Canvas
             int x=d.X*16+8,y=d.Y*16+8;
             if(x<X-32||x>X+Width+32||y<Y-32||y>Y+Height+48)return;
             bool open=d.Gate.Ready(g.Bag);
+            if(d.Kind=="sluice"){Shaft(x,y,t,open);return;}
             if(d.Kind=="lift")
             {
                 int rail=open?Gold:Muted;
@@ -222,6 +223,7 @@ sealed partial class Canvas
     }
     public void Mechanism(Trial puzzle,int t)
     {
+        if(puzzle.Bridge!=null){Drawbridge(puzzle,t);return;}
         if(puzzle.Priming)
         {
             if(puzzle.Channel is Crossing span)
@@ -269,8 +271,7 @@ sealed partial class Canvas
             int k=puzzle.Lamps[i];
             bool on=puzzle.Task=="beam"?k==0:k!=0;
             int c=on?Sea:Gold;
-            Shadow(x,y+6,12,4);Box(x-10,y-10,21,21,Ink);
-            Frame(x-9,y-9,19,19,c);Frame(x-7,y-7,15,15,Dark(c,99));
+            Pedal(x,y,c,on);
             if(on)Light(x,y,32,c,65);
             if(puzzle.Circuit is 0 or 5 or 7 or 8 or 9)
             {

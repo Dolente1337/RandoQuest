@@ -148,6 +148,17 @@ sealed class Pilot(Game game)
     {
         Equip(trial.Tool);
         if(trial.Tool!="" && P.Active!=trial.Tool || P.Roll>0 || P.Airborne)return;
+        if(trial.Bridge is Causeway bridge)
+        {
+            var pedal=trial.Points[trial.Progress];
+            if(Vector2.Distance(P.Pos,pedal)>4)Walk(pedal);
+            else if(trial.Shooting && P.Cooldown==0)
+            {
+                Head(trial.Pin(trial.Progress)-P.Pos);input.Pressed.Add(X);
+            }
+            else if(bridge.Drive=="strike")input.Held.Add(Space);
+            return;
+        }
         if(trial.Channel is Crossing span)
         {
             if(trial.Tool=="")Walk(span.Tiles[^1]);

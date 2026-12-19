@@ -141,6 +141,7 @@ sealed class Atlas
             if(role=='.') continue;
             string task=role switch
             {
+                'D'=>"bridge",
                 'J'=>i%2==0?"relay":"pairs",
                 'K'=>i%2==1?"relay":"pairs",
                 'B' or 'E' or 'H'=>"fight",'C'=>def.Games[0],'F'=>def.Games[1],'G'=>def.Games[2],'I'=>"boss",_=>""
@@ -148,7 +149,12 @@ sealed class Atlas
             var r=new Room(prefix+role,def.Name+" / "+role,outside.Region,outside.Layer,i,task,x,y);
             Rooms.Add(r.Id,r); nodes.Add(role,r);
             string kind=role switch{'I'=>"Beacon",'J' or 'K'=>"Secret",'C' or 'F' or 'G'=>"Seal",_=>"Chest"};
-            if(i!=10 || role!='I') Add(r,role=='A'?8:role=='I'?Chambers.CenterX(i):13,role=='A'?7:4,kind,task==""?"-":r.Flag);
+            if(role=='D')
+            {
+                var bridge=Causeway.Plans[i];
+                Add(r,bridge.X,bridge.Y,kind,r.Flag);
+            }
+            else if(i!=10 || role!='I') Add(r,role=='A'?8:role=='I'?Chambers.CenterX(i):13,role=='A'?7:4,kind,task==""?"-":r.Flag);
         }
         nodes['A'].Doors.Add(new(18,13,outside.Id,new(),"exit"));
         foreach(var (a,room) in nodes)
@@ -170,6 +176,10 @@ sealed class Atlas
             int cx=a=='I'?Chambers.CenterX(i):13,cy=a=='I'?Chambers.CenterY(i):7;
             room.Doors.Add(new(cx+(cx-1)*dx,cy+(cy-1)*dy,next.Id,new(rule),b is 'J' or 'K'?"secret":"door"));
         }
+        var way=Causeway.Plans[i];
+        var link=new Rule(nodes['D'].Flag);
+        nodes['D'].Doors.Add(new(way.HomeX,way.HomeY,nodes[way.Return].Id,link,"sluice"));
+        nodes[way.Return].Doors.Add(new(way.U,way.V,nodes['D'].Id,link,"sluice"));
         var landing=nodes[Chambers.Style(i).Lift];
         Rule power=new(nodes['G'].Flag);
         nodes['A'].Doors.Add(new(20,8,landing.Id,power,"lift"));

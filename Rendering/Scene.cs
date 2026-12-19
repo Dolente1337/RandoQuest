@@ -128,7 +128,17 @@ sealed partial class Game
         {
             string s=trial.Hint;
             
-            if(trial.Tool!="" && trial.Tool!=p.Active)
+            if(trial.Bridge is Causeway crossing && p.Active==crossing.Alternate)
+            {
+                s=crossing.Alternate switch
+                {
+                    "wind"=>"GLIDE FROM THE WINCH TO THE FAR BANK",
+                    "hook"=>"REEL TO THE RING ACROSS THE SLUICE",
+                    "fire" or "prism" or "frost"=>"AIM ACROSS THE GAP AT THE WINCH",
+                    _=>"USE "+Catalog.Name(p.Active)+" AT THE WINCH"
+                };
+            }
+            else if(trial.Tool!="" && trial.Tool!=p.Active)
             {
                 string equip="EQUIP "+Catalog.Name(trial.Tool)+"  [{Bag}]";
                 s=Labels(equip+"   /   "+trial.Hint).Length<=68?equip+"   /   "+trial.Hint:equip+"   /   {Use}  USE TOOL";

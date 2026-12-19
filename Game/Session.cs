@@ -98,6 +98,11 @@ sealed partial class Session
         Room r=Room;
         Land=Builder.Build(r);
         ApplyTerrain();
+        if(r.Task=="bridge")
+        {
+            if(Data.Taken.Contains(r.Checks[0].Id))Solver.Clear(r,Bag);
+            if(Bag.Has(r.Flag))Causeway.Plans[r.Dungeon].Lower(Land.Tiles);
+        }
         Vector2 center=Terrain.Point(Land.Tiles.W/2,Land.Tiles.H/2);
         var back=r.Doors.Find(x=>x.To==from);
         Vector2 pos=location??back?.Pos??center;
@@ -109,7 +114,14 @@ sealed partial class Session
         }
         foreach(var path in Land.Paths)
             if(path.Next(Land.Tiles) is Crossing span && Vector2.Distance(pos,path.Site.Pos)<15)pos=span.Start;
-        Hero.Arrive(Land.Tiles.Safe(pos));
+        var safe=Land.Tiles.Safe(pos);
+        if(r.Task=="bridge" && !Bag.Has(r.Flag))
+        {
+            var bridge=Causeway.Plans[r.Dungeon];
+            Vector2 island=Terrain.Point(bridge.X,bridge.Y);
+            if(Math.Abs(safe.X-island.X)<25 && Math.Abs(safe.Y-island.Y)<25)safe=bridge.Release;
+        }
+        Hero.Arrive(safe);
         Focus=Hero.Pos;
         Battle=new(Hero,Land.Tiles,Data.Config.Difficulty){Play=Sfx,Field=UseField,Spans=Land.Paths.SelectMany(p=>p.Spans).ToArray()};
         Puzzle=null;
@@ -170,6 +182,7 @@ sealed partial class Session
         {
             if(d.Kind=="mirror")return !Bag.Has("bell")?"REST AT BEACON":
                 Hero.Active=="bell"?"REST    {Use}  RING DUSK BELL TO CROSS":"REST    {Bag}  EQUIP DUSK BELL TO CROSS";
+            if(d.Kind=="sluice")return Accessible(d)?"TAKE RETURN SHAFT TO "+World.Rooms[d.To].Label:"LOWER THE BRIDGE IN D";
             if(d.Kind=="lift")return Accessible(d)?"RIDE LIFT TO "+World.Rooms[d.To].Label:"LIFT  /  RESTORE POWER IN G";
             if(!Accessible(d)) return "REQUIRES "+d.Gate.Missing(Bag);
             return World.Rooms[d.To].Label;
@@ -326,7 +339,7 @@ sealed partial class Session
         if(!Room.Outside && Room.Task!="" && !Bag.Has(Room.Flag) && (Puzzle?.Done??(Battle.Mobs.Count==0)))
         {
             Solver.Clear(Room,Bag); Puzzle=null; Land.Tiles.Block=null; Sfx(Sound.Win);
-            game.Notify(Room.Id.EndsWith(".G")?"LIFT RESTORED  /  RETURN ROUTE TO A":"ROOM CLEAR  /  CLAIM YOUR REWARD",100);
+            game.Notify(Room.Task=="bridge"?"BRIDGE DOWN  /  RETURN SHAFT OPEN":Room.Id.EndsWith(".G")?"LIFT RESTORED  /  RETURN ROUTE TO A":"ROOM CLEAR  /  CLAIM YOUR REWARD",100);
             if(Room.Task=="boss")
             {
                 Hero.Heal(); Battle.Shots.Clear();

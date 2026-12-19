@@ -26,6 +26,7 @@ sealed partial class Trial
     public string OrderText=>string.Join(" ",Order.Select(x=>x+1));
     string BaseHint=>Task switch
     {
+        "bridge"=>Bridge!.Instruction+(Timer>0?$"  {Timer/60f:F1}":""),
         "relay"=>"STAND ON 1 AND SHOOT 2, 3, 4 IN ORDER.",
         "pairs"=>"FLIP RUNES WITH {Roll}. MATCH BOTH PAIRS.",
         "step"=>"STEP IN ORDER   "+OrderText,
@@ -50,7 +51,12 @@ sealed partial class Trial
         Circuit=room.Id.EndsWith(".G")?room.Dungeon:-1;
         var rng=new Dice(room.Id+" puzzle");
         Points=new[]{Terrain.Point(7,5),Terrain.Point(10,9),Terrain.Point(16,9),Terrain.Point(19,5)};
-        if(Task=="relay")
+        if(Task=="bridge")
+        {
+            Bridge=Causeway.Plans[room.Dungeon];
+            Points=Bridge.Stations;
+        }
+        else if(Task=="relay")
         {
             Points=new[]{Terrain.Point(13,7),Terrain.Point(8,7),Terrain.Point(13,10),Terrain.Point(18,7)};
             Lamps[0]=1;
@@ -141,6 +147,7 @@ sealed partial class Trial
     {
         if(Done)return false;
         if(Priming){Prime(fight);return false;}
+        if(Bridge!=null)return DriveBridge(fight);
         Hero p=fight.P;
         if(Show>0)Show--;
         if(Task=="stone")return false;

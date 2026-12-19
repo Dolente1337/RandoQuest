@@ -9,6 +9,12 @@ static partial class Checks
         {
             var land=Builder.Build(r);
             var map=land.Tiles;
+            if(r.Task=="bridge")
+            {
+                var bridge=Causeway.Plans[r.Dungeon];
+                Expect(!map.Clear(bridge.Release,bridge.Landing,5,Travel.Foot) && map.Clear(bridge.Release,bridge.Landing),r.Id+" drawbridge");
+                bridge.Lower(map);
+            }
             HashSet<(int,int)> seen=new();
             Queue<(int,int)> q=new();
             var center=(map.W/2,map.H/2);

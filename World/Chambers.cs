@@ -19,6 +19,7 @@ static class Chambers
     public static int CenterY(int n)=>n switch{0 or 3 or 5 or 8 or 10=>10,_=>9};
     public static string Name(Room room)
     {
+        if(room.Task=="bridge")return Causeway.Plans[room.Dungeon].Name;
         if(room.Task=="boss")return Catalog.Foes[17+room.Dungeon].Name;
         return Plan(room) switch
         {
@@ -72,10 +73,11 @@ static class Chambers
                 for(int y=b.Y;y<=b.Bottom;y++)
                 for(int x=b.X;x<=b.Right;x++)
                     t[x,y]=b.Tile=='x'?Style(n).Material:b.Tile;
+        if(r.Task=="bridge")Causeway.Plans[n].Build(t);
         foreach(var s in Builder.Sites(r))
         {
             int x=s.X,y=s.Y;
-            if(s is Door)
+            if(s is Door {Kind:not "sluice"})
             {
                 int dx=x==1?1:x==t.W-2?-1:0,dy=y==1?1:y==t.H-2?-1:0;
                 if(dx==0 && dy==0)dx=Math.Sign(t.W/2-x);

@@ -31,6 +31,34 @@ static partial class Checks
                 var shapes=s.World.Rooms.Values.Where(r=>r.Dungeon==n).Select(r=>new string(Builder.Build(r).Tiles.Cells)).ToHashSet();
                 Expect(shapes.Count==11,"Repeated chamber "+n);
             }
+            for(int n=0;n<11;n++)
+            {
+                var bridge=Causeway.Plans[n];
+                s.Hero.Bag=s.Data.Pack=s.Run.Start.Copy();
+                s.Hero.Pickup(bridge.Alternate);
+                s.Hero.Active=bridge.Alternate;
+                s.Hero.Cooldown=0;
+                var r=s.World.Rooms["d"+n+".D"];
+                var shaft=r.Doors.Single(d=>d.Kind=="sluice");
+                s.Enter(r.Id,"",bridge.Landing);
+                Expect(s.Hero.Pos==bridge.Release,"Old save stranded on an unpowered island");
+                Expect(!s.Accessible(shaft) && !s.Accessible(r.Checks[0]),"Unpowered shaft "+n);
+                s.Hero.Face=-Vector2.UnitX*bridge.Inward;
+                if(bridge.Alternate=="bomb")s.Hero.Face=Vector2.UnitY*Math.Sign(7-bridge.Y);
+                game.Tick(Key(X));
+                for(int i=0;i<80;i++)game.Tick(new());
+                Expect(s.Puzzle==null && s.Land.Tiles.Clear(bridge.Release,bridge.Landing,5,Travel.Foot),"Alternate bridge "+n+" "+bridge.Alternate);
+                s.Hero.Arrive(shaft.Pos);game.Tick(Key(E));
+                Expect(s.Room.Id==shaft.To,"Shaft destination "+n);
+                var back=s.Room.Doors.Single(d=>d.Kind=="sluice");
+                s.Hero.Arrive(back.Pos);game.Tick(Key(E));
+                Expect(s.Room==r && s.Hero.Pos.X>0,"Shaft return "+n);
+                var restored=new Game(game.Storage);
+                restored.Tick(Key(Enter));
+                var resumed=restored.Live!;
+                Expect(resumed.Room.Id==r.Id && resumed.Puzzle==null && resumed.Land.Tiles.Clear(bridge.Release,bridge.Landing,5,Travel.Foot),"Bridge save "+n);
+            }
+            Console.WriteLine("11 alternate bridge solutions, shaft return trips and saved crossings OK.");
             foreach(string item in new[]{"tide","hook","wind"})
             {
                 string room=item=="wind"?"d6.G":"d2.G";

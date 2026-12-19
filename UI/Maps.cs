@@ -68,7 +68,7 @@ sealed partial class Game
                 var rooms=g.World.Rooms.Values.Where(x=>x.Id.StartsWith(prefix,StringComparison.Ordinal)).ToArray();
                 foreach(var r in rooms)
                 foreach(var d in r.Doors)
-                    if(d.Kind is not ("exit" or "lift"))
+                    if(d.Kind is not ("exit" or "lift" or "sluice"))
                     {
                         var dest=g.World.Rooms[d.To];
                         c.Line(50+r.GX*42,60+r.GY*32,50+dest.GX*42,60+dest.GY*32,Muted);
@@ -78,13 +78,14 @@ sealed partial class Game
                     int x=50+r.GX*42,y=60+r.GY*32;
                     c.Box(x-15,y-11,31,23,Ink);c.Frame(x-15,y-11,31,23,r==g.Room?Gold:g.Data.Seen.Contains(r.Id)?Sea:Muted);
                     c.Center(r.Id[^1].ToString(),y-3,r.Task=="boss"?Rose:Paper,1,x);
+                    if(r.Doors.Any(d=>d.Kind=="sluice" && d.Gate.Allows(g.Bag)))c.Diamond(x-10,y-4,2,Sea);
                     if(r.Doors.Any(d=>d.Kind=="lift" && d.Gate.Allows(g.Bag)))c.Star(x-9,y+3,3,Sea);
                     if(r.Checks.Any(s=>!g.Data.Taken.Contains(s.Id)))c.Diamond(x+9,y-5,2,Gold);
                 }
                 int line=54;
                 foreach(var d in g.Room.Doors)
                 {
-                    c.Text(Short((d.Kind=="lift"?"LIFT  ":"")+g.World.Rooms[d.To].Label,23),258,line,g.Accessible(d)?Sea:d.Gate.Allows(g.Bag)?Gold:Rose);
+                    c.Text(Short((d.Kind=="lift"?"LIFT  ":d.Kind=="sluice"?"SHAFT  ":"")+g.World.Rooms[d.To].Label,23),258,line,g.Accessible(d)?Sea:d.Gate.Allows(g.Bag)?Gold:Rose);
                     line=c.Wrap(DoorStatus(g,d),258,line+12,23,Muted,10)+9;
                 }
                 c.Center("GOLD  ITEM LEFT    GREEN  VISITED    RED LETTER  BOSS",220,Gold);
