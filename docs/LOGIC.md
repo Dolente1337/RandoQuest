@@ -73,12 +73,19 @@ Room diagrams define orthogonal neighbors. Each temple has its own layout, enemy
 | I | Guardian after H |
 | J, K | Secret rooms with tool requirements and extra puzzles |
 
+The third seal powers two lift doors. Both require the persistent G flag. Their endpoints are A and either G or H. H already requires the G flag, so the lift can shorten a return trip without providing a route around either key. The item generator still iterates stable check IDs in Atlas order. Drawing a different floor plan consumes no item or entrance random numbers.
+
+The third seal and guardian share the temple equipment rule. Tide Maw accepts either hook or boots. A player with only the hook needs to cross to the ring, while boots permit swimming through the sluice. In the Galleon, glide to the east landing to arm the race. The first plate starts the clock. In the final mirror room, fire must melt the ice before the prism can finish the alignment. Chamber state resets on a new entry until the room flag is set.
+
 The final gate requires ten guardians, three Celestial Keys, the selected number of shards, the Ember Wand, Echo Lens, Sun Prism and Wick Lantern. The last temple has two more local keys and its own guardian. Defeating the final boss freezes the timer. Continue from the same slot to explore after the ending.
 
 ## What the tests cover
 
 * **Seeds** creates two separate worlds per test seed and compares complete spoiler logs. Half of the first thousand use shuffled entrances. The cases include all three difficulty settings and all 25 shard counts.
 * **Paths** flood-fills the collision grid. It checks safe access to approaches, doors, props, puzzle targets and spawn positions, and rejects a walking bypass to a protected landing.
+* **Chambers** checks all 11 pairs of lifts before and after the power flag, compares floor plans within each temple, checks arena clearance and exercises both sluice solutions and the wind landing.
+* **Controls** checks pointer selection, conflicting assignments, a controller swap, remapped navigation, graphics settings, quick slots, reset and recovery from an unreadable configuration.
+* **Portraits** checks that the renderer selects and varies all 13 poses, including the chain pull and defeat sequence.
 * **Mechanics** checks corner sliding, aim, attack timing, roll immunity, stagger, cover, pursuit, guardian counters and all 222 tool alternatives on the 183 physical approaches of the standard atlas. Each isolated test supplies the tool under test and clears preceding stages. The pilot exercises combined routes in real campaigns.
 * **Integration** checks duplicate rewards, alternative routes, combat, movement, terrain, checkpoints, backup recovery, legacy save migration, music and effects. A negative test hides the only bell in Echo and verifies that the solver rejects this circular dependency.
 * **Pilot** uses movement, aiming, attacks, active tools and interaction inputs. It reads map and puzzle data to plan actions. It cannot grant items, change health or set completion flags. Three full runs including the final save are part of the main suite. GitHub Actions also plays two entrance-shuffled runs with early boss fights.
@@ -91,10 +98,16 @@ The Content tables use UTF-8 and pipe separators. Each header describes the fiel
 | File | Content |
 | --- | --- |
 | regions.txt, sites.txt, landforms.txt, patrols.txt | Biomes, palettes, dialogue, landmarks, terrain shapes and encounter posts |
+| trails.txt | Two trail junctions and local ground cover per region |
+| chambers.txt | Ordered A through K floor plan references, lift destination, obstacle material, palette and entrance clue |
+| blueprints.txt | Named indoor tile brushes with inclusive bounds in tile coordinates |
+| nerelle.txt, cast.txt, tiles.txt | Original pixel art layers. A slash separates rows and a dot means transparent. |
 | roads.txt | Traversal requirements in Day and Echo |
 | dungeons.txt | Entrances, room layouts, seal mechanics, memories and enemies |
 | promises.txt | Echo quest conditions and clues |
 | items.txt, foes.txt | Names, categories, colors, combat values and weaknesses |
 | music.txt | Tempo, root, bass progression and melody |
+
+Room plans use a 27 × 15 tile canvas. Undrawn space stays solid. Draw floor, water, pits, bridges and pillars in order. Chamber construction connects the graph's door coordinates to the floor, then the passage builder reserves interactive approaches. Boss arenas expand to 33–37 by 19–21 tiles and use their actual center for entrances, spawns and attack patterns. Collision probes, pathfinding and sprite placement read the resulting terrain. The temple map displays graph connections and marks powered lifts.
 
 New kinds of tools, enemy behavior and puzzle mechanics require corresponding C# code. When adding rooms or checks, update the expected totals in Tests and run the entire suite.
