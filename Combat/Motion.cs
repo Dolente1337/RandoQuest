@@ -5,6 +5,7 @@ namespace RandoQuest;
 sealed partial class Battle
 {
     bool explicitAim;
+    int running;
     static float Segment(Vector2 a,Vector2 b,Vector2 p)
     {
         Vector2 v=b-a;
@@ -105,6 +106,11 @@ sealed partial class Battle
         }
         Vector2 old=P.Pos;
         float pace=1.76f+P.Bag["spur"]*.16f;
+        if(Trail && v.LengthSquared()>.72f && !input.Is(Act.Walk) && !P.Carry && map.At(old) is ',' or '+' or '='
+            && !Mobs.Any(m=>m.Alert>0 && Vector2.DistanceSquared(m.Pos,old)<112*112))
+            running=Math.Min(24,running+1);
+        else running=Math.Max(0,running-4);
+        pace+=Max(0,running-8)*.031f;
         if(map.At(old)=='y')pace*=.89f;
         if(map.At(old) is 'w' or '*')pace*=.7f;
         if(input.Is(Act.Walk))pace*=.55f;

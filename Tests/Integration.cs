@@ -125,6 +125,7 @@ static partial class Checks
             migrant.Tick(Key(Enter));
             Expect(migrant.Live?.Data.Config.Seed=="LYKTA" && migrant.Live.Room.Name=="Wickfield" &&
                 migrant.Live.Run.Spoiler().Contains("Wickfield / DAY -> Bellroot"),"English world with original seed");
+            PatrolCheck(new Store(Path.Combine(path,"patrol")));
             var mixer=new Mixer(game,false);
             var pcm=new short[16000];
             for(int i=0;i<9;i++)
@@ -172,6 +173,29 @@ static partial class Checks
         world.Rooms["e5"].Checks[0].Item="bell";
         Expect(!Solver.Verify(world,a.Start).Won,"Self-locked bell must fail");
         Console.WriteLine("Combat, combined requirements, fixed mode and deliberate circular dependency OK.");
+    }
+    static void PatrolCheck(Store store)
+    {
+        Game game=new(store);
+        game.Start(new(),intro:false);
+        var s=game.Live!;
+        var first=s.Battle.Mobs[0];
+        int total=s.Battle.Mobs.Count;
+        first.Stun=60;
+        s.Battle.Shots.Add(new(first.Pos,Vector2.UnitX,2,100,"bow",false));
+        game.Tick(new());
+        s.SaveNow();
+        Game again=new(store);
+        again.Tick(Key(Enter));
+        var world=again.Live!;
+        Expect(world.Battle.Mobs.Count==total-1 && world.Battle.Mobs.All(m=>m.Post!=first.Post),"Road repopulated on load");
+        world.Enter("s1","");
+        world.Enter(Atlas.Home,"");
+        Expect(world.Battle.Mobs.Count==total-1,"Re-entry revived a patrol");
+        world.Interact(world.Room.Doors.First(d=>d.Kind=="mirror"));
+        world.Enter(Atlas.Home,"");
+        Expect(world.Battle.Mobs.Count==total,"Rest should renew hunting grounds");
+        Console.WriteLine("Patrol clearance, return, resume and rest OK.");
     }
     public static void Replay(Settings options)
     {

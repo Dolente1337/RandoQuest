@@ -11,6 +11,7 @@ sealed class Save
     public HashSet<string> Beacons {get;set;}=new();
     public HashSet<string> Taken {get;set;}=new();
     public HashSet<string> Paths {get;set;}=new();
+    public Dictionary<string,int> Patrols {get;set;}=new();
     public Bag Pack {get;set;}=new();
     public int Health {get;set;}
     public int Salves {get;set;}
@@ -60,7 +61,11 @@ sealed class Store
                     state.Taken=state.Taken.Select(UpgradeCheckId).ToHashSet();
                     state.Version=2;
                 }
-                if(state is {Version:2} && state.Pack.Has("bow")) return state;
+                if(state is {Version:2} && state.Pack.Has("bow"))
+                {
+                    state.Patrols??=new();
+                    return state;
+                }
             }
             catch(Exception e) when (e is IOException or JsonException) { Console.Error.WriteLine("Unreadable save file. Trying backup."); }
         }

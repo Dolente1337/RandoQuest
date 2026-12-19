@@ -67,7 +67,7 @@ sealed class Mob(int id, Vector2 pos,int offset)
     public float Radius=>Boss?11:Id==16?3.5f:Id is 2 or 6 or 13?7:5.5f;
     public float HurtRadius=>Radius+(Boss?4:2);
     public float Mass=>Boss?6:Id is 2 or 6 or 13?2:Id is 1 or 5 or 16?.65f:1;
-    public int Flinch,Timer,Alert;
+    public int Flinch,Timer,Alert,Post=-1,Surround;
     public Intent State;
     public readonly Vector2 Home=pos;
     public bool Exposed=>Ward is >0 and <=52;

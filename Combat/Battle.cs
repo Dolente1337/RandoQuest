@@ -15,7 +15,8 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
     public Crossing[] Spans=Array.Empty<Crossing>();
     public readonly List<Vector2> Blasts=new();
     public string Used="";
-    public int Shake,Flash,Clock,Stop;
+    public int Shake,Flash,Clock,Stop,DefeatedPosts;
+    public bool Trail;
     public Terrain Map=>map;
     public bool Frozen {get;private set;}
     public int Difficulty=difficulty;
@@ -30,6 +31,7 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
     public Mob Spawn(int type,Vector2 pos)
     {
         var m=new Mob(type,pos,type>=17?0:Mobs.Count*37);
+        m.Surround=Mobs.Count%2==0?1:-1;
         m.Pos=map.Safe(pos,m.Radius,Travel.Enemy);
         if(m.Boss) m.Hp=m.MaxHp=m.Hp*(Difficulty+3)/3;
         Mobs.Add(m);
@@ -137,6 +139,7 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
         Play?.Invoke(Sound.Hit);
         if(m.Hp>0) return;
         Burst(m.Pos,m.Type.Color,m.Boss?65:14,1.3f);
+        if(m.Post>=0)DefeatedPosts|=1<<m.Post;
         P.Bag.Add("copper",P.Bag.Has("magnet")?3:1);
         if(++P.Kills%5==0 && P.Bag.Has("sap")) P.Hp=Math.Min(P.Hp+1,P.Bag.MaxHp);
         Play?.Invoke(Sound.Fall);

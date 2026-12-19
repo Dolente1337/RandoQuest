@@ -118,8 +118,11 @@ sealed partial class Session
             if(id==Atlas.Home || (!first && Data.Beacons.Contains(id))) Data.Anchor=id;
             if(id==Atlas.Home) Data.Beacons.Add(id);
             var foes=Atlas.Regions[r.Region].Enemies;
+            Battle.Trail=true;
+            int cleared=Data.Patrols.GetValueOrDefault(id);
             for(int i=0;i<Land.Spawns.Count;i++)
-                Battle.Spawn(r.Layer==1 && i%3==0?(r.Region+i+5)%16:foes[i%foes.Length],Land.Spawns[i]);
+                if((cleared&(1<<i))==0)
+                    Battle.Spawn(r.Layer==1 && i%3==0?(r.Region+i+5)%16:foes[i%foes.Length],Land.Spawns[i]).Post=i;
         }
         else if(!Bag.Has(r.Flag))
         {
@@ -188,6 +191,8 @@ sealed partial class Session
             if(d.Kind=="mirror")
             {
                 Hero.Heal(); Data.Beacons.Add(Room.Id); Data.Anchor=Room.Id;
+                Data.Patrols.Clear();
+                Battle.DefeatedPosts=0;
                 Sfx(Sound.Bell);
                 game.Notify(Bag.Has("bell")?"SAVED  /  EQUIP THE DUSK BELL AND PRESS {Use} HERE":"SAVED  /  FIND THE BELL TO SWITCH WORLDS");
                 SaveNow();return;
@@ -295,6 +300,11 @@ sealed partial class Session
         var site=action && !operate?Nearby():null;
         Battle.Tick(input,operate || site!=null);
         if(Battle.Frozen)return;
+        if(Battle.DefeatedPosts!=0)
+        {
+            Data.Patrols[Room.Id]=Battle.DefeatedPosts|Data.Patrols.GetValueOrDefault(Room.Id);
+            Battle.DefeatedPosts=0;
+        }
         Vector2 look=Hero.Airborne?Hero.Pos:Hero.Pos+Hero.Velocity*4;
         Focus=Vector2.Lerp(Focus,look,Hero.Airborne || Hero.Roll>0?.39f:.24f);
         if(Vector2.DistanceSquared(Focus,look)<.09f)Focus=look;
