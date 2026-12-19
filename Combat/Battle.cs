@@ -2,7 +2,8 @@ using System.Numerics;
 using static System.MathF;
 namespace RandoQuest;
 
-enum Sound { Step, Slash, Bow, Hit, Hurt, Bell, Collect, Open, Boom, Die, Dash, Select, Win, Cast, Boss, Denied }
+enum Sound { Step, Slash, Bow, Hit, Hurt, Bell, Collect, Open, Boom, Die, Roll, Select, Win, Cast, Boss, Denied,
+    Land, Splash, Clang, Chain, Stone, Leaves, Chest, Fuse, Fall }
 sealed partial class Battle(Hero hero, Terrain map,int difficulty)
 {
     public readonly List<Mob> Mobs=new();
@@ -10,8 +11,13 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
     public readonly List<Spark> Sparks=new();
     public readonly Hero P=hero;
     public Action<Sound>? Play;
-    public Action<Vector2>? Ignite;
-    public int Shake,Flash,Clock;
+    public Func<string,Vector2,bool>? Field;
+    public Crossing[] Spans=Array.Empty<Crossing>();
+    public readonly List<Vector2> Blasts=new();
+    public string Used="";
+    public int Shake,Flash,Clock,Stop;
+    public Terrain Map=>map;
+    public bool Frozen {get;private set;}
     public int Difficulty=difficulty;
     readonly HashSet<Mob> struck=new();
     public static Vector2 Dir(Vector2 v)=>v.LengthSquared()>.0001f?Vector2.Normalize(v):Vector2.Zero;
@@ -24,16 +30,19 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
     public Mob Spawn(int type,Vector2 pos)
     {
         var m=new Mob(type,pos,type>=17?0:Mobs.Count*37);
+        m.Pos=map.Safe(pos,m.Radius,Travel.Enemy);
         if(m.Boss) m.Hp=m.MaxHp=m.Hp*(Difficulty+3)/3;
         Mobs.Add(m);
         return m;
     }
     public void Damage(int amount,Vector2 from)
     {
-        if(P.Invuln>0 || P.Hp<=0) return;
+        if(P.Invuln>0 || P.Hp<=0 || P.Dodging || P.Airborne) return;
         P.Hp-=Math.Max(1,amount+(Difficulty-1)-P.Bag["mail"]);
         P.Invuln=54+P.Bag["ring"]*14;
-        P.Pos=map.Move(P.Pos,Dir(P.Pos-from)*8);
+        P.Impulse=Dir(P.Pos-from)*3.2f;
+        P.Swing=P.Roll=P.Cast=0;
+        P.Hurt=9;Stop=4;
         Shake=6; Flash=8;
         Play?.Invoke(Sound.Hurt);
         Burst(P.Pos,0xff5476,15);
@@ -45,33 +54,54 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
         bool weak=m.Type.Weak==kind;
         if(m.Ward>0)
         {
-            if(weak)m.Ward=Math.Max(0,m.Ward-19);
-            Burst(m.Pos,0x83ddff,5);
-            return;
+            bool counter=m.Exposed && Vector2.Dot(Dir(source-m.Pos),m.Core)>.16f;
+            if(!counter && !(weak && kind!="blade"))
+            {
+                if(m.Hit==0){Burst(m.Pos,0x83ddff,5);Play?.Invoke(Sound.Clang);}
+                m.Hit=3;
+                return;
+            }
+            m.Ward=m.Tell=0;
+            m.Stun=42;m.Velocity=Vector2.Zero;
+            Stop=5;Shake=6;Burst(m.Pos,0xffd784,20);
+            Play?.Invoke(Sound.Bell);
         }
-        if(!weak && m.Hidden && !P.Bag.Has("lens")) damage=1;
+        if(!weak && m.Hidden && P.Reveal==0) damage=1;
         if((m.Id==6 || m.Id==13 || m.Id==22) && !weak && Vector2.Dot(m.Face,Dir(source-m.Pos))>.25f && m.Tell==0) damage=(damage+1)/2;
         if(weak) damage+=m.Boss?4:3;
-        if(kind is "vine" or "lens" or "bell" or "frost") m.Stun=m.Boss?(weak?32:6):84;
+        if(kind is "vine" or "lens" or "bell" or "frost") m.Stun=Math.Max(m.Stun,m.Boss?(weak?25:5):76);
         m.Hp-=damage;
         if(m.Boss && m.Retreats<2 && m.Hp*3<=m.MaxHp*(2-m.Retreats))
         {
             m.Hp=m.MaxHp*(2-m.Retreats)/3;
             m.Retreats++;
-            m.Ward=108;
+            m.Ward=132;
             m.Stun=0;
             m.Tell=0;
-            m.Aim=new Vector2(P.Pos.X<216?340:92,P.Pos.Y<120?170:70);
+            m.Aim=Dir(P.Pos-m.Pos);
             Play?.Invoke(Sound.Boss);
         }
         m.Hit=7;
-        if(!m.Boss) m.Pos=map.Move(m.Pos,Dir(m.Pos-source)*7);
+        m.Alert=190;
+        float force=kind switch{"bomb"=>5,"fist"=>4.6f,"bow"=>1.25f,"blade"=>2.6f,"wind"=>3.1f,_=>1.6f};
+        if(kind!="hook")m.Impulse=Dir(m.Pos-source)*force/m.Mass;
+        if(!m.Boss && (force>=2 || weak))
+        {
+            m.Flinch=(int)(7/m.Mass)+1;
+            if(weak || force>4 || m.Mass<1.5f)
+            {
+                m.Tell=0;m.State=Intent.Recover;m.Timer=9;
+            }
+        }
+        if(kind is "blade" or "fist" or "bomb")Stop=Math.Max(Stop,weak || damage>=6?4:3);
+        if(force>=4)Shake=Math.Max(Shake,5);
         Burst(m.Pos,weak?0xffdc72:0xf9fcff,weak?11:6);
         Play?.Invoke(Sound.Hit);
         if(m.Hp>0) return;
         Burst(m.Pos,m.Type.Color,m.Boss?65:14,1.3f);
         P.Bag.Add("copper",P.Bag.Has("magnet")?3:1);
         if(++P.Kills%5==0 && P.Bag.Has("sap")) P.Hp=Math.Min(P.Hp+1,P.Bag.MaxHp);
+        Play?.Invoke(Sound.Fall);
         if(m.Id==4) for(int i=-1;i<=1;i+=2) Spawn(16,map.Move(m.Pos,new(i*12,0)));
         if(m.Boss){ Shake=18; Play?.Invoke(Sound.Win); Shots.RemoveAll(b=>b.Hostile); }
     }
@@ -86,23 +116,32 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
         var b=P.Bag;
         if(!b.Has(P.Active) || P.Cooldown>0) return;
         string tool=P.Active;
-        int wait=tool switch{"bow"=>21,"wind"=>34,"fire"=>29,"hook"=>33,"bomb"=>54,_=>62};
+        Used=tool;
+        int wait=tool switch{"bow"=>21,"wind"=>34,"fire"=>29,"hook"=>33,"bomb"=>54,"fist"=>27,"vine" or "bell" or "prism"=>36,_=>62};
         P.Cooldown=Math.Max(10,wait-4*b["coil"]);
         var aim=P.Face;
-        var target=Mobs.Where(m=>m.Hp>0 && Vector2.Dot(Dir(m.Pos-P.Pos),P.Face)>.87f)
+        P.Cast=9;
+        var target=Mobs.Where(m=>m.Hp>0 && tool=="bow" && !explicitAim && Vector2.Dot(Dir(m.Pos-P.Pos),P.Face)>.92f && map.Clear(P.Pos,m.Pos))
             .MinBy(m=>Vector2.DistanceSquared(m.Pos,P.Pos));
         if(target!=null) aim=Dir(target.Pos-P.Pos);
-        Play?.Invoke(tool=="bow"?Sound.Bow:Sound.Cast);
+        Play?.Invoke(tool switch{"bow"=>Sound.Bow,"hook"=>Sound.Chain,"bell"=>Sound.Bell,"bomb"=>Sound.Step,_=>Sound.Cast});
         switch(tool)
         {
             case "wind":
-                P.DashDir=P.Face; P.Dash=13; P.Invuln=Math.Max(22,P.Invuln); break;
+                BeginGlide();break;
+            case "hook":
+                Crossing? anchor=AimAt("hook");
+                if(anchor!=null)aim=Dir(anchor.End-P.Pos);
+                Shots.Add(new(P.Pos,aim*6,22,3,"hook",false){Target=anchor?.End});break;
             case "bomb":
+                Play?.Invoke(Sound.Fuse);
                 Shots.Add(new(map.Move(P.Pos,P.Face*22),Vector2.Zero,36,9,tool,false));break;
-            case "fist":case "bell":case "lens":case "vine":
-                int radius=tool switch{"fist"=>44,"bell"=>75,_=>98};
+            case "lantern":case "fist":case "bell":case "lens":case "vine":
+                if(Field?.Invoke(tool,P.Pos)==true && tool=="fist")break;
+                if(tool=="lens")P.Reveal=450;
+                int radius=tool switch{"fist"=>44,"lantern"=>48,"bell"=>75,_=>98};
                 for(int i=Mobs.Count-1;i>=0;i--)
-                    if(Vector2.Distance(Mobs[i].Pos,P.Pos)<radius) Strike(Mobs[i],tool=="fist"?6:2,tool,P.Pos);
+                    if(Vector2.Distance(Mobs[i].Pos,P.Pos)<radius && map.Clear(P.Pos,Mobs[i].Pos)) Strike(Mobs[i],tool=="fist"?6:2,tool,P.Pos);
                 for(float a=0;a<Tau;a+=.15f) Sparks.Add(new(P.Pos,Angle(a)*radius/12,13,Catalog.Get(tool).Color));
                 break;
             default:
@@ -110,87 +149,73 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
                 for(int i=-fan;i<=fan;i++)
                 {
                     Vector2 dir=Angle(Atan2(aim.Y,aim.X)+i*.28f);
-                    int power=tool switch{"bow"=>2+b["quiver"],"fire"=>5,"hook"=>3,_=>3};
-                    Shots.Add(new(P.Pos+dir*6,dir*(tool=="hook"?6:4),tool=="hook"?22:55,power,tool,false));
+                    int power=tool switch{"bow"=>2+b["quiver"],"fire"=>5,_=>3};
+                    float speed=tool switch{"bow"=>5.2f,"fire"=>3.45f,"prism"=>5.7f,_=>4.35f};
+                    Shots.Add(new(P.Pos,dir*speed,tool=="fire"?43:55,power,tool,false));
                 }
                 break;
         }
     }
-    void MoveHero(Input input)
-    {
-        if(P.Invuln>0) P.Invuln--;
-        if(P.Recovery>0) P.Recovery--;
-        if(P.Cooldown>0) P.Cooldown--;
-        if(P.Swing>0) P.Swing--;
-        if(P.Rest>0) P.Rest--;
-        Vector2 v=Dir(input.Move);
-        Bag b=P.Bag;
-        if(v!=Vector2.Zero && P.Dash==0) P.Face=v;
-        if(input.Hit(Input.Q)) Cycle(-1);
-        if(input.Hit(Input.C)) Cycle(1);
-        if(input.Hit(Input.R) && P.Salves>0 && P.Hp<b.MaxHp)
-        {
-            P.Salves--; P.Hp=Math.Min(b.MaxHp,P.Hp+4); Burst(P.Pos,0x89f299,16); Play?.Invoke(Sound.Collect);
-        }
-        if((input.Hit(Input.Shift)||input.Hit(229)||input.Hit(Input.L)) && P.Rest==0)
-        {
-            P.Dash=8; P.Rest=b.Has("wing")?23:40; P.DashDir=P.Face; P.Invuln=Math.Max(13,P.Invuln);
-            Play?.Invoke(Sound.Dash);
-        }
-        if(P.Dash>0)
-        {
-            P.Dash--; Burst(P.Pos,0x8cddd7,2,.4f); P.Pos=map.Move(P.Pos,P.DashDir*4.05f);
-        }
-        else
-        {
-            P.Pos=map.Move(P.Pos,v*(1.72f+b["spur"]*.16f)*(P.Swing>0?.77f:1));
-            if(v!=Vector2.Zero) P.Stride=(P.Stride+1)%24;
-            else P.Stride=0;
-        }
-        if((input.Is(Input.Space)||input.Is(Input.Z)||input.Is(Input.J)) && P.Recovery==0)
-        {
-            P.Swing=12; P.Recovery=19; P.SlashDir=P.Face; struck.Clear(); Play?.Invoke(Sound.Slash);
-        }
-        if(P.Swing>0)
-            for(int i=Mobs.Count-1;i>=0;i--)
-            {
-                Mob m=Mobs[i];
-                Vector2 d=m.Pos-P.Pos;
-                if(d.Length()<29+6*b["hilt"]+(m.Boss?8:0) && (d.Length()<13 || b.Has("hilt") || Vector2.Dot(Dir(d),P.SlashDir)>-.12f) && struck.Add(m))
-                    Strike(m,3+b["edge"],"blade",P.Pos);
-            }
-        if(input.Is(Input.X)||input.Is(Input.K)) Use();
-    }
     public void Tick(Input input)
     {
-        Clock++;
+        if(input.Hit(Input.Space)||input.Hit(Input.J)||input.Hit(Input.Z)) P.Buffer=6;
+        if(input.Hit(Input.Shift)||input.Hit(229)||input.Hit(Input.L)) P.RollBuffer=5;
+        Frozen=Stop>0;
+        if(Frozen){Stop--;return;}
+        Clock++;P.Landed=false;Used="";Blasts.Clear();
         if(Shake>0) Shake--;
         if(Flash>0) Flash--;
         MoveHero(input);
-        for(int i=Mobs.Count-1;i>=0;i--) if(Mobs[i].Hp>0) Think(Mobs[i]);
+        for(int i=Mobs.Count-1;i>=0;i--)
+        {
+            Mob m=Mobs[i];
+            if(m.Hp<=0)continue;
+            if(m.Impulse.LengthSquared()>.005f)
+            {
+                m.Pos=map.Move(m.Pos,m.Impulse,m.Radius,Travel.Enemy);
+                m.Impulse*=.78f;
+            }
+            if(m.Flinch>0){m.Flinch--;m.Hit=Math.Max(0,m.Hit-1);continue;}
+            Think(m);
+        }
+        Separate();
         foreach(var shot in Shots.ToArray())
         {
             if(shot.Life--<=0) continue;
+            Vector2 previous=shot.Pos;
             shot.Pos+=shot.Velocity;
             if(shot.Kind=="bomb")
             {
                 if(shot.Life==0)
                 {
-                    for(int i=Mobs.Count-1;i>=0;i--) if(Vector2.Distance(Mobs[i].Pos,shot.Pos)<51) Strike(Mobs[i],9,"bomb",shot.Pos);
+                    Blasts.Add(shot.Pos);
+                    Field?.Invoke("bomb",shot.Pos);
+                    for(int i=Mobs.Count-1;i>=0;i--)
+                        if(Vector2.Distance(Mobs[i].Pos,shot.Pos)<51 && map.Clear(shot.Pos,Mobs[i].Pos))
+                            Strike(Mobs[i],9,"bomb",shot.Pos);
                     Burst(shot.Pos,0xff9f4e,44,1.8f); Shake=9; Play?.Invoke(Sound.Boom);
                 }
                 continue;
             }
-            if(!map.Fits(shot.Pos,1))
+            if(Impact(shot,previous))continue;
+            if(shot.Target is Vector2 ring)
             {
-                if(shot.Kind=="fire" && !shot.Hostile) Ignite?.Invoke(shot.Pos+Dir(shot.Velocity)*2);
-                shot.Life=0; continue;
+                if(Segment(previous,shot.Pos,ring)<3)
+                {
+                    Reel(ring,ring);
+                    shot.Life=0;
+                }
+                continue;
             }
             if(shot.Hostile)
             {
-                if(Vector2.Distance(P.Pos,shot.Pos)<9)
+                if(!P.Dodging && !P.Airborne && Segment(previous,shot.Pos,P.Pos)<7)
                 {
-                    if(P.Bag.Has("mirror") && P.Swing==0 && Vector2.Dot(P.Face,Dir(shot.Pos-P.Pos))>.45f) Burst(shot.Pos,0x88ccff,6);
+                    if(P.Bag.Has("mirror") && P.Swing==0 && Vector2.Dot(P.Face,Dir(previous-P.Pos))>.45f)
+                    {
+                        Burst(shot.Pos,0x88ccff,6);
+                        Play?.Invoke(Sound.Clang);
+                    }
                     else Damage(shot.Power,shot.Pos);
                     shot.Life=0;
                 }
@@ -199,14 +224,13 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
             for(int i=Mobs.Count-1;i>=0;i--)
             {
                 Mob m=Mobs[i];
-                if(m.Hp<=0 || Vector2.Distance(m.Pos,shot.Pos)>(m.Boss?17:11)) continue;
+                if(m.Hp<=0 || Segment(previous,shot.Pos,m.Pos)>m.HurtRadius+2) continue;
                 if(shot.Kind=="hook")
                 {
                     Vector2 d=m.Pos-P.Pos;
-                    P.Pos=map.Move(P.Pos,Dir(d)*Max(0,d.Length()-17));
-                    P.Invuln=Math.Max(18,P.Invuln);
+                    Reel(m.Pos,P.Pos+Dir(d)*Max(0,d.Length()-m.Radius-8));
                 }
-                Strike(m,shot.Power,shot.Kind,P.Pos); shot.Life=0; break;
+                Strike(m,shot.Power,shot.Kind,m.Pos-Dir(shot.Velocity)); shot.Life=0; break;
             }
         }
         Mobs.RemoveAll(m=>m.Hp<=0);
@@ -216,6 +240,6 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
             Spark s=Sparks[i]; s.P+=s.V; s.V*=.92f; s.V.Y+=.035f; s.Life--;
             if(s.Life<=0) Sparks.RemoveAt(i); else Sparks[i]=s;
         }
-        if(map[(int)P.Pos.X>>4,(int)P.Pos.Y>>4]=='!' && Clock%100<44) Damage(2,P.Pos-P.Face);
+        if(map.At(P.Pos)=='!' && Clock%100<44) Damage(2,P.Pos-P.Face);
     }
 }

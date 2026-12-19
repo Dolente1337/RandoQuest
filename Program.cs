@@ -13,11 +13,12 @@ static class Program
                 Checks.Replay(new Settings(args.Length>1?args[1]:"BEACON",Entrances:args.Length>2));
                 return 0;
             }
+            if(args.Contains("--mechanics")){Checks.Physics();return 0;}
             if(args.Contains("--gallery")){Checks.Gallery(args[1]);return 0;}
             if(args.Contains("--test"))
             {
                 Checks.Integration();
-                Checks.Paths(new Atlas(new()));
+                Checks.Physics();
                 Checks.Replay(new());
                 Checks.Replay(new("DUSK",Entrances:true,Start:true,Shards:24));
                 Checks.Replay(new("DAY",0,false,false,false,true,false,0));

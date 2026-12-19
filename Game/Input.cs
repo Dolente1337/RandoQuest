@@ -17,11 +17,20 @@ sealed unsafe class Input
     public bool Accept => Hit(Enter)||Hit(E)||Hit(Space)||Hit(Z);
     public int Vertical => (Hit(Down)||Hit(S)?1:0) - (Hit(Up)||Hit(W)?1:0);
     public int Horizontal => (Hit(Right)||Hit(D)?1:0) - (Hit(Left)||Hit(A)?1:0);
-    public Vector2 Move => new((Is(Right)||Is(D)?1:0)-(Is(Left)||Is(A)?1:0),
-                               (Is(Down)||Is(S)?1:0)-(Is(Up)||Is(W)?1:0));
+    Vector2 stick,aim;
+    Vector2 Keys=>new((Is(D)?1:0)-(Is(A)?1:0),(Is(S)?1:0)-(Is(W)?1:0));
+    Vector2 Arrows=>new((Is(Right)?1:0)-(Is(Left)?1:0),(Is(Down)?1:0)-(Is(Up)?1:0));
+    public Vector2 Move=>Keys!=Vector2.Zero?Keys:stick!=Vector2.Zero?stick:Arrows;
+    public Vector2 Aim=>aim!=Vector2.Zero?aim:Keys!=Vector2.Zero?Arrows:Vector2.Zero;
+    static Vector2 Axis(int x,int y)
+    {
+        Vector2 v=new(x/32767f,y/32767f);
+        float len=v.Length();
+        return len<.23f?Vector2.Zero:v/len*Math.Clamp((len-.23f)/.72f,0,1);
+    }
     public void Read()
     {
-        Held.Clear();
+        Held.Clear();stick=aim=Vector2.Zero;
         var state=SDL_GetKeyboardState(out int count);
         for(int i=0;i<count;i++) if(state[i]!=0) Held.Add(i);
         if(pad!=0 && SDL_GameControllerGetAttached(pad)==0) { SDL_GameControllerClose(pad); pad=0; previousPad.Clear(); }
@@ -29,6 +38,8 @@ sealed unsafe class Input
             for(int i=0;i<SDL_NumJoysticks() && pad==0;i++) pad=SDL_GameControllerOpen(i);
         if(pad==0) return;
         int x=SDL_GameControllerGetAxis(pad,0), y=SDL_GameControllerGetAxis(pad,1);
+        stick=Axis(x,y);
+        aim=Axis(SDL_GameControllerGetAxis(pad,2),SDL_GameControllerGetAxis(pad,3));
         void Key(int button,int key,bool axis=false)
         {
             if(axis || (button>=0 && SDL_GameControllerGetButton(pad,button)!=0))

@@ -3,9 +3,31 @@ namespace RandoQuest;
 
 sealed class Hero
 {
-    public Vector2 Pos,Face=Vector2.UnitY,DashDir,SlashDir;
-    public int Hp,Invuln,Swing,Recovery,Cooldown,Dash,Rest,Stride,Kills,Salves;
-    public bool Revive;
+    public const int RollLength=22, SwingLength=15;
+    public Vector2 Pos,Face=Vector2.UnitY,RollDir,SlashDir,Velocity,Impulse;
+    public int Hp,Invuln,Swing,Recovery,Cooldown,Roll,Rest,Stride,Kills,Salves;
+    public int Hurt,Buffer,RollBuffer,Cast,Reveal,Glide,Pull;
+    public float Step;
+    public Vector2 Landing,Origin,Anchor;
+    public bool Airborne=>Glide>0 || Pull>0;
+    public bool Dodging=>Roll is >=7 and <=19;
+    public bool Slashing=>Swing is >=5 and <=11;
+    public float BladeAngle=>MathF.Atan2(SlashDir.Y,SlashDir.X)+(Swing switch
+    {
+        >11=>-1.25f-(15-Swing)*.13f,
+        >=5=>(8-Swing)*(Bag.Has("hilt")?.88f:.48f),
+        _=>1.5f+(5-Swing)*.09f
+    });
+    public void Arrive(Vector2 position)
+    {
+        Pos=Origin=position;
+        Carry=Landed=false;
+        Invuln=75;
+        Swing=Recovery=Roll=Stride=Hurt=Buffer=RollBuffer=Cast=Glide=Pull=0;
+        Step=0;
+        Velocity=Impulse=Vector2.Zero;
+    }
+    public bool Revive,Carry,Landed;
     public string Active="bow";
     public Bag Bag=new();
     public void Heal()
@@ -26,13 +48,24 @@ sealed class Hero
     }
 }
 
+enum Intent { Patrol, Notice, Hunt, Windup, Attack, Recover }
+
 sealed class Mob(int id, Vector2 pos,int offset)
 {
     public readonly Species Type=Catalog.Foes[id];
     public int Id=>Type.Id;
     public bool Boss=>Id>=17;
     public int Hp=Catalog.Foes[id].Hp, MaxHp=Catalog.Foes[id].Hp, Clock=offset, Hit, Stun, Tell, Ward, Retreats;
-    public Vector2 Pos=pos, Aim, Face=Vector2.UnitY;
+    public Vector2 Pos=pos, Aim, Face=Vector2.UnitY,Velocity,Impulse;
+    public float Radius=>Boss?11:Id==16?3.5f:Id is 2 or 6 or 13?7:5.5f;
+    public float HurtRadius=>Radius+(Boss?4:2);
+    public float Mass=>Boss?6:Id is 2 or 6 or 13?2:Id is 1 or 5 or 16?.65f:1;
+    public int Flinch,Timer,Alert;
+    public Intent State;
+    public readonly Vector2 Home=pos;
+    public bool Exposed=>Ward is >0 and <=52;
+    public Vector2 Core {get;set;}
+    public bool Charging=>Id is 2 or 7 or 13 or 18 or 23 or 25 or 27;
     public bool Hidden=>Stun<=0 && (Id==8 && Clock%150<62 || Id==20 && Clock%210<90);
 }
 
@@ -42,6 +75,7 @@ sealed class Bolt(Vector2 pos,Vector2 velocity,int life,int power,string kind,bo
     public int Life=life, Power=power;
     public string Kind=kind;
     public bool Hostile=hostile;
+    public Vector2? Target {get;set;}
 }
 
 struct Spark(Vector2 position,Vector2 velocity,int life,int color)

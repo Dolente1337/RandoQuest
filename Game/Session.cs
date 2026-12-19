@@ -58,7 +58,10 @@ sealed partial class Session
     public Battle Battle=null!;
     public Landscape Land=null!;
     public Trial? Puzzle;
-    public int Entry,Notice;
+    public int Entry,Notice,Opened;
+    public string ChestId="";
+    public int Age=>game.Time-Opened;
+    public Vector2 Focus;
     public string Discovery="";
     public Action<Sound> Sfx=>game.Play;
     public Session(Game parent,Run run,Save? resume)
@@ -78,7 +81,9 @@ sealed partial class Session
     {
         if(Hero.Hp<=0) return;
         Data.Health=Hero.Hp; Data.Salves=Hero.Salves; Data.Revive=Hero.Revive;
-        Data.Kills=Hero.Kills; Data.Active=Hero.Active; Data.X=Hero.Pos.X; Data.Y=Hero.Pos.Y;
+        Data.Kills=Hero.Kills; Data.Active=Hero.Active;
+        Vector2 position=Hero.Airborne?Hero.Origin:Hero.Pos;
+        Data.X=position.X; Data.Y=position.Y;
         try {game.Storage.Write(game.Slot,Data); game.Slots[game.Slot]=Data;}
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException)
         { game.Notify("SAVE FAILED. CHECK DISK SPACE AND PERMISSIONS.",300); }
@@ -96,11 +101,14 @@ sealed partial class Session
         if(location==null && back!=null)
         {
             Vector2 inward=Battle.Dir(center-pos);
-            pos=Land.Tiles.Move(pos,inward*17);
+            pos=Land.Route(back)?.Approach??Land.Tiles.Move(pos,inward*17);
             Hero.Face=inward==Vector2.Zero?Vector2.UnitY:inward;
         }
-        Hero.Pos=Land.Tiles.Fits(pos)?pos:center; Hero.Invuln=75; Hero.Swing=Hero.Dash=Hero.Stride=0;
-        Battle=new(Hero,Land.Tiles,Data.Config.Difficulty){Play=Sfx,Ignite=Ignite};
+        foreach(var path in Land.Paths)
+            if(path.Next(Land.Tiles) is Crossing span && Vector2.Distance(pos,path.Site.Pos)<15)pos=span.Start;
+        Hero.Arrive(Land.Tiles.Safe(pos));
+        Focus=Hero.Pos;
+        Battle=new(Hero,Land.Tiles,Data.Config.Difficulty){Play=Sfx,Field=UseField,Spans=Land.Paths.SelectMany(p=>p.Spans).ToArray()};
         Puzzle=null;
         if(r.Outside)
         {
@@ -122,22 +130,17 @@ sealed partial class Session
                 int count=r.Id.EndsWith(".H")?5:r.Cave?2+r.Layer:3+(r.Dungeon>5?1:0);
                 for(int i=0;i<count;i++) Battle.Spawn(enemies[(i+r.Region)%enemies.Length],Land.Spawns[i]);
             }
-            else if(r.Task!="") Puzzle=new(r);
+            else if(r.Task!="") ResetTrial();
         }
-        Entry=110; Notice=0; game.Fade=13;
+        Entry=110; Notice=Opened=0; ChestId="";game.Fade=13;
     }
-    void ApplyTerrain()
+    void ResetTrial()
     {
-        if(!Room.Outside) return;
-        var t=Land.Tiles;
-        for(int i=0;i<t.Cells.Length;i++)
-        {
-            if(Room.Layer==1 && t.Cells[i]=='*' && (i%t.W%11==5 || i/t.W%9==4) && Bag.Has("lens")) t.Cells[i]='^';
-            if(t.Cells[i]=='?' && Bag.Has("lens"))t.Cells[i]='^';
-            if((t.Cells[i]=='~' || t.Cells[i]=='?') && Bag.Has(Atlas.Regions[Room.Region].Biome=="lava"?"frost":"tide")) t.Cells[i]='*';
-            if(t.Cells[i]=='%' && Bag.Has("fist")) t.Cells[i]=':';
-            if(Data.Paths.Count>0 && Data.Paths.Contains(FieldKey(i)))t.Cells[i]='.';
-        }
+        Puzzle=new(Room);
+        Land.Tiles.Block=Puzzle.Push?Puzzle.Block:null;
+        Hero.Pos=Land.Tiles.Safe(Hero.Pos);
+        Hero.Carry=false;
+        Battle.Shots.Clear();
     }
     public Site? Nearby()
     {
@@ -147,42 +150,46 @@ sealed partial class Session
         {
             if(s is Check c && Data.Taken.Contains(c.Id) && c.Kind!="Villager") continue;
             float d=Vector2.Distance(Hero.Pos,s.Pos);
-            if(d<range){found=s; range=d;}
+            if(d>=range || Land.Route(s)!=null && d>14 || !Land.Tiles.Clear(Hero.Pos,s.Pos,1,Travel.Reach))continue;
+            found=s;range=d;
         }
         return found;
     }
     public string Prompt(Site site)
     {
+        if(Land.Route(site)?.Next(Land.Tiles) is Crossing span)return span.Shape.Hint;
         if(site is Door d)
         {
-            if(d.Kind=="mirror") return Bag.Has("bell")?"REST AND SWITCH WORLDS":"REST AT BEACON";
-            if(!d.Gate.Allows(Bag)) return "REQUIRES "+d.Gate.Missing(Bag);
+            if(d.Kind=="mirror")return !Bag.Has("bell")?"REST AT BEACON":
+                Hero.Active=="bell"?"REST    X  RING DUSK BELL TO CROSS":"REST    TAB  EQUIP DUSK BELL TO CROSS";
+            if(!Accessible(d)) return "REQUIRES "+d.Gate.Missing(Bag);
             return World.Rooms[d.To].Label;
         }
         var c=(Check)site;
         if(c.Kind=="Villager") return "TALK TO "+Atlas.Regions[Room.Region].Speaker;
-        if(!c.Gate.Allows(Bag)) return c.Gate.Text.StartsWith('@')?"CLEAR THE ROOM":"REQUIRES "+c.Gate.Missing(Bag);
+        if(!Accessible(c)) return c.Gate.Text.StartsWith('@')?"CLEAR THE ROOM":"REQUIRES "+c.Gate.Missing(Bag);
         return c.Kind switch{"Villager"=>"TALK TO "+Atlas.Regions[Room.Region].Speaker,"Shop"=>"BUY  /  5 COPPER","Beacon"=>"CLAIM THE BEACON GIFT",_=>"INSPECT"};
     }
     public void Interact(Site site)
     {
+        if(Land.Route(site) is Passage path && (path.Next(Land.Tiles)!=null || Vector2.Distance(Hero.Pos,site.Pos)>14))
+        {
+            game.Notify(path.Next(Land.Tiles)?.Shape.Hint??"GET CLOSER",90);Sfx(Sound.Denied);
+            return;
+        }
         if(site is Door d)
         {
             if(d.Kind=="mirror")
             {
                 Hero.Heal(); Data.Beacons.Add(Room.Id); Data.Anchor=Room.Id;
                 Sfx(Sound.Bell);
-                if(!Bag.Has("bell"))
-                {
-                    game.Notify("SAVED  /  FIND THE BELL TO SWITCH WORLDS");
-                    SaveNow(); return;
-                }
-                Data.Beacons.Add(d.To); Data.Anchor=d.To;
+                game.Notify(Bag.Has("bell")?"SAVED  /  EQUIP THE DUSK BELL AND PRESS X HERE":"SAVED  /  FIND THE BELL TO SWITCH WORLDS");
+                SaveNow();return;
             }
-            if(!d.Gate.Allows(Bag))
+            if(!Accessible(d))
             {
                 Sfx(Sound.Denied);
-                game.Say(World.Rooms[d.To].Label,"You need "+d.Gate.Missing(Bag)+".","GATES USE YOUR TOOLS AUTOMATICALLY");
+                game.Say(World.Rooms[d.To].Label,"You need "+d.Gate.Missing(Bag)+".","H  BEACON HINT");
                 return;
             }
             Sfx(Sound.Open);
@@ -191,7 +198,7 @@ sealed partial class Session
             return;
         }
         var check=(Check)site;
-        if(!check.Gate.Allows(Bag))
+        if(!Accessible(check))
         {
             if(check.Kind=="Villager")
             {
@@ -219,8 +226,10 @@ sealed partial class Session
             if(check.Kind=="Shop") Bag.Add("copper",-5);
             Hero.Pickup(check.Item);
             ApplyTerrain();
+            if(check.Kind is not ("Villager" or "Shop" or "Beacon" or "Lookout"))Sfx(Sound.Chest);
             Sfx(Sound.Collect); Battle.Burst(check.Pos,item.Color,24);
-            Discovery=check.Item; Notice=125;
+            Discovery=check.Item;Notice=125;
+            Opened=game.Time;ChestId=check.Id;
             SaveNow();
         }
         if(check.Kind=="Villager")
@@ -245,7 +254,7 @@ sealed partial class Session
         if(Room.Task=="boss" && !Bag.Has(Room.Flag))
         {
             var b=Catalog.Foes[17+Room.Dungeon];
-            return b.Info+" Weak to "+Catalog.Name(b.Weak)+".";
+            return b.Info+" Evade the ward attack, then strike from the gold side. Weak to "+Catalog.Name(b.Weak)+".";
         }
         if(Room.Task=="fight" && !Bag.Has(Room.Flag))return "Defeat every enemy in the room to unlock the chest.";
         var proof=Solver.Verify(World,Bag,Data.Taken);
@@ -269,21 +278,32 @@ sealed partial class Session
         if(Entry>0) Entry--;
         if(Notice>0) Notice--;
         Battle.Tick(input);
-        Fieldcraft(input);
+        if(Battle.Frozen)return;
+        Vector2 look=Hero.Airborne?Hero.Pos:Hero.Pos+Hero.Velocity*4;
+        Focus=Vector2.Lerp(Focus,look,Hero.Airborne || Hero.Roll>0?.39f:.24f);
+        if(Vector2.DistanceSquared(Focus,look)<.09f)Focus=look;
+        Fieldcraft();
         if(Hero.Hp<=0)
         {
             Sfx(Sound.Die); Data.Deaths++; Warp(Data.Anchor);
             game.Say("THE SEA LETS GO","You wake at your beacon. You keep all your finds and cleared rooms.");return;
         }
+        if(Battle.Used=="bell" && Nearby() is Door {Kind:"mirror"} mirror)
+        {
+            Hero.Heal();
+            Data.Beacons.Add(Room.Id);Data.Beacons.Add(mirror.To);Data.Anchor=mirror.To;
+            Enter(mirror.To,Room.Id,Terrain.Point(27,20));
+            SaveNow();return;
+        }
         bool used=false;
         if(Puzzle!=null)
         {
-            if(input.Hit(Input.H)){Puzzle=new Trial(Room); Battle.Shots.Clear();game.Notify("PUZZLE RESET",55);}
+            if(input.Hit(Input.H)){ResetTrial();game.Notify("PUZZLE RESET",55);}
             used=Puzzle.Update(Battle,input);
         }
         if(!Room.Outside && Room.Task!="" && !Bag.Has(Room.Flag) && (Puzzle?.Done??(Battle.Mobs.Count==0)))
         {
-            Solver.Clear(Room,Bag); Puzzle=null; Sfx(Sound.Win);
+            Solver.Clear(Room,Bag); Puzzle=null; Land.Tiles.Block=null; Sfx(Sound.Win);
             game.Notify("ROOM CLEAR  /  CLAIM YOUR REWARD",100);
             if(Room.Task=="boss")
             {
@@ -293,6 +313,6 @@ sealed partial class Session
             }
             SaveNow(); return;
         }
-        if(!used && (input.Hit(Input.E)||input.Hit(Input.Enter)) && Nearby() is Site site) Interact(site);
+        if(!Hero.Airborne && Hero.Roll==0 && !used && (input.Hit(Input.E)||input.Hit(Input.Enter)) && Nearby() is Site site) Interact(site);
     }
 }

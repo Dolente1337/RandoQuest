@@ -10,12 +10,15 @@ sealed class Trial
     public int Progress,Timer,Show=200;
     public Vector2 Block=Terrain.Point(12,7);
     public Vector2 Goal=Terrain.Point(16,7);
-    public bool Done;
+    public bool Done,Carried;
+    public int Sliding;
+    Vector2 destination;
     int last=-1;
     public int Pair=-1,Reveal;
     public int Rune(int i)=>Array.IndexOf(Order,i)%2;
     public bool PairShown(int i)=>Lamps[i]==1 || i==Pair || i==Reveal-1;
-    public string Tool=>Task switch
+    public string Tool=>Requirement(Task);
+    public static string Requirement(string task)=>task switch
     {
         "torch"=>"fire","ice"=>"frost","fuse"=>"bomb","stone"=>"fist","veil"=>"lens","gust"=>"wind",
         "chime"=>"bell","grow"=>"vine","beam"=>"prism","aim" or "relay"=>"bow",_=>""
@@ -29,15 +32,16 @@ sealed class Trial
         "step"=>"STEP IN ORDER   "+OrderText,
         "aim"=>"SHOOT ALL TARGETS WITH YOUR BOW  [X]",
         "race"=>"TOUCH EVERY PLATE IN 8 SEC   "+(Timer>0?$"{Timer/60f:F1}":""),
-        "push" or "stone"=>"STAND BEHIND STONE. E PUSHES. H RESETS.",
+        "push"=>"STAND BEHIND STONE. E PUSHES. H RESETS.",
+        "stone"=>Carried?"FACE THE PLATE AND SET THE STONE DOWN  [X]":"LIFT THE STONE WITH THE GAUNTLETS  [X]",
         "flip"=>"E TOGGLES NEIGHBORS TOO. LIGHT ALL FOUR.",
         "fuse"=>"BOMB EACH CRACK  [X]",
-        "veil"=>Show>0?"MEMORIZE THE ORDER  "+OrderText:"USE LENS WITH X TO REVEAL THE ORDER",
+        "veil"=>Show>0?"STEP IN ORDER  "+OrderText:"USE LENS WITH X TO REVEAL THE ORDER",
         "ice"=>"HIT EVERY FLAME WITH THE FROST NEEDLE  [X]",
-        "gust"=>"DASH OVER EACH PLATE WITH THE CLOAK  [X]",
-        "chime"=>"RING BELLS WITH E  "+OrderText,
-        "grow"=>"WAKE SPROUTS WITH E IN ORDER  "+OrderText,
-        "beam"=>"E ROTATES PRISMS. POINT ALL INWARD.",
+        "gust"=>"GLIDE OVER EACH PLATE WITH THE CLOAK  [X]",
+        "chime"=>"SOUND THE DUSK BELL WITH X  "+OrderText,
+        "grow"=>"PLAY THE ROOT FLUTE WITH X  "+OrderText,
+        "beam"=>"E ROTATES. AIM INWARD AND FIRE THE SUN PRISM AT THE CENTER.",
         "torch"=>"LIGHT THE TORCHES WITH THE EMBER WAND  [X]",
         _=>""
     };
@@ -52,10 +56,26 @@ sealed class Trial
             Lamps[0]=1;
             Progress=1;
         }
-        else if(Task is not ("beam" or "gust"))
+        else
         {
-            if(rng.Pick(2)==0)Points=new[]{Terrain.Point(8,9),Terrain.Point(11,5),Terrain.Point(15,9),Terrain.Point(18,5)};
-            if(rng.Pick(3)==0)Points=new[]{Terrain.Point(8,5),Terrain.Point(8,9),Terrain.Point(18,9),Terrain.Point(18,5)};
+            Vector2[] Place(params (int x,int y)[] points)=>points.Select(v=>Terrain.Point(v.x,v.y)).ToArray();
+            Points=Task switch
+            {
+                "gust"=>Place((8,5),(11,9),(15,9),(18,5)),
+                "fuse"=>Place((7,6),(10,10),(17,4),(20,8)),
+                "beam"=>Place((8,5),(8,9),(18,9),(18,5)),
+                "grow"=>Place((9,9),(11,6),(15,6),(17,9)),
+                "chime"=>Place((7,7),(11,4),(15,10),(19,7)),
+                "ice"=>Place((9,5),(11,9),(17,5),(15,9)),
+                "torch"=>Place((8,8),(11,5),(15,5),(18,8)),
+                "veil"=>Place((8,9),(11,5),(15,9),(18,5)),
+                "race" when room.Dungeon==6=>Place((7,7),(13,10),(19,7),(13,5)),
+                "aim" when room.Dungeon==2=>Place((9,5),(10,9),(16,5),(17,9)),
+                "step" when room.Dungeon==7=>Place((10,6),(10,9),(16,6),(16,9)),
+                "flip" when room.Dungeon==5=>Place((8,9),(12,6),(14,6),(18,9)),
+                "pairs" when room.Dungeon%2==0=>Place((8,5),(8,9),(18,9),(18,5)),
+                _=>Points
+            };
         }
         if(Task=="push" || Task=="stone")
         {
@@ -65,6 +85,7 @@ sealed class Trial
         }
         Order=new[]{0,1,2,3};
         rng.Shuffle(Order);
+        if(Task=="veil")Show=0;
         if(Task=="flip")
         {
             for(int i=0;i<4;i++) Lamps[i]=1;
@@ -76,22 +97,62 @@ sealed class Trial
     {
         for(int k=Math.Max(0,i-1);k<=Math.Min(3,i+1);k++) Lamps[k]^=1;
     }
+    public bool Grip(Battle fight)
+    {
+        Hero p=fight.P;
+        if(!Carried)
+        {
+            if(Vector2.Distance(Block,p.Pos)>26)return false;
+            fight.Map.Block=null;
+            p.Carry=Carried=true;
+        }
+        else
+        {
+            Vector2 face=Math.Abs(p.Face.X)>Math.Abs(p.Face.Y)?new(Math.Sign(p.Face.X),0):new(0,Math.Sign(p.Face.Y));
+            Vector2 next=Terrain.Point((int)p.Pos.X>>4,(int)p.Pos.Y>>4)+face*16;
+            if(Vector2.Distance(next,p.Pos)<12 || !fight.Map.Fits(next,7) || next.X<72 || next.X>360 || next.Y<56 || next.Y>184)
+            {fight.Play?.Invoke(Sound.Denied);return true;}
+            fight.Map.Block=next;
+            if(!fight.Map.Fits(p.Pos))
+            {
+                fight.Map.Block=null;
+                fight.Play?.Invoke(Sound.Denied);
+                return true;
+            }
+            Block=next;
+            p.Carry=Carried=false;
+            Done=Block==Goal;
+        }
+        fight.Play?.Invoke(Sound.Stone);
+        return true;
+    }
     public bool Update(Battle fight,Input input)
     {
         if(Done || Hint=="") return false;
         Hero p=fight.P;
         if(Show>0)Show--;
+        if(Task=="stone")return false;
         if(Push)
         {
+            if(Sliding>0)
+            {
+                Block+=(destination-Block)/Sliding;
+                if(--Sliding==0){Block=destination;Done=Block==Goal;}
+                fight.Map.Block=Block;
+                return true;
+            }
             var diff=Block-p.Pos;
             if(diff.Length()<=25 && input.Hit(Input.E))
             {
                 Vector2 v=Math.Abs(diff.X)>Math.Abs(diff.Y)?new(Math.Sign(diff.X),0):new(0,Math.Sign(diff.Y));
                 if(v==Vector2.Zero) v=Vector2.UnitX;
                 var next=Block+v*16;
-                if(next.X>=72 && next.X<=360 && next.Y>=56 && next.Y<=184) Block=next;
-                fight.Play?.Invoke(Sound.Step);
-                Done=Block==Goal;
+                if(next.X>=72 && next.X<=360 && next.Y>=56 && next.Y<=184 && fight.Map.Fits(next,7,Travel.Foot,true))
+                {
+                    destination=next;Sliding=9;
+                    fight.Play?.Invoke(Sound.Stone);
+                }
+                else fight.Play?.Invoke(Sound.Denied);
                 return true;
             }
             return false;
@@ -123,7 +184,9 @@ sealed class Trial
             }
             return false;
         }
-        if(Task=="veil" && (input.Is(Input.X) || input.Is(Input.K)) && p.Active=="lens") Show=180;
+        if(Task=="veil")Show=p.Reveal;
+        if(Task=="beam" && Lamps.All(k=>k==0) && fight.Shots.Any(b=>b.Kind=="prism" && Vector2.Distance(b.Pos,Terrain.Point(13,7))<15))
+        {Done=true;fight.Burst(Terrain.Point(13,7),0xffd079,22);return true;}
         if(Task=="race" && Timer>0 && --Timer==0){Array.Clear(Lamps);Progress=0;}
         bool used=false;
         int near=-1;
@@ -136,11 +199,12 @@ sealed class Trial
             {
                 if(!pressed)continue;
                 if(Task=="flip")Flip(i);else Lamps[i]=(Lamps[i]+1)%4;
-                Done=Lamps.All(k=>k==(Task=="beam"?0:1)); used=true;
+                Done=Task=="flip" && Lamps.All(k=>k==1); used=true;
             }
             else if(Task is "chime" or "grow" or "veil" or "step")
             {
-                if(!(Task is "step" or "veil"?near==i && last!=i:pressed))continue;
+                if(Task=="veil" && p.Reveal<=0)continue;
+                if(!(Task is "step" or "veil"?near==i && last!=i:dist<22 && fight.Used==Tool))continue;
                 if(i==Order[Progress])
                 {Lamps[i]=1;Done=++Progress==4;}
                 else {Array.Clear(Lamps); Progress=0;fight.Play?.Invoke(Sound.Denied);}
@@ -152,8 +216,8 @@ sealed class Trial
                 bool touch=Task switch
                 {
                     "race"=>near==i,
-                    "gust"=>dist<18 && p.Active=="wind" && p.Dash>0,
-                    "fuse"=>fight.Shots.Any(b=>b.Kind=="bomb" && b.Life<=2 && Vector2.Distance(b.Pos,Points[i])<42),
+                    "gust"=>dist<18 && p.Glide is >2 and <23,
+                    "fuse"=>fight.Blasts.Any(v=>Vector2.Distance(v,Points[i])<42),
                     _=>fight.Shots.Any(b=>!b.Hostile && b.Kind==Tool && Vector2.Distance(b.Pos,Points[i])<13)
                 };
                 if(!touch) continue;

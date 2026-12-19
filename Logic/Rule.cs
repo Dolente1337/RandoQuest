@@ -20,16 +20,24 @@ readonly record struct Term(string Id,int Count)
 sealed class Rule
 {
     public readonly string Text;
-    public readonly Term[][] Parts;
+    public readonly Term[][] Parts,Conditions;
+    public readonly Obstacle[] Terrain;
     public Rule(string text="-")
     {
         Text=text;
         Parts=text.Split('+',StringSplitOptions.RemoveEmptyEntries).Where(t=>t!="-")
             .Select(t=>t.Split('/').Select(Term.Parse).ToArray()).ToArray();
+        Conditions=Parts.Where(g=>!Atlas.Tools.Contains(g[0].Id)).ToArray();
+        Terrain=Parts.Where(g=>Atlas.Tools.Contains(g[0].Id)).Select(Obstacle.For).ToArray();
     }
     public bool Allows(Bag bag)
     {
-        foreach(var group in Parts)
+        foreach(var obstacle in Terrain)if(!obstacle.Possible(bag))return false;
+        return Ready(bag);
+    }
+    public bool Ready(Bag bag)
+    {
+        foreach(var group in Conditions)
         {
             bool yes=false;
             foreach(var term in group) if(bag[term.Id]>=term.Count){yes=true;break;}

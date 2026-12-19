@@ -48,6 +48,13 @@ static unsafe class Host
             debt+=frames>0?step:Math.Min(.2,now-last); last=now;
             if(debt<step){ Thread.Sleep(1); continue; }
             input.Read();
+            if(frames>0)
+            {
+                if(frames is >90 and <=118)input.Held.Add(Input.Left);
+                if(frames==100)input.Pressed.Add(Input.Shift);
+                if(frames==65)input.Pressed.Add(Input.Space);
+                if(frames==36)input.Pressed.Add(Input.X);
+            }
             while(debt>=step)
             {
                 game.Tick(input);

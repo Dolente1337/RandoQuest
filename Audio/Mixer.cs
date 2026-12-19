@@ -43,7 +43,7 @@ sealed unsafe class Mixer : IDisposable
             case Sound.Hit:Note(135,45,95,.32,1);Note(200,40,52,.21,2);break;
             case Sound.Hurt:Note(330,45,260,.28,1);break;
             case Sound.Bow:Note(860,310,93,.13);Note(540,260,65,.1,2);break;
-            case Sound.Step:Note(160,70,100,.19,2);break;
+            case Sound.Step:Note(160,70,70,.055,2);Note(124,67,65,.045);break;
             case Sound.Bell:Note(880,880,458,.19);Note(1319,1319,295,.08);break;
             case Sound.Collect:case Sound.Win:
                 int i=0;
@@ -54,7 +54,16 @@ sealed unsafe class Mixer : IDisposable
             case Sound.Die:Note(415,98,614,.25);break;
             case Sound.Boom:Note(150,30,360,.32,2);Note(98,24,310,.35);break;
             case Sound.Cast:Note(260,1047,194,.21);break;
-            case Sound.Dash:Note(570,320,131,.13,2);break;
+            case Sound.Roll:Note(570,110,174,.13,2);Note(190,72,97,.11,0,56);break;
+            case Sound.Land:Note(108,43,82,.16);Note(290,43,94,.08,2);break;
+            case Sound.Splash:Note(280,720,95,.12,2);Note(560,160,87,.09,0,23);break;
+            case Sound.Clang:Note(938,812,147,.14);Note(1730,1540,98,.1);break;
+            case Sound.Chain:Note(733,671,94,.13);Note(1420,1140,80,.11,0,36);Note(821,725,60,.13,0,70);break;
+            case Sound.Stone:Note(117,52,198,.17,2);Note(79,35,147,.21,0,32);break;
+            case Sound.Leaves:Note(670,230,126,.08,2);break;
+            case Sound.Chest:Note(309,149,94,.16,1);Note(670,974,93,.09,0,75);break;
+            case Sound.Fuse:Note(530,250,302,.055,2);break;
+            case Sound.Fall:Note(189,46,184,.16,1);Note(237,49,121,.15,2);break;
             case Sound.Select:Note(664,882,78,.11);break;
             case Sound.Boss:Note(110,55,838,.25,1);break;
             case Sound.Denied:Note(180,120,125,.18,1);break;

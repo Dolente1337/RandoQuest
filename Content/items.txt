@@ -1,19 +1,19 @@
 # id|name|type|icon color|description
 blade|Beacon Blade|base|d7efff|Hold Space to swing your blade in an arc.
 bow|Star Bow|active|ffb757|Fire arrows of light. The bow reloads itself.
-hook|Grapple Chain|active|8bdafa|Cross narrow gaps or pull yourself toward an enemy with X.
+hook|Grapple Chain|active|8bdafa|Aim at a brass ring or a foe and press X to reel yourself in.
 fire|Ember Wand|active|ff6945|Light torches, burn thickets, melt ice and fire embers.
-fist|Stone Gauntlets|active|dbad87|Move heavy blocks. Press X to unleash a shock wave.
+fist|Stone Gauntlets|active|dbad87|X lifts a boulder. Press again to throw or set it down. Strike bare ground for a shock wave.
 tide|Tide Boots|passive|5fcbf7|Wade through water and pass whirlpools.
-lens|Echo Lens|active|bc96ff|Reveal hidden bridges. Use X to see patterns and stun foes.
-wind|Wind Cloak|active|99f7b5|Cross gaps. Press X for a long dash that protects you.
+lens|Echo Lens|active|bc96ff|Press X to uncover hidden paths and see through illusions.
+wind|Wind Cloak|active|99f7b5|Ride a gust across gaps with X. Clip enemies while airborne.
 bomb|Mining Bombs|active|f68b72|Blast cracked rock and damage nearby enemies.
 star|Celestial Key|count|ffdf68|Three permanent keys control the gates to the sky.
-bell|Dusk Bell|active|bcabfb|Press E at a beacon to switch worlds. X sends out a sound wave.
+bell|Dusk Bell|active|bcabfb|Press X at a beacon to switch worlds. Elsewhere, ring it to interrupt foes.
 vine|Root Flute|active|9ce451|Wake sleeping roots and bind enemies with X.
 frost|Frost Needle|active|8bfffd|Freeze lava and launch a volley of ice at enemies.
 prism|Sun Prism|active|f6f7a2|Bend light through mirrors. X fires a fan of rays.
-lantern|Wick Lantern|passive|ffc382|Light dark tunnels and see farther into the gloom.
+lantern|Wick Lantern|active|ffc382|Carry a pool of light. Raise it with X to part dense gloom.
 heart|Life Glass|stat|ff567b|Add one point of health and heal completely.
 edge|Blade Ore|stat|e9f4ed|Increase the damage of each sword strike.
 quiver|Arrow Feather|stat|ffe3ad|Your arrows deal one more point of damage.
