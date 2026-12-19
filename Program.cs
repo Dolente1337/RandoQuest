@@ -2,6 +2,8 @@ namespace RandoQuest;
 
 static class Program
 {
+    public static readonly string Build="v"+typeof(Program).Assembly.GetName().Version!.ToString(3)+" / English";
+
     static int Main(string[] args)
     {
         try
@@ -30,7 +32,7 @@ static class Program
             bool smoke=args.Contains("--smoke");
             string? path=smoke?Directory.CreateTempSubdirectory("rq-").FullName:null;
             Game game=new(new Store(path));
-            if(smoke)game.Start(new(),null,false);
+            if(smoke)Checks.EnglishStart(game);
             Host.Run(game,smoke?120:0);
             if(smoke)Directory.Delete(path!,true);
             return 0;

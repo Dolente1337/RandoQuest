@@ -13,14 +13,19 @@ sealed partial class Game
         c.Text(s,x+17,y+4,active?Gold:Paper);
         c.Right(value,x+w-9,y+4,active?Paper:Sea);
     }
+    public string[] TitleLabels()=>new[]{Slots[Slot] switch
+    {
+        null=>"STANDARD CAMPAIGN",{Finished:true}=>"POSTGAME",_=>"CONTINUE"
+    },"NEW SEED","HOW TO PLAY","QUIT"};
     void Title(Canvas c)
     {
         c.Logo(Time);
+        c.Center(Program.Build,103,Paper,1,216,true);
         c.Card(121,118,190,115,0xbe9272);
         var save=Slots[Slot];
         c.Center("<   SLOT "+(Slot+1)+"   >",129,Sea);
         c.Center(save==null?"EMPTY":Short(save.Config.Seed,14)+"  "+save.Time(),142,Muted);
-        string[] labels={save==null?"STANDARD CAMPAIGN":save.Finished?"POSTGAME":"CONTINUE","NEW SEED","HOW TO PLAY","QUIT"};
+        var labels=TitleLabels();
         for(int k=0;k<4;k++) Row(c,134,157+k*17,164,labels[k],TitleOption==k);
         c.Center("ARROWS  SELECT     ENTER  CONFIRM     F11  FULLSCREEN",250,Paper,1,216,true);
     }

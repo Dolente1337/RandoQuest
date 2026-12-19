@@ -5,6 +5,19 @@ namespace RandoQuest;
 static partial class Checks
 {
     static Input Key(int key) => new(){Pressed={key}};
+    public static void EnglishStart(Game game)
+    {
+        Expect(game.Mode==Screen.Title && game.TitleLabels().SequenceEqual(new[]{"STANDARD CAMPAIGN","NEW SEED","HOW TO PLAY","QUIT"}),"English title");
+        game.Tick(Key(Enter));
+        Expect(game.Mode==Screen.Setup && Game.SetupNames[game.Choice]=="BEGIN JOURNEY","English setup");
+        game.Tick(Key(Enter));
+        Expect(game.Mode==Screen.Talk && game.Speaker=="THE SEA ABOVE" && game.Speech.StartsWith("You are Mira"),"English intro");
+        game.Tick(Key(Enter));
+        Expect(game.Mode==Screen.Play && game.Live?.Room.Name=="Wickfield" && Atlas.Regions[5].Story.StartsWith("Mira, the sea"),"English village");
+        Expect(Catalog.Name("bow")=="Star Bow" && Catalog.Foes[0].Name=="Briar Beetle" && Atlas.Vaults[0].Name=="Bellroot" &&
+            Atlas.Promises[0][1].StartsWith("My compass"),"English campaign data");
+        Console.WriteLine(Program.Build+" title, setup, intro and campaign data OK.");
+    }
     public static void Integration()
     {
         string path=Directory.CreateTempSubdirectory("rq-check-").FullName;
@@ -12,8 +25,7 @@ static partial class Checks
         {
             Store store=new(path);
             Game game=new(store);
-            game.Tick(Key(Enter));game.Tick(Key(Enter));game.Tick(Key(Enter));
-            Expect(game.Mode==Screen.Play && game.Live!=null,"Menu input");
+            EnglishStart(game);
             var s=game.Live!;
             var p=s.Hero;
             float x=p.Pos.X;
@@ -57,10 +69,15 @@ static partial class Checks
             Expect(t.Hero.Hp==t.Bag.MaxHp && t.Data.Deaths==1 && t.Room.Id==t.Data.Anchor,"Checkpoint");
             File.WriteAllText(store.Slot(0),"partial");
             Expect(store.Load(0)?.Room=="e6","Backup");
-            var legacy=new Save{Version=1,Pack=p.Bag.Copy(),Taken=new(){"s5/Samtal","s1/Gömma","c0.1/Djup","d3.I/Fyr"}};
+            var legacy=new Save{Version=1,Config=new("LYKTA"),Pack=p.Bag.Copy(),Taken=new(){"s5/Samtal","s1/Gömma","c0.1/Djup","d3.I/Fyr"}};
             store.Write(2,legacy);
             var upgraded=store.Load(2)!;
             Expect(upgraded.Version==2 && upgraded.Taken.SetEquals(new[]{"s5/Villager","s1/Cache","c0.1/Depths","d3.I/Beacon"}),"Save migration");
+            var migrant=new Game(store){Slot=2};
+            Expect(migrant.TitleLabels()[0]=="CONTINUE","English continue");
+            migrant.Tick(Key(Enter));
+            Expect(migrant.Live?.Data.Config.Seed=="LYKTA" && migrant.Live.Room.Name=="Wickfield" &&
+                migrant.Live.Run.Spoiler().Contains("Wickfield / DAY -> Bellroot"),"English world with original seed");
             var mixer=new Mixer(game,false);
             var pcm=new short[16000];
             for(int i=0;i<9;i++)

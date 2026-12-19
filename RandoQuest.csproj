@@ -7,12 +7,14 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationIcon>Native/RandoQuest.ico</ApplicationIcon>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
+    <AssemblyName Condition="'$(SelfContained)' == 'true'">RandoQuest-$(Version)-English</AssemblyName>
     <NuGetAudit>false</NuGetAudit>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
   <ItemGroup>
-    <None Update="Content/**;Native/README-SDL.txt;README.md;docs/*.png;docs/LOGIC.md;DEPENDENCIES.txt" CopyToOutputDirectory="PreserveNewest"/>
+    <None Update="Content/*.txt" TargetPath="Content/English/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+    <None Update="Native/README-SDL.txt;README.md;docs/*.png;docs/LOGIC.md;DEPENDENCIES.txt" CopyToOutputDirectory="PreserveNewest"/>
     <None Update="Native/SDL2.dll" Link="SDL2.dll" CopyToOutputDirectory="PreserveNewest" Condition="'$(RuntimeIdentifier)' == 'win-x64' Or ('$(RuntimeIdentifier)' == '' And '$(OS)' == 'Windows_NT')"/>
   </ItemGroup>
   <Target Name="IncludeRuntimeNotices" AfterTargets="Publish" Condition="'$(SelfContained)' == 'true'">

@@ -5,7 +5,7 @@ record Species(int Id,string Name,int Hp,float Speed,int Color,string Weak,strin
 static class Catalog
 {
     public static IEnumerable<string[]> Rows(string file) =>
-        File.ReadLines(Path.Combine(AppContext.BaseDirectory,"Content",file+".txt"))
+        File.ReadLines(Path.Combine(AppContext.BaseDirectory,"Content","English",file+".txt"))
         .Where(x=>x.Length>0 && !x.StartsWith('#')).Select(x=>x.Split('|'));
     public static int Hex(string s) => Convert.ToInt32(s,16);
     public static readonly Dictionary<string,Item> Items=Rows("items").Select(a=>new Item(a[0],a[1],a[2],Hex(a[3]),a[4])).ToDictionary(i=>i.Id);

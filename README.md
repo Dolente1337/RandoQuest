@@ -8,12 +8,14 @@
 
 ## Play
 
+The current build shows **V1.1.1 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
+
 | Platform | Instructions |
 | --- | --- |
-| Windows x64 | Extract the entire `RandoQuest-win-x64.zip` archive. Open the RandoQuest folder and run `RandoQuest.exe`. |
-| Linux x64 | Install SDL2 if needed. On Debian or Ubuntu use `sudo apt install libsdl2-2.0-0`. Run `tar -xzf RandoQuest-linux-x64.tar.gz` followed by `./RandoQuest/RandoQuest`. |
+| Windows x64 | Extract [RandoQuest-1.1.1-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.1.1/RandoQuest-1.1.1-English-win-x64.zip). Open the `RandoQuest-1.1.1-English` folder and run `RandoQuest-1.1.1-English.exe`. |
+| Linux x64 | Extract [RandoQuest-1.1.1-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.1.1/RandoQuest-1.1.1-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.1.1-English/RandoQuest-1.1.1-English`. |
 
-Both builds include the .NET runtime and work offline. Keep the Content folder and libraries beside the executable.
+Both builds include the .NET runtime and work offline. Keep the Content folder and libraries beside the executable. This release reads its data from `Content/English`. Previous save slots appear automatically. Select **Continue** to resume in English. A seed such as `LYKTA` keeps its original spelling so the world and rewards stay the same.
 
 1. Select an empty slot with Left or Right and press Enter on **Standard Campaign**.
 2. Select **Begin Journey**. The default seed is `BEACON`, with Normal difficulty and a goal of 14 Dawn Shards.
@@ -83,7 +85,7 @@ Each of the 12 regions has a Day and an Echo map with different paths and reside
 
 ## Save files
 
-Three local slots normally live in `%LOCALAPPDATA%\RandoQuest` on Windows or `~/.local/share/RandoQuest` on Linux. The game saves when you change rooms, claim rewards, clear trials or quit. A .bak file preserves the previous save. Saves include position, equipment, health, cleared rooms, terrain changes, beacons and elapsed time. Unfinished fights and puzzles restart when you leave a room or reload. Completed rooms stay clear. Version 1.1 imports version 1.0 check identifiers on load.
+Three local slots normally live in `%LOCALAPPDATA%\RandoQuest` on Windows or `~/.local/share/RandoQuest` on Linux. The game saves when you change rooms, claim rewards, clear trials or quit. A .bak file preserves the previous save. Saves include position, equipment, health, cleared rooms, terrain changes, beacons and elapsed time. Unfinished fights and puzzles restart when you leave a room or reload. Completed rooms stay clear. Version 1.1 and later import version 1.0 check identifiers on load.
 
 ## Build from source
 
@@ -115,7 +117,7 @@ dotnet run -c Release -- --spoiler BEACON
 dotnet run -c Release -- --smoke
 ```
 
-The first command checks movement, weapons, tools, saves, sound, collision maps and a deliberately circular dependency. It also runs three complete automated playthroughs and generates 1,000 seeds twice each. The backup test intentionally writes a broken save in a temporary directory. The smoke test runs SDL for 120 frames and writes `smoke.ppm`. For headless use, set both `SDL_VIDEODRIVER` and `SDL_AUDIODRIVER` to `dummy`. The spoiler command uses standard settings and writes `spoiler.txt`.
+The first command checks movement, weapons, tools, saves, sound, collision maps and a deliberately circular dependency. It also runs three complete automated playthroughs and generates 1,000 seeds twice each. The backup test intentionally writes a broken save in a temporary directory. The smoke test checks the English title menu, setup, opening dialogue and campaign data, runs SDL for 120 frames and writes `smoke.ppm`. For headless use, set both `SDL_VIDEODRIVER` and `SDL_AUDIODRIVER` to `dummy`. The spoiler command uses standard settings and writes `spoiler.txt`.
 
 The test player uses the same controls as the player and knows the map and puzzle solutions. Automated runs do not establish human completion time. Campaign length and difficulty still need human playtesting.
 

@@ -27,29 +27,37 @@ jobs:
       - run: dotnet bin/Release/net8.0/RandoQuest.dll --test 1000
       - run: dotnet bin/Release/net8.0/RandoQuest.dll --playthrough A-1 shuffle
       - run: dotnet bin/Release/net8.0/RandoQuest.dll --playthrough SVALA shuffle
-      - run: dotnet publish -c Release -r ${{ matrix.rid }} --self-contained true -p:DebugType=None -o dist/RandoQuest
-      - name: Start the Windows executable
+      - name: Publish to a versioned English folder
+        shell: bash
+        run: |
+          version=$(dotnet msbuild -nologo -getProperty:Version | tr -d '\r')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          game="RandoQuest-$version-English"
+          echo "GAME=$game" >> "$GITHUB_ENV"
+          dotnet publish -c Release -r ${{ matrix.rid }} --self-contained true -p:DebugType=None -o "dist/$game"
+          git diff --no-index --ignore-cr-at-eol -- Content "dist/$game/Content/English"
+      - name: Start the Windows executable and check its English text
         if: runner.os == 'Windows'
         env:
           SDL_VIDEODRIVER: dummy
           SDL_AUDIODRIVER: dummy
         run: |
-          $game = Start-Process -FilePath ./dist/RandoQuest/RandoQuest.exe -ArgumentList '--smoke' -WorkingDirectory $PWD.Path -Wait -PassThru
+          $game = Start-Process -FilePath "./dist/$env:GAME/$env:GAME.exe" -ArgumentList '--smoke' -WorkingDirectory $PWD.Path -Wait -PassThru
           if ($game.ExitCode -ne 0 -or !(Test-Path smoke.ppm)) { throw "Windows smoke test failed" }
-      - name: Start the Linux executable
+          Compress-Archive -Path "dist/$env:GAME" -DestinationPath "$env:GAME-win-x64.zip"
+      - name: Start the Linux executable and check its English text
         if: runner.os == 'Linux'
         env:
           SDL_VIDEODRIVER: dummy
           SDL_AUDIODRIVER: dummy
-        run: ./dist/RandoQuest/RandoQuest --smoke && test -s smoke.ppm
-      - if: runner.os == 'Linux'
-        run: tar -czf RandoQuest-linux-x64.tar.gz -C dist RandoQuest
-      - if: runner.os == 'Windows'
-        run: Compress-Archive -Path dist/RandoQuest -DestinationPath RandoQuest-win-x64.zip
+        run: |
+          "./dist/$GAME/$GAME" --smoke
+          test -s smoke.ppm
+          tar -czf "$GAME-linux-x64.tar.gz" -C dist "$GAME"
       - uses: actions/upload-artifact@v4
         with:
           name: RandoQuest-${{ matrix.rid }}
-          path: RandoQuest-${{ matrix.rid }}.*
+          path: RandoQuest-*-English-${{ matrix.rid }}.*
           if-no-files-found: error
   release:
     if: github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release RandoQuest v')
@@ -68,6 +76,9 @@ jobs:
         run: |
           version=$(printf '%s' "$MESSAGE" | head -1 | cut -d' ' -f3)
           [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test -s RandoQuest-win-x64.zip && test -s RandoQuest-linux-x64.tar.gz
-          sha256sum RandoQuest-win-x64.zip RandoQuest-linux-x64.tar.gz > SHA256SUMS.txt
-          gh release create "$version" RandoQuest-win-x64.zip RandoQuest-linux-x64.tar.gz SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "RandoQuest $version" --notes "Extract the full archive and start RandoQuest. Linux requires SDL2. Choose Standard Campaign to play the BEACON seed. The game, guide, and spoiler logs are in English."
+          game="RandoQuest-${version#v}-English"
+          win="$game-win-x64.zip"
+          linux="$game-linux-x64.tar.gz"
+          test -s "$win" && test -s "$linux"
+          sha256sum "$win" "$linux" > SHA256SUMS.txt
+          gh release create "$version" "$win" "$linux" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "RandoQuest $version (English)" --notes "Extract the full archive. On Windows run $game.exe in the new $game folder. On Linux run $game with SDL2 installed. Check the title screen for $version / English. Old shortcuts still open older builds. Choose Continue to keep an existing save or Standard Campaign in an empty slot to play BEACON."

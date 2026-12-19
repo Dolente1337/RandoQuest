@@ -10,7 +10,7 @@ static unsafe class Host
         Sdl.Check(SDL_Init(0x20|0x2000)==0);
         int* rect=stackalloc int[4];
         int scale=SDL_GetDisplayUsableBounds(0,rect)==0?Math.Clamp(Math.Min((rect[2]-36)/W,(rect[3]-56)/H),1,3):2;
-        nint window=SDL_CreateWindow("RandoQuest",0x2fff0000,0x2fff0000,W*scale,H*scale,0x24);
+        nint window=SDL_CreateWindow("RandoQuest "+Program.Build,0x2fff0000,0x2fff0000,W*scale,H*scale,0x24);
         Sdl.Check(window!=0);
         SDL_SetWindowMinimumSize(window,W,H);
         Canvas.SetIcon(window);
