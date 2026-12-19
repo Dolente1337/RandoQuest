@@ -39,6 +39,20 @@ sealed partial class Battle
             if(k==period-duration)m.Tell=0;
             return m.Aim*6.5f;
         }
+        void Breakwater()
+        {
+            if(m.Retreats!=2)return;
+            float bearing=Atan2(m.Aim.Y,m.Aim.X);
+            int count=m.Id switch{19 or 24=>8,21 or 26=>12,17 or 20=>6,_=>10};
+            for(int j=1;j<count;j++)
+            {
+                float angle=bearing+j*Tau/count;
+                if(!map.Fits(m.Pos+Angle(angle)*21,1,Travel.Shot))continue;
+                Shot(angle,m.Id is 23 or 27?1.95f:1.55f,108);
+            }
+            Burst(m.Pos+m.Aim*23,0xffdb7d,6,.45f);
+            Play?.Invoke(Sound.Clang);
+        }
         void Summon(int type)
         {
             if(Mobs.Count<6) Spawn(type,map.Move(m.Pos,side*27));
@@ -53,6 +67,8 @@ sealed partial class Battle
             }
             int k=--m.Ward;
             if(k==0){m.Ward=132;return;}
+            if(k==99)Play?.Invoke(Sound.Warn);
+            if(k==86)Breakwater();
             if(m.Exposed)
             {
                 if(k==52)
@@ -84,7 +100,7 @@ sealed partial class Battle
                     Vector2 stride=map.Move(m.Pos,m.Aim*4.4f,m.Radius,Travel.Enemy);
                     if(Vector2.DistanceSquared(m.Pos,stride)<1)m.Ward=64;
                     m.Pos=stride;
-                    if(Vector2.Distance(P.Pos,m.Pos)<23)Damage(3,m.Pos);
+                    if(Vector2.Distance(P.Pos,m.Pos)<23 && map.Clear(m.Pos,P.Pos))Damage(3,m.Pos);
                 }
                 if(k==63){Shake=6;Ring(m.Id==27?10:6,a,1.35f);}
             }
@@ -103,6 +119,7 @@ sealed partial class Battle
             }
             return;
         }
+        if(m.Tell==10)Play?.Invoke(Sound.Warn);
         if(m.Tell>0)m.Tell--;
         int period=m.Id switch{17=>rage?85:121,19=>138,20=>210,21=>85,24=>90,26=>60,_=>0};
         if(period>0 && (t+(m.Id==20?102:0))%period==period-19){m.Tell=19;m.Aim=f;}
@@ -178,6 +195,6 @@ sealed partial class Battle
         {
             m.Stun=22;m.Aim=m.Velocity=Vector2.Zero;Shake=5;Play?.Invoke(Sound.Stone);
         }
-        if(Vector2.Distance(P.Pos,m.Pos)<(m.Boss?19:12)) Damage(m.Boss?3:2,m.Pos);
+        if(Vector2.Distance(P.Pos,m.Pos)<19 && map.Clear(m.Pos,P.Pos))Damage(3,m.Pos);
     }
 }

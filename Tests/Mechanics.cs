@@ -11,7 +11,30 @@ static partial class Checks
         Portraits();
         Mechanics();
         Timing();
+        Telegraphs();
         Crossings();
+    }
+    static void Telegraphs()
+    {
+        Terrain t=new(27,15);Array.Fill(t.Cells,'.');
+        Hero p=new();p.Heal();
+        p.Arrive(Terrain.Point(15,7));
+        Battle fight=new(p,t,1);
+        var knight=fight.Spawn(13,Terrain.Point(10,7));
+        for(int i=0;i<27 && knight.Tell==0;i++)fight.Tick(new());
+        Expect(knight.Tell>12 && knight.State==Intent.Windup,"No charge warning");
+        while(knight.Tell>10)fight.Tick(new());
+        p.Pos=Terrain.Point(14,5);
+        t[13,7]='p';
+        for(int i=0;i<32 && knight.Stun==0;i++)fight.Tick(new());
+        Expect(knight.Stun>0 && knight.Aim.X>.98f && knight.Pos.X<208,"Baited charge should hit the pillar");
+        t[13,7]='.';
+        fight=new(p,t,1);
+        var guardian=fight.Spawn(26,Terrain.Point(7,7));
+        guardian.Ward=87;guardian.Retreats=2;guardian.Aim=Vector2.UnitX;
+        fight.Tick(new());
+        Expect(fight.Shots.Count==11 && fight.Shots.All(b=>Battle.Dir(b.Velocity).X<.99f),"Second ward safe lane");
+        Console.WriteLine("Charge lock, wall stagger and second ward opening OK.");
     }
     static void Timing()
     {

@@ -92,7 +92,7 @@ sealed partial class Canvas
         Diamond(x+ex/3,y+ey/3,3,Gold);
         if(p.Slashing)Star(x+ex,y+ey,2,White);
     }
-    public void Monster(Mob m,int t,bool lens,string counter)
+    public void Monster(Mob m,int t,bool lens,string counter,Terrain map)
     {
         int x=(int)m.Pos.X,y=(int)m.Pos.Y;
         int v=m.Id;
@@ -128,11 +128,30 @@ sealed partial class Canvas
         if(m.State==Intent.Notice)Center("!",y-r*2-11,Paper,1,x,true);
         if(m.Tell>0)
         {
-            int c=t%8<4?Rose:Gold;
-            int reach=m.Charging?105:m.Id is 3 or 9 or 10 or 12 or 14?77:21;
-            for(int k=6;k<=reach;k+=4)
-                Box(x+(int)(m.Aim.X*k),y+(int)(m.Aim.Y*k),3,2,c);
-            Center("!",y-r*2-15,c,2,x,true);
+            int c=m.Tell<=10?Rose:Gold;
+            int reach=m.Charging?105:m.Id is 3 or 9 or 10 or 12 or 14 || boss?77:21;
+            int count=m.Id switch{10=>4,14=>3,_=>1};
+            for(int i=0;i<count;i++)
+            {
+                float turn=m.Id==10?i*MathF.PI/2:(i-(count-1)*.5f)*.38f;
+                var dir=Battle.Angle(MathF.Atan2(m.Aim.Y,m.Aim.X)+turn);
+                for(int k=6;k<=reach;k+=4)
+                {
+                    Vector2 goal=m.Pos+dir*k;
+                    if(!map.Fits(goal,m.Charging?m.Radius:1,m.Charging?Travel.Enemy:Travel.Shot))break;
+                    Box((int)goal.X,(int)goal.Y,m.Tell<=10?3:2,2,c);
+                }
+            }
+            if(m.Retreats==2 && m.Ward>90)
+                for(int j=1;j<24;j++)
+                {
+                    var dot=m.Pos+Battle.Angle(MathF.Atan2(m.Aim.Y,m.Aim.X)+j*MathF.Tau/24)*30;
+                    Dot((int)dot.X,(int)dot.Y,c);
+                }
+            x-=(int)(m.Aim.X*Min(4,(24-m.Tell)/4));
+            y-=(int)(m.Aim.Y*Min(4,(24-m.Tell)/4));
+            if(m.Tell<7)Light(x,y-6,25,c,110);
+            Star(x,y-r*2-9,m.Tell<8?5:3,c);
         }
         y+=bob-r/2;
         int dark=Dark(col,112),mid=Dark(col,49),light=Bright(col,92);

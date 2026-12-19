@@ -3,7 +3,7 @@ using static System.MathF;
 namespace RandoQuest;
 
 enum Sound { Step, Slash, Bow, Hit, Hurt, Bell, Collect, Open, Boom, Die, Roll, Select, Win, Cast, Boss, Denied,
-    Land, Splash, Clang, Chain, Stone, Leaves, Chest, Fuse, Fall }
+    Land, Splash, Clang, Chain, Stone, Leaves, Chest, Fuse, Fall, Warn }
 sealed partial class Battle(Hero hero, Terrain map,int difficulty)
 {
     public readonly List<Mob> Mobs=new();
@@ -94,8 +94,9 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
             Stop=5;Shake=6;Burst(m.Pos,0xffd784,20);
             Play?.Invoke(Sound.Bell);
         }
+        if(m.Stun>0 && m.Charging && !m.Boss && kind=="blade")damage+=2;
         if(!weak && m.Hidden && P.Reveal==0) damage=1;
-        if((m.Id==6 || m.Id==13 || m.Id==22) && !weak && Vector2.Dot(m.Face,Dir(source-m.Pos))>.25f && m.Tell==0) damage=(damage+1)/2;
+        if(m.Stun==0 && (m.Id==6 || m.Id==13 || m.Id==22) && !weak && Vector2.Dot(m.Face,Dir(source-m.Pos))>.25f && m.Tell==0) damage=(damage+1)/2;
         if(weak) damage+=m.Boss?4:3;
         if(kind is "vine" or "lens" or "bell" or "frost") m.Stun=Math.Max(m.Stun,m.Boss?(weak?25:5):76);
         m.Hp-=damage;

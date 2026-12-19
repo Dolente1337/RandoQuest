@@ -4,33 +4,64 @@ namespace RandoQuest;
 
 sealed partial class Battle
 {
-    int[]? routes;
-    int refresh;
+    readonly Dictionary<float,(int[] Steps,int Target,int Until)> paths=new();
     readonly Queue<int> frontier=new();
     static readonly (int,int)[] neighbors={(0,-1),(-1,0),(1,0),(0,1)};
     Vector2 Pursue(Mob m,Vector2 target)
     {
         if(map.Clear(m.Pos,target,m.Radius,Travel.Enemy))return Dir(target-m.Pos);
-        if(routes==null || Clock>=refresh)
+        int dest=((int)target.Y>>4)*map.W+((int)target.X>>4);
+        paths.TryGetValue(m.Radius,out var cache);
+        var routes=cache.Steps;
+        if(routes==null || Clock>=cache.Until || cache.Target!=dest)
         {
             routes??=new int[map.Cells.Length];
-            Array.Fill(routes,-1);refresh=Clock+14;
-            int dest=((int)target.Y>>4)*map.W+((int)target.X>>4);
+            Array.Fill(routes,-1);
+            paths[m.Radius]=(routes,dest,Clock+14);
             routes[dest]=dest;frontier.Enqueue(dest);
             while(frontier.TryDequeue(out int k))
             foreach(var (dx,dy) in neighbors)
             {
                 int x=k%map.W+dx,y=k/map.W+dy,next=x+y*map.W;
-                if(!map.Walk(x,y) || routes[next]!=-1 || !map.Fits(Terrain.Point(x,y),6,Travel.Enemy))continue;
+                if(!map.Walk(x,y) || routes[next]!=-1 || !map.Fits(Terrain.Point(x,y),m.Radius,Travel.Enemy))continue;
                 routes[next]=k;frontier.Enqueue(next);
             }
         }
         int cell=((int)m.Pos.Y>>4)*map.W+((int)m.Pos.X>>4);
         int point=routes[cell];
         if(point<0)return Dir(target-m.Pos);
+        for(int i=0;i<3 && routes[point]>=0 && routes[point]!=point;i++)
+        {
+            int k=routes[point];
+            if(!map.Clear(m.Pos,Terrain.Point(k%map.W,k/map.W),m.Radius,Travel.Enemy))break;
+            point=k;
+        }
         Vector2 v=Terrain.Point(point%map.W,point/map.W);
         if(!map.Clear(m.Pos,v,m.Radius,Travel.Enemy))v=Terrain.Point(cell%map.W,cell/map.W);
         return Dir(v-m.Pos);
+    }
+    Vector2 Steer(Mob m,Vector2 wish,Vector2 side)
+    {
+        if(wish==Vector2.Zero)return wish;
+        Vector2 move=wish;
+        foreach(var other in Mobs)
+        {
+            if(other==m || other.Hp<=0)continue;
+            Vector2 away=m.Pos-other.Pos;
+            float space=m.Radius+other.Radius+9;
+            if(away.LengthSquared()>=space*space || Vector2.Dot(away,wish)>0)continue;
+            move+=Dir(away)*((space-away.Length())/space)+side*m.Surround*.42f;
+        }
+        bool Clear(Vector2 v)
+        {
+            Vector2 point=m.Pos+Dir(v)*12;
+            return map.At(point)!='!' && map.Clear(m.Pos,point,m.Radius,Travel.Enemy);
+        }
+        if(Clear(move))return Dir(move)*wish.Length();
+        if(Clear(wish))return wish;
+        if(Clear(side*m.Surround))return side*m.Surround;
+        if(Clear(-side*m.Surround)){m.Surround*=-1;return side*m.Surround;}
+        return wish;
     }
     void Hunt(Mob m)
     {
@@ -67,7 +98,7 @@ sealed partial class Battle
                 if(m.Alert==0){m.State=Intent.Patrol;break;}
                 m.Face=f;
                 float reach=m.Charging?112:ranged?129:m.Id is 5 or 15?44:25;
-                if(range<reach && sight && (!ranged || t%95>=45 || range<32))
+                if(range<reach && sight && (ranged || map.Clear(m.Pos,m.Pos+f*Min(32,Max(0,range-14)),m.Radius,Travel.Enemy)) && (!ranged || t%95>=45 || range<32))
                 {
                     m.State=Intent.Windup;
                     m.Timer=m.Tell=m.Charging?29:ranged?22:m.Id==16?10:17;
@@ -91,10 +122,17 @@ sealed partial class Battle
                     15=>t%63<18?side*1.84f:v,
                     _=>v
                 };
+                if(m.Id==9 && range>60)
+                {
+                    var wounded=Mobs.Where(a=>a!=m && a.Hp>0 && a.Hp<a.MaxHp && !a.Boss).MinBy(a=>Vector2.DistanceSquared(a.Pos,m.Pos));
+                    if(wounded!=null && Vector2.DistanceSquared(wounded.Pos,m.Pos)>73*73)v=Dir(wounded.Pos-m.Pos);
+                }
+                v=Steer(m,v,side);
                 if(m.Id==11 && t%30==0)Shots.Add(new(m.Pos,Vector2.Zero,79,2,"ember",true));
                 break;
             case Intent.Windup:
-                if(m.Timer>12)m.Aim=f;
+                if(m.Timer>12)m.Aim=m.Id==12?Dir(d+P.Velocity*Min(18,range/3)):f;
+                if(m.Timer==10)Play?.Invoke(Sound.Warn);
                 m.Face=m.Aim;
                 if(m.Timer>0)break;
                 m.State=Intent.Attack;m.Timer=m.Charging?23:8;
@@ -131,7 +169,9 @@ sealed partial class Battle
         Vector2 next=map.Move(m.Pos,m.Velocity,m.Radius,Travel.Enemy);
         if(m.Charging && m.State==Intent.Attack && Vector2.DistanceSquared(m.Pos,next)<.1f)
         {
-            m.State=Intent.Recover;m.Timer=39;Burst(m.Pos,0xf2bc78,6);
+            m.State=Intent.Recover;m.Timer=31;m.Stun=18;
+            m.Impulse=-m.Aim*2.1f;m.Velocity=Vector2.Zero;
+            Burst(m.Pos,0xf2bc78,6);
             Play?.Invoke(Sound.Stone);
         }
         m.Pos=next;

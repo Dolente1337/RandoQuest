@@ -63,7 +63,7 @@ sealed partial class Canvas
             {
                 case Building b:House(x,y,b.Style,echo);break;
                 case Site site:Thing(g,time,site);break;
-                case Mob m:Monster(m,time,g.Hero.Reveal>0,g.Battle.Counter(m));break;
+                case Mob m:Monster(m,time,g.Hero.Reveal>0,g.Battle.Counter(m),t);break;
                 case Trial active:Mechanism(active,time);break;
                 case Hero p:
                     Player(p,time,t.At(p.Pos) is '*' or 'w' or 'y',g.Notice>0 && g.Age<48);

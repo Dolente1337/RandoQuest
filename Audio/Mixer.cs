@@ -39,6 +39,7 @@ sealed unsafe class Mixer : IDisposable
     {
         switch(s)
         {
+            case Sound.Warn:Note(342,522,99,.065,1);Note(604,675,89,.05,0,45);break;
             case Sound.Slash:Note(900,90,105,.21,2);Note(380,90,88,.13);break;
             case Sound.Hit:Note(135,45,95,.32,1);Note(200,40,52,.21,2);break;
             case Sound.Hurt:Note(330,45,260,.28,1);break;
