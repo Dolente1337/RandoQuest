@@ -10,7 +10,45 @@ static partial class Checks
         ChamberChecks();
         Portraits();
         Mechanics();
+        Timing();
         Crossings();
+    }
+    static void Timing()
+    {
+        Terrain t=new(27,15);Array.Fill(t.Cells,'.');
+        Hero p=new();p.Heal();
+        Vector2 start=Terrain.Point(9,8);
+        p.Arrive(start);p.Invuln=0;
+        Battle fight=new(p,t,1);
+        for(int i=0;i<Hero.RollLength;i++)
+        {
+            fight.Tick(i==0?new(){Held={D},Pressed={E}}:new());
+            Expect(p.RollFrame==i && p.Dodging==(i>=3 && i<=15),"Roll timing "+i);
+            if(i==4)fight.Damage(3,p.Pos+Vector2.UnitX);
+        }
+        Expect(p.Slipped && p.Opening>0 && p.Hp==p.Bag.MaxHp,"Missing clean dodge");
+        var victim=fight.Spawn(13,p.Pos+new Vector2(26,0));victim.Stun=60;
+        fight.Tick(Key(Space));
+        for(int i=0;i<11 && fight.Stop==0;i++)fight.Tick(new());
+        Expect(p.Countercut && fight.Stop==5 && victim.Hp<victim.MaxHp,"Countercut");
+        p.Arrive(start);p.Bag.Add("hilt");
+        fight=new(p,t,1);
+        var seed=fight.Spawn(16,start+Battle.Angle(.44f)*32);seed.Stun=50;
+        fight.Tick(new(){Pressed={Space},Held={D}});
+        for(int i=0;i<11;i++)fight.Tick(new());
+        Expect(seed.Hp<=0,"Skipped target between sword samples");
+        p.Arrive(start);fight=new(p,t,1);
+        for(int i=0;i<4;i++)fight.Tick(Key(D));
+        float speed=p.Velocity.X;
+        fight.Tick(Key(A));
+        Expect(speed>1.7f && p.Velocity.X<-.9f,"Turn response");
+        fight.Tick(new());fight.Tick(new());
+        Expect(p.Velocity==Vector2.Zero,"Trailing movement");
+        t[10,8]='#';
+        p.Arrive(new(155,129));
+        for(int i=0;i<19;i++){fight.Tick(Key(D));Expect(t.Fits(p.Pos),"Corner penetration");}
+        Expect(p.Pos.X>164 && p.Pos.Y<=123.1f,"Corner catch");
+        Console.WriteLine("All 22 roll frames, countercut, extended arc, pivot, braking and corner assist OK.");
     }
     static void Mechanics()
     {

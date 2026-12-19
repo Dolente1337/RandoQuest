@@ -8,20 +8,27 @@ sealed class Hero
     public int Hp,Invuln,Swing,Recovery,Cooldown,Roll,Rest,Stride,Kills,Salves;
     public int Hurt,Fall,Buffer,RollBuffer,Cast,Reveal,Glide,Pull;
     public float Step;
+    public bool Backhand,Countercut,Slipped;
+    public int Follow,Opening;
+    public int RollFrame=>RollLength-Roll;
+    public int Reach=>Bag.Has("hilt")?32:26;
+    public int Sweep=>Backhand?-1:1;
+    public float Arc=>Bag.Has("hilt")?.88f:.48f;
     public Vector2 Landing,Origin,Anchor;
     public bool Airborne=>Glide>0 || Pull>0;
-    public bool Dodging=>Roll is >=7 and <=19;
+    public bool Dodging=>RollFrame is >=3 and <=15;
     public bool Slashing=>Swing is >=5 and <=11;
-    public float BladeAngle=>MathF.Atan2(SlashDir.Y,SlashDir.X)+(Swing switch
+    public float BladeAngle=>MathF.Atan2(SlashDir.Y,SlashDir.X)+Sweep*(Swing switch
     {
-        >11=>-1.25f-(15-Swing)*.13f,
-        >=5=>(8-Swing)*(Bag.Has("hilt")?.88f:.48f),
-        _=>1.5f+(5-Swing)*.09f
+        >11=>-3*Arc+(Swing-12)*.19f,
+        >=5=>(8-Swing)*Arc,
+        _=>3*Arc+(5-Swing)*.08f
     });
     public void Arrive(Vector2 position)
     {
         Pos=Origin=position;
-        Carry=Landed=false;
+        Carry=Landed=Backhand=Countercut=Slipped=false;
+        Follow=Opening=0;
         Invuln=75;
         Swing=Recovery=Roll=Stride=Hurt=Fall=Buffer=RollBuffer=Cast=Glide=Pull=0;
         Step=0;

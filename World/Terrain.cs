@@ -85,6 +85,21 @@ sealed class Terrain(int width,int height)
         }
         return pos;
     }
+    public Vector2 Step(Vector2 pos,Vector2 stride)
+    {
+        Vector2 next=Move(pos,stride);
+        if(stride.LengthSquared()<.16f || Vector2.DistanceSquared(pos,next)>.04f)return next;
+        Vector2 axis=Battle.Dir(stride);
+        Vector2 side=new(-axis.Y,axis.X);
+        for(int i=1;i<=7;i++)
+        for(int sign=-1;sign<=1;sign+=2)
+        {
+            Vector2 edge=pos+side*(sign*i);
+            if(!Fits(edge+axis*4) || !Clear(pos,edge,5,Travel.Foot))continue;
+            return Move(pos,side*(sign*Min(i,stride.Length()*.78f)));
+        }
+        return next;
+    }
     public bool Clear(Vector2 start,Vector2 end,float r=1,Travel mode=Travel.Shot)
     {
         int n=(int)Ceiling(Vector2.Distance(start,end)/1.5f);

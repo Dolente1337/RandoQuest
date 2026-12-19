@@ -35,12 +35,21 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
         Mobs.Add(m);
         return m;
     }
+    void Slip()
+    {
+        if(P.Slipped || P.RollFrame>8)return;
+        P.Slipped=true;P.Opening=40;
+        Burst(P.Pos,0x9affef,9,.65f);
+        Play?.Invoke(Sound.Bell);
+    }
     public void Damage(int amount,Vector2 from)
     {
-        if(P.Invuln>0 || P.Hp<=0 || P.Dodging || P.Airborne) return;
+        if(P.Invuln>0 || P.Hp<=0 || P.Airborne)return;
+        if(P.Dodging){Slip();return;}
         P.Hp-=Math.Max(1,amount+(Difficulty-1)-P.Bag["mail"]);
         P.Invuln=54+P.Bag["ring"]*14;
-        P.Impulse=Dir(P.Pos-from)*3.2f;
+        P.Impulse=(P.Pos==from?-P.Face:Dir(P.Pos-from))*3.2f;
+        P.Follow=P.Opening=0;
         P.Swing=P.Roll=P.Cast=0;
         P.Hurt=9;Stop=4;
         Shake=6; Flash=8;
@@ -101,7 +110,8 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
         m.Hit=7;
         m.Alert=190;
         float force=kind switch{"bomb"=>5,"fist"=>4.6f,"bow"=>1.25f,"blade"=>2.6f,"wind"=>3.1f,_=>1.6f};
-        if(kind!="hook")m.Impulse=Dir(m.Pos-source)*force/m.Mass;
+        if(kind=="blade" && P.Countercut)force=4.4f;
+        if(kind!="hook")m.Impulse=(m.Pos==source?P.Face:Dir(m.Pos-source))*force/m.Mass;
         if(!m.Boss && (force>=2 || weak))
         {
             m.Flinch=(int)(7/m.Mass)+1;
@@ -110,7 +120,18 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
                 m.Tell=0;m.State=Intent.Recover;m.Timer=9;
             }
         }
-        if(kind is "blade" or "fist" or "bomb")Stop=Math.Max(Stop,weak || damage>=6?4:3);
+        if(kind is "blade" or "fist" or "bomb")
+        {
+            bool heavy=force>4 || m.Boss && weak;
+            Stop=Math.Max(Stop,heavy?5:weak || m.Hp<=0?4:m.Mass>1?3:2);
+            if(kind=="blade")
+            {
+                Vector2 v=Dir(m.Pos-source);
+                Vector2 impact=m.Pos-v*m.Radius;
+                for(int i=-2;i<=2;i++)
+                    Sparks.Add(new(impact,v*1.8f+new Vector2(-v.Y,v.X)*i,7+Math.Abs(i),heavy?0xffc257:0xd9fcff));
+            }
+        }
         if(force>=4)Shake=Math.Max(Shake,5);
         Burst(m.Pos,weak?0xffdc72:0xf9fcff,weak?11:6);
         Play?.Invoke(Sound.Hit);
@@ -227,14 +248,15 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
             }
             if(shot.Hostile)
             {
-                if(!P.Dodging && !P.Airborne && Segment(previous,shot.Pos,P.Pos)<7)
+                if(!P.Airborne && Segment(previous,shot.Pos,P.Pos)<7)
                 {
+                    if(P.Dodging){if(P.Invuln==0)Slip();continue;}
                     if(P.Bag.Has("mirror") && P.Swing==0 && Vector2.Dot(P.Face,Dir(previous-P.Pos))>.45f)
                     {
                         Burst(shot.Pos,0x88ccff,6);
                         Play?.Invoke(Sound.Clang);
                     }
-                    else Damage(shot.Power,shot.Pos);
+                    else Damage(shot.Power,previous);
                     shot.Life=0;
                 }
                 continue;

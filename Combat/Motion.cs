@@ -58,6 +58,8 @@ sealed partial class Battle
         if(P.Cast>0)P.Cast--;
         if(P.Swing>0)P.Swing--;
         if(P.Rest>0)P.Rest--;
+        if(P.Follow>0)P.Follow--;
+        if(P.Opening>0)P.Opening--;
         if(P.Roll>0)P.Roll--;
         if(P.Buffer>0)P.Buffer--;
         if(P.RollBuffer>0)P.RollBuffer--;
@@ -84,6 +86,7 @@ sealed partial class Battle
         }
         if(P.RollBuffer>0 && P.Rest==0 && P.Swing<5)
         {
+            P.Slipped=false;P.Follow=0;
             P.Roll=Hero.RollLength;P.Rest=P.Bag.Has("wing")?35:48;
             P.RollDir=v==Vector2.Zero?P.Face:Dir(v);
             P.RollBuffer=P.Cast=P.Swing=P.Stride=0;P.Velocity=Vector2.Zero;
@@ -91,12 +94,14 @@ sealed partial class Battle
         }
         if(P.Roll>0)
         {
-            float u=(Hero.RollLength-P.Roll+.5f)/Hero.RollLength;
+            float u=(P.RollFrame+.5f)/Hero.RollLength;
             float speed=.48f+3.45f*Pow(Sin(PI*Pow(u,.8f)),1.6f);
             Vector2 next=map.Move(P.Pos,P.RollDir*speed);
             if(P.Roll%4==0 && next!=P.Pos)Burst(P.Pos,map.At(P.Pos) is '*' or 'w' or 'y'?0x87edff:0xe9cc91,2,.34f);
             if(P.Roll==4)Play?.Invoke(Sound.Land);
-            P.Pos=next;return;
+            P.Pos=next;
+            if(P.Roll<=3)P.Velocity=v*(4-P.Roll)*.31f;
+            return;
         }
         Vector2 old=P.Pos;
         float pace=1.76f+P.Bag["spur"]*.16f;
@@ -105,26 +110,52 @@ sealed partial class Battle
         if(input.Is(Act.Walk))pace*=.55f;
         if(P.Carry)pace*=.74f;
         if(P.Swing>0)pace*=P.Slashing?.63f:.82f;
-        float weight=v==Vector2.Zero?.63f:Vector2.Dot(P.Velocity,v)<0?.8f:.53f;
-        P.Velocity=Vector2.Lerp(P.Velocity,v*pace,weight);
-        if(P.Velocity.LengthSquared()<.003f)P.Velocity=Vector2.Zero;
-        P.Pos=map.Move(old,P.Velocity);
+        if(v==Vector2.Zero)
+        {
+            float brake=P.Carry?.48f:.69f;
+            P.Velocity=Dir(P.Velocity)*Max(0,P.Velocity.Length()-brake);
+        }
+        else
+        {
+            Vector2 heading=Dir(v);
+            float forward=Vector2.Dot(P.Velocity,heading);
+            Vector2 lateral=P.Velocity-heading*forward;
+            float accel=forward<0?1.12f:forward<.25f?.94f:.46f;
+            if(P.Carry)accel*=.74f;
+            float target=pace*v.Length();
+            float speed=Min(target,Max(0,forward)+accel);
+            P.Velocity=heading*speed+lateral*.32f;
+        }
+        P.Pos=map.Step(old,P.Velocity);
+        P.Velocity=P.Pos-old;
         Footsteps(old);
         bool item=input.Is(Act.Use);
         if(item && P.Swing<5 && (!P.Carry || P.Active!="fist" || input.Hit(Act.Use)))Use();
         if(P.Airborne)return;
         if((P.Buffer>0 || input.Is(Act.Attack)) && P.Recovery==0 && P.Cast<8)
         {
-            P.Buffer=0;P.Swing=Hero.SwingLength;P.Recovery=20;P.SlashDir=P.Face;struck.Clear();
+            P.Backhand=P.Follow>0 && !P.Backhand;
+            P.Countercut=P.Opening>0;
+            P.Follow=31;P.Buffer=P.Opening=P.Cast=0;
+            P.Swing=Hero.SwingLength;P.Recovery=P.Countercut?23:P.Backhand?21:19;
+            P.SlashDir=P.Face;struck.Clear();
         }
         if(!P.Slashing)return;
         if(P.Swing==11)Play?.Invoke(Sound.Slash);
-        Vector2 tip=P.Pos+Angle(P.BladeAngle)*(P.Bag.Has("hilt")?32:26);
+        float end=P.BladeAngle;
+        float start=end-(P.Swing==11?0:P.Arc*P.Sweep);
+        float radius=P.Bag.Has("hilt")?7:4;
         for(int i=Mobs.Count-1;i>=0;i--)
         {
             var m=Mobs[i];
-            if(Segment(P.Pos,tip,m.Pos)>m.HurtRadius+(P.Bag.Has("hilt")?7:4) || !map.Clear(P.Pos,m.Pos) || !struck.Add(m))continue;
-            Strike(m,3+P.Bag["edge"],"blade",P.Pos);
+            if(m.Hp<=0 || struck.Contains(m) || Vector2.DistanceSquared(P.Pos,m.Pos)>Pow(P.Reach+m.HurtRadius+radius,2))continue;
+            Vector2 d=m.Pos-P.Pos;
+            float offset=IEEERemainder(Atan2(d.Y,d.X)-start,Tau)*P.Sweep;
+            float closest=offset>=0 && offset<=Abs(end-start)?start+P.Sweep*offset:
+                Vector2.Dot(d,Angle(start))>Vector2.Dot(d,Angle(end))?start:end;
+            if(Segment(P.Pos,P.Pos+Angle(closest)*P.Reach,m.Pos)>m.HurtRadius+radius || !map.Clear(P.Pos,m.Pos))continue;
+            struck.Add(m);
+            Strike(m,3+P.Bag["edge"]+(P.Countercut?3:0),"blade",P.Pos);
         }
     }
     bool Impact(Bolt shot,Vector2 previous)

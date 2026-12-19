@@ -57,9 +57,18 @@ sealed partial class Canvas
     }
     void Tumble(Hero p,int x,int y,int time)
     {
-        int frame=Hero.RollLength-p.Roll;
+        int frame=p.RollFrame;
         int direction=p.RollDir.X<0 || p.RollDir.X==0 && p.RollDir.Y<0?-1:1;
         Shadow(x,y+3,10,3);
+        if(p.Dodging)
+        {
+            for(int j=0;j<7;j++)
+            {
+                double glint=(frame+j)*.31*direction;
+                int u=x+(int)(Cos(glint)*12),v=y-7+(int)(Sin(glint)*10);
+                Box(u,v,2,1,j<4?Sea:Paper);
+            }
+        }
         if(frame<3 || frame>=19)
         {
             int tuck=frame<3?frame:21-frame;
@@ -92,6 +101,10 @@ sealed partial class Canvas
         switch(action)
         {
             case Pose.Idle:bob=time%102<48?0:1;break;
+            case Pose.Slash:
+                foot=p.Slashing?4:2;
+                lean=side?dir*(p.Swing>11?-2:p.Slashing?2:0):0;
+                bob=p.Swing>11?-1:p.Swing>7?1:0;break;
             case Pose.Walk:foot=steps[k];bob=k%4==2?1:0;break;
             case Pose.Run:foot=run[k];bob=(k%4) switch{1 or 2=>2,_=>0};lean=dir;break;
             case Pose.Swim:bob=wave-2;foot=steps[time/4%8];break;

@@ -45,6 +45,11 @@ sealed partial class Canvas
         RoyalBody(p,x,y,facing,time,action,wet);
         if(p.Hurt>0 || p.Invuln<60 && p.Invuln>0 && time%7<3)
             Light(x,y-7,16,p.Hurt>0?Rose:White,p.Hurt>0?161:75);
+        if(p.Opening>0)
+        {
+            Light(x,y-12,26,Sea,56);
+            Star(x+8,y-18,2+time/6%2,Paper);
+        }
         if(p.Carry)
         {
             Rock(x,y-30,0xc49b7b);Diamond(x,y-32,3,Gold);
@@ -70,14 +75,14 @@ sealed partial class Canvas
         }
         if(p.Swing==0)return;
         double arc=p.BladeAngle;
-        int length=p.Bag.Has("hilt")?32:26;
+        int length=p.Reach;
         y-=5;
         if(p.Slashing)
         for(int j=0;j<Min(26,(12-p.Swing)*9);j++)
         {
             int r=length-j/10;
-            int color=j<6?White:j<16?Gold:0xe98749;
-            int dx=(int)(Cos(arc-j*.046)*r),dy=(int)(Sin(arc-j*.046)*r);
+            int color=j<6?White:p.Countercut?Sea:j<16?Gold:0xe98749;
+            int dx=(int)(Cos(arc-p.Sweep*j*.046)*r),dy=(int)(Sin(arc-p.Sweep*j*.046)*r);
             Box(x+dx,y+dy,j<20?3:2,2,color);
         }
         if(p.Swing<5)length=12+p.Swing*3;
