@@ -41,7 +41,7 @@ sealed partial class Canvas
         {
             int x=ix*16,y=iy*16,n=Noise(ix,iy);
             char tile=t[ix,iy];
-            if(tile is '~' or '*' or '=')
+            if(tile is '~' or '*' or '=' or '?' or '^')
             {
                 int w=outside?water:Mix(0x0d152b,accent,44);
                 int ripple=(int)(Sin(time*.05+iy*1.6+ix*.6)*2);
@@ -56,6 +56,16 @@ sealed partial class Canvas
                 Box(x+4+ripple,height,3+(n&3),1,Bright(w,54));
                 Box(x+3-ripple,height+1,2,1,Bright(w,27));
                 if((n+time/25)%11==0)Star(x+9,height-2,1,0xbdebec);
+                if(tile=='^')
+                {
+                    Box(x,y+3,16,10,0x7d74b9);Box(x,y+4,16,1,0xcac1ff);
+                    Diamond(x+8,y+8,3,Sea);Diamond(x+8,y+8,1,White);
+                }
+                if(tile=='*' && reg.Biome=="lava")
+                {
+                    Box(x,y,16,16,0x6199b1);Box(x+1,y+1,14,14,0x91c3d1);
+                    Line(x+3,y+8,x+8,y+3,White);Line(x+9,y+10,x+12,y+7,White);
+                }
                 if(tile=='=')
                 {
                     int pier=echo?0x816182:0xa96849;
@@ -141,6 +151,10 @@ sealed partial class Canvas
                     else Tree(x,y,leaf,n,time);
                     break;
                 case '#':Cliff(x-8,y-9,Dark(reg.Path,echo?150:92),n,t[ix,iy-1]!='#');break;
+                case 'i':
+                    Rock(x,y,0x6699c9);
+                    Diamond(x,y-4,6,0xc3ebff);Diamond(x+1,y-3,4,0x77bbc8);Star(x-3,y-6,2,White);
+                    break;
                 case '%': Rock(x,y,Dark(path,72));break;
             }
         }

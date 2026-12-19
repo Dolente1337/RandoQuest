@@ -31,8 +31,13 @@ static unsafe class Sdl
     [DllImport(Lib)] public static extern int SDL_InitSubSystem(uint flags);
     [DllImport(Lib)] public static extern void SDL_Quit();
     [DllImport(Lib)] public static extern nint SDL_GetError();
+    [DllImport(Lib)] public static extern int SDL_GetDisplayUsableBounds(int display,int* rect);
+    [DllImport(Lib)] public static extern void SDL_SetWindowMinimumSize(nint window,int w,int h);
     [DllImport(Lib)] public static extern nint SDL_CreateWindow(string title,int x,int y,int w,int h,uint flags);
     [DllImport(Lib)] public static extern int SDL_SetWindowFullscreen(nint window,uint flags);
+    [DllImport(Lib)] public static extern nint SDL_CreateRGBSurfaceFrom(int* ptr,int w,int h,int depth,int pitch,uint r,uint g,uint b,uint a);
+    [DllImport(Lib)] public static extern void SDL_SetWindowIcon(nint window,nint icon);
+    [DllImport(Lib)] public static extern void SDL_FreeSurface(nint surface);
     [DllImport(Lib)] public static extern void SDL_DestroyWindow(nint window);
     [DllImport(Lib)] public static extern nint SDL_CreateRenderer(nint window,int index,uint flags);
     [DllImport(Lib)] public static extern int SDL_RenderSetLogicalSize(nint renderer,int w,int h);

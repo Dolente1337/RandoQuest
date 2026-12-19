@@ -123,7 +123,7 @@ sealed class Trial
             }
             return false;
         }
-        if(Task=="veil" && input.Is(Input.X) && p.Active=="lens") Show=180;
+        if(Task=="veil" && (input.Is(Input.X) || input.Is(Input.K)) && p.Active=="lens") Show=180;
         if(Task=="race" && Timer>0 && --Timer==0){Array.Clear(Lamps);Progress=0;}
         bool used=false;
         int near=-1;

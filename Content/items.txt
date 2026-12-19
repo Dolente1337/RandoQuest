@@ -21,7 +21,7 @@ mail|Vågplåt|stat|79b5e5|Minskar skada. Du förlorar alltid minst ett liv.
 spur|Kvicksilver|stat|5ce4cf|Ökar löphastigheten.
 coil|Stormspole|stat|fff79d|Kortare väntan mellan aktiva förmågor.
 salve|Växtsalva|stat|63cf8c|Läk fyra liv med R. Fyll på vid en fyr.
-charm|Askamulet|stat|f88154|Återuppstår en gång vid död. Laddas vid fyren.
+charm|Askamulett|stat|f88154|Återuppstår en gång vid död. Laddas vid fyren.
 ring|Bärnstensring|stat|ffc057|Förlänger osårbarheten vid en träff.
 mirror|Månsköld|stat|97b3ec|Stoppar fientliga skott framifrån mellan hugg.
 map|Vandrarkarta|stat|f5d490|Visar återstående fynd per plats på kartan.

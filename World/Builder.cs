@@ -81,6 +81,12 @@ static class Builder
                     Paint(cx,cy+1,0,',');
                 }
             }
+            for(int y=2;y<t.H-2;y++)
+            for(int x=2;x<t.W-2;x++)
+            {
+                if(biome=="snow" && t[x,y]=='%') t[x,y]='i';
+                if(r.Layer==1 && t[x,y]=='~' && (x%11==5 || y%9==4))t[x,y]='?';
+            }
             for(int i=0;i<200 && spawns.Count<9;i++)
             {
                 int x=3+random.Pick(49),y=3+random.Pick(33);

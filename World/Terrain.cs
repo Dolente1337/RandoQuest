@@ -11,7 +11,7 @@ sealed class Terrain(int width,int height)
         set {if(x>=0 && y>=0 && x<W && y<H) Cells[y*W+x]=value;}
     }
     public static Vector2 Point(int x,int y) => new(x*16+8,y*16+8);
-    public bool Walk(int x,int y) => this[x,y] is '.' or ',' or '=' or ':' or '+' or '!' or '*';
+    public bool Walk(int x,int y) => this[x,y] is '.' or ',' or '=' or ':' or '+' or '!' or '*' or '^';
     public bool Fits(Vector2 p,int r=5)
     {
         int x=(int)p.X, y=(int)p.Y;

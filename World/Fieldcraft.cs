@@ -16,7 +16,7 @@ sealed partial class Session
     void Ignite(Vector2 point)
     {
         int x=(int)point.X>>4,y=(int)point.Y>>4;
-        if(Land.Tiles[x,y]=='T')OpenTile(x,y);
+        if(Land.Tiles[x,y] is 'T' or 'i')OpenTile(x,y);
     }
     void Fieldcraft(Input input)
     {
@@ -39,7 +39,7 @@ sealed partial class Session
         {
             Vector2 point=Hero.Pos+Hero.Face*d;
             char tile=t[(int)point.X>>4,(int)point.Y>>4];
-            if(tile=='~')
+            if(tile is '~' or '?')
             {
                 if(Atlas.Regions[Room.Region].Biome=="lava" && Hero.Active!="wind")break;
                 crossing=true;

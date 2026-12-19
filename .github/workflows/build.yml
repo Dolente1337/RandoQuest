@@ -25,16 +25,25 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libsdl2-2.0-0
       - run: dotnet build -c Release
       - run: dotnet bin/Release/net8.0/RandoQuest.dll --test 1000
-      - run: dotnet publish -c Release -r ${{ matrix.rid }} --self-contained true -p:DebugType=None -o dist
-      - name: Smoke test published game
+      - run: dotnet publish -c Release -r ${{ matrix.rid }} --self-contained true -p:DebugType=None -o dist/RandoQuest
+      - name: Start the Windows executable
+        if: runner.os == 'Windows'
         env:
           SDL_VIDEODRIVER: dummy
           SDL_AUDIODRIVER: dummy
-        run: dotnet dist/RandoQuest.dll --smoke
+        run: |
+          $game = Start-Process -FilePath ./dist/RandoQuest/RandoQuest.exe -ArgumentList '--smoke' -WorkingDirectory $PWD.Path -Wait -PassThru
+          if ($game.ExitCode -ne 0 -or !(Test-Path smoke.ppm)) { throw "Windows smoke test failed" }
+      - name: Start the Linux executable
+        if: runner.os == 'Linux'
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: ./dist/RandoQuest/RandoQuest --smoke && test -s smoke.ppm
       - if: runner.os == 'Linux'
-        run: tar -C dist -czf RandoQuest-linux-x64.tar.gz .
+        run: tar -czf RandoQuest-linux-x64.tar.gz -C dist RandoQuest
       - if: runner.os == 'Windows'
-        run: Compress-Archive -Path dist/* -DestinationPath RandoQuest-win-x64.zip
+        run: Compress-Archive -Path dist/RandoQuest -DestinationPath RandoQuest-win-x64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: RandoQuest-${{ matrix.rid }}
@@ -57,4 +66,6 @@ jobs:
         run: |
           version=$(printf '%s' "$MESSAGE" | head -1 | cut -d' ' -f3)
           [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          gh release create "$version" RandoQuest-win-x64.zip RandoQuest-linux-x64.tar.gz --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "RandoQuest $version" --notes "Windows and Linux x64. Extract the archive and run RandoQuest. Linux requires SDL2. See README for controls, settings and seed logic."
+          test -s RandoQuest-win-x64.zip && test -s RandoQuest-linux-x64.tar.gz
+          sha256sum RandoQuest-win-x64.zip RandoQuest-linux-x64.tar.gz > SHA256SUMS.txt
+          gh release create "$version" RandoQuest-win-x64.zip RandoQuest-linux-x64.tar.gz SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "RandoQuest $version" --notes "Packa upp spelet och starta RandoQuest. På Linux behövs SDL2. Välj Standardkampanj för att börja med seed LYKTA. Kontroller och bygginstruktioner finns i README."

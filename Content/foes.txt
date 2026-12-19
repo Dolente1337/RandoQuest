@@ -13,7 +13,7 @@
 11|Gravklocka|5|64|f6a558|wind|Lämnar ett brinnande spår.
 12|Spegelfly|4|88|9dc5ff|bow|Härmar dina rörelser.
 13|Rostsoldat|9|60|d3ab8b|frost|Höjer skölden före ett anfall.
-14|Blåslampa|5|33|ff5576|tide|Spottar en solfjäder av eld.
+14|Blåslampa|5|33|ff5576|frost|Spottar en solfjäder av eld.
 15|Nålspindel|4|85|ecdd6c|bomb|Kastar sig åt sidan och biter.
 16|Fröunge|2|109|bada64|fire|Liten men envis.
 17|Rotmodern|46|45|a6d94d|fire|Bränn rotkronan. Akta de spirande fröna.

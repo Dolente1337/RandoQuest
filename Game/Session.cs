@@ -132,7 +132,9 @@ sealed partial class Session
         var t=Land.Tiles;
         for(int i=0;i<t.Cells.Length;i++)
         {
-            if(t.Cells[i]=='~' && Bag.Has(Atlas.Regions[Room.Region].Biome=="lava"?"frost":"tide")) t.Cells[i]='*';
+            if(Room.Layer==1 && t.Cells[i]=='*' && (i%t.W%11==5 || i/t.W%9==4) && Bag.Has("lens")) t.Cells[i]='^';
+            if(t.Cells[i]=='?' && Bag.Has("lens"))t.Cells[i]='^';
+            if((t.Cells[i]=='~' || t.Cells[i]=='?') && Bag.Has(Atlas.Regions[Room.Region].Biome=="lava"?"frost":"tide")) t.Cells[i]='*';
             if(t.Cells[i]=='%' && Bag.Has("fist")) t.Cells[i]=':';
             if(Data.Paths.Count>0 && Data.Paths.Contains(FieldKey(i)))t.Cells[i]='.';
         }
