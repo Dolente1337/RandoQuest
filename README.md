@@ -8,28 +8,29 @@
 
 ## Play
 
-The current build shows **V1.1.1 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
+The current build shows **V1.2.0 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
 
 | Platform | Instructions |
 | --- | --- |
-| Windows x64 | Extract [RandoQuest-1.1.1-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.1.1/RandoQuest-1.1.1-English-win-x64.zip). Open the `RandoQuest-1.1.1-English` folder and run `RandoQuest-1.1.1-English.exe`. |
-| Linux x64 | Extract [RandoQuest-1.1.1-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.1.1/RandoQuest-1.1.1-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.1.1-English/RandoQuest-1.1.1-English`. |
+| Windows x64 | Extract [RandoQuest-1.2.0-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.2.0/RandoQuest-1.2.0-English-win-x64.zip). Open the `RandoQuest-1.2.0-English` folder and run `RandoQuest-1.2.0-English.exe`. |
+| Linux x64 | Extract [RandoQuest-1.2.0-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.2.0/RandoQuest-1.2.0-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.2.0-English/RandoQuest-1.2.0-English`. |
 
 Both builds include the .NET runtime and work offline. Keep the Content folder and libraries beside the executable. This release reads its data from `Content/English`. Previous save slots appear automatically. Select **Continue** to resume in English. A seed such as `LYKTA` keeps its original spelling so the world and rewards stay the same.
 
 1. Select an empty slot with Left or Right and press Enter on **Standard Campaign**.
 2. Select **Begin Journey**. The default seed is `BEACON`, with Normal difficulty and a goal of 14 Dawn Shards.
 3. Talk to Ylva west of the beacon. Press **M** for the local map. Gold markers show item locations. The red temple northeast of the starting village is Bellroot in the standard campaign.
-4. Press **E** near signs and doorways to travel. A locked gate tells you what you need. **H** gives a hint based on your current gear. In a puzzle room, H resets the puzzle.
+4. Read the prompt on the near bank. Equip a tool with **Tab** and use it with **X**. Walk to the sign or doorway on the far side and press **E** to travel. **H** suggests a reachable goal or resets the current puzzle.
 5. Free the ten beacons. Collect the gift at each altar before leaving. The Last Beacon stands in Skyspire. You can keep exploring after the ending.
 
 ## Controls
 
 | Action | Keyboard | Xbox-style controller |
 | --- | --- | --- |
-| Move and aim | WASD or arrow keys | Left stick or D-pad |
+| Move | WASD or arrow keys | Left stick or D-pad |
+| Aim independently | Hold WASD and aim with arrow keys | Right stick |
 | Swing sword, hold to repeat | Space, Z or J | X |
-| Dodge | Shift or L | B |
+| Roll | Shift or L | B |
 | Open, talk, travel, activate | E or Enter | A |
 | Use equipped tool | X or K | Y |
 | Cycle tools | Q or C | LB or RB |
@@ -42,9 +43,32 @@ Both builds include the .NET runtime and work offline. Keep the Content folder a
 | Quick save | F5 | LT |
 | Toggle fullscreen | F11 | Keyboard |
 
-Hold the attack button to keep swinging. Arrows and active tools recharge automatically. A warning line shows where a charging enemy is about to strike. When a boss is surrounded by turquoise sparks, use its weakness to shorten the shield phase. Press H in a boss room for a clue.
+Roll as an attack arrives. The middle of the roll protects you. The opening and landing leave you vulnerable. The thin line below your health bar shows when you can roll again. The Swallow Wing shortens that wait.
 
-Rest at a beacon with E to refill health and salve and set a checkpoint. Once you have the Dusk Bell, resting also switches between Day and Echo. Open the world map, select an active beacon and press E to travel. Q and C switch map layers. **Return to Beacon** in the pause menu also works inside a temple.
+The sword follows the direction you chose at the start of the swing. You can step sideways during the cut. Tap just before recovery ends to queue a strike or hold to repeat. A dotted line shows an enemy's intended attack. Watch for a gold arc when a guardian recovers. Strike from that side or interrupt a ward with the guardian's special weakness. Press H for a clue.
+
+![The Brass Ram lining up a charge](docs/ram.png) ![An opening behind the ram](docs/counter.png)
+
+## Crossing the world
+
+![Grappling across a cut in Copper Ridge](docs/grapple.png) ![Wickfield in Echo](docs/e5.png)
+
+| Tool | How to use it |
+| --- | --- |
+| Grapple Chain | Aim at a brass ring. When it shines green, press X to shoot the chain. You can also pull yourself toward an enemy. |
+| Ember Wand | Shoot dry thickets, ice or unlit torches. |
+| Stone Gauntlets | Press X to lift a nearby boulder. Press again to throw it or place a puzzle stone one tile ahead. E pushes ordinary blocks. |
+| Tide Boots | Walk through deep water. Expect slower steps and a wake. |
+| Echo Lens | Press X to reveal hidden paths, invisible enemies and the order of veiled plates. |
+| Wind Cloak | Follow the moving chevrons. Glide across broken decking and over enemies. |
+| Mining Bombs | Place one against a fracture. Watch the fuse and move while it burns. Solid walls stop the blast. |
+| Dusk Bell | Ring it with X at a beacon to change worlds, at a resonator to open a path or near enemies to interrupt them. |
+| Root Flute | Play beside dormant roots to wake them. It can also bind enemies. |
+| Frost Needle | Fire a volley at lava or burning braziers. |
+| Sun Prism | Aim a ray into a crystal. In mirror rooms, rotate the prisms with E and shoot the center once all four point inward. |
+| Wick Lantern | Carry it for more light, then raise it with X to clear dense gloom. |
+
+Rest at a beacon with E to refill health and salve and set a checkpoint. To cross between Day and Echo, equip the Dusk Bell and press X at the beacon. Open the world map, select an active beacon and press E to travel. Q and C switch map layers. **Return to Beacon** in the pause menu also works inside a temple.
 
 ## Create and share a run
 
@@ -76,8 +100,8 @@ Each of the 12 regions has a Day and an Echo map with different paths and reside
 | Tide Maw | Hit targets and race between plates | Undertone |
 | Night Loom | Remember a path and reveal it with the lens | Nightweaver |
 | Suntrap | Extinguish fires with the Frost Needle | Drought Sun |
-| Porcelain Keep | Push a heavy block around a corner | Chalk Warden |
-| The Galleon | Dash through seals with the cloak | Whirlwing |
+| Porcelain Keep | Carry a stone around a partition | Chalk Warden |
+| The Galleon | Glide over the broken deck | Whirlwing |
 | Bone Choir | Ring bells in order | The Hollow |
 | Winter Garden | Awaken dormant roots | Rime Giant |
 | Mirror Foundry | Direct light toward the center | Light Smith |
@@ -85,7 +109,7 @@ Each of the 12 regions has a Day and an Echo map with different paths and reside
 
 ## Save files
 
-Three local slots normally live in `%LOCALAPPDATA%\RandoQuest` on Windows or `~/.local/share/RandoQuest` on Linux. The game saves when you change rooms, claim rewards, clear trials or quit. A .bak file preserves the previous save. Saves include position, equipment, health, cleared rooms, terrain changes, beacons and elapsed time. Unfinished fights and puzzles restart when you leave a room or reload. Completed rooms stay clear. Version 1.1 and later import version 1.0 check identifiers on load.
+Three local slots normally live in `%LOCALAPPDATA%\RandoQuest` on Windows or `~/.local/share/RandoQuest` on Linux. The game saves when you change rooms, claim rewards, clear trials or quit. A .bak file preserves the previous save. Saves include position, equipment, health, cleared rooms, terrain changes, beacons and elapsed time. Unfinished fights and puzzles restart when you leave a room or reload. Completed rooms and opened passages stay clear. Saving during a glide or grapple records the last safe takeoff position. Version 1.1 and later import version 1.0 check identifiers on load.
 
 ## Build from source
 
@@ -110,6 +134,7 @@ dotnet publish -c Release -r linux-x64 --self-contained true -p:DebugType=None -
 Run the following commands from the project directory.
 
 ```sh
+dotnet run -c Release -- --mechanics
 dotnet run -c Release -- --test 1000
 dotnet run -c Release -- --playthrough BEACON
 dotnet run -c Release -- --playthrough DUSK shuffle
@@ -117,7 +142,7 @@ dotnet run -c Release -- --spoiler BEACON
 dotnet run -c Release -- --smoke
 ```
 
-The first command checks movement, weapons, tools, saves, sound, collision maps and a deliberately circular dependency. It also runs three complete automated playthroughs and generates 1,000 seeds twice each. The backup test intentionally writes a broken save in a temporary directory. The smoke test checks the English title menu, setup, opening dialogue and campaign data, runs SDL for 120 frames and writes `smoke.ppm`. For headless use, set both `SDL_VIDEODRIVER` and `SDL_AUDIODRIVER` to `dummy`. The spoiler command uses standard settings and writes `spoiler.txt`.
+The mechanics check exercises movement, attacks, cover, boss counters and the tool alternatives at every physical approach. The full test also checks saves, sound and a deliberately circular dependency. It plays three complete campaigns through game inputs and generates 1,000 seeds twice each. The backup test intentionally writes a broken save in a temporary directory. The smoke test checks the English title menu, setup, opening dialogue and campaign data, runs SDL for 120 frames and writes `smoke.ppm`. For headless use, set both `SDL_VIDEODRIVER` and `SDL_AUDIODRIVER` to `dummy`. The spoiler command uses standard settings and writes `spoiler.txt`.
 
 The test player uses the same controls as the player and knows the map and puzzle solutions. Automated runs do not establish human completion time. Campaign length and difficulty still need human playtesting.
 

@@ -13,7 +13,7 @@ Atlas builds a directed graph. A node represents an outdoor map in one world lay
 | `@d0.C` | Permanent room completion flag |
 | `d10.I` | Final boss arena |
 
-The overworld has four columns and three rows. Roads can require different tools in each layer. The Dusk Bell connects the two versions of each region. Fast travel only reaches activated beacons. Each outdoor site has a walking route. Tools open additional shortcuts. Moving between rooms always requires a valid door or an unlocked fast travel destination.
+The overworld has four columns and three rows. Roads can require different tools in each layer. The Dusk Bell connects the two versions of each region. Fast travel only reaches activated beacons. Each outdoor site has a walking route to its approach. Reaching the far side can take several actions. Moving between rooms always requires a valid door or an unlocked fast travel destination.
 
 ## Requirements
 
@@ -30,7 +30,15 @@ A term specifies a name and a minimum count. The default count is one. All group
 | `boss:8` | At least eight regular guardians defeated |
 | `shard:14` | At least fourteen Dawn Shards collected |
 
-Keys, abilities and room completion flags persist. Abilities unlock when their tools are obtained. The starting weapons can damage every guardian and have no ammunition limit. Other weapons exploit weaknesses and can shorten shield phases. Shops charge five copper. Enemies in the starting region respawn when you return and provide a renewable supply. The solver assumes the player can earn the price. It does not simulate the current wallet, incoming damage or the number of attempts.
+### Physical routes
+
+Rule separates permanent conditions such as keys, quests and counts from traversal tools. Every traversal group resolves to a supported obstacle. An unknown combination fails during world construction. The solver checks whether the inventory offers at least one valid action per obstacle. Trial requirements come from the same table used to display the equipped tool in the puzzle room.
+
+Passage builds an approach and a landing for each stage. The first obstacle faces the player. A later one remains behind it. For example, on a road marked `fire+wind/hook`, burn the brush and then glide or grapple. The generated terrain blocks walking around the hazard. The interaction radius of a protected site ends on its bank. Input, projectile impacts, blast events and landing checks change the terrain. Boots allow wading. Ringing the bell at a beacon is a separate action from resting.
+
+The save stores completed spans by room and landing coordinates. Landing after a grapple or glide lowers a return bridge. A half-finished traversal resumes on its safe takeoff bank. Incomplete puzzles, carried rocks and brief combat effects reset on room entry.
+
+The starting weapons can damage every guardian and have no ammunition limit. During a ward, evade the pattern and attack from the gold side. A suitable tool can break a ward early. The Ferryman requires a timed counter. Shops charge five copper. Enemies in the starting region respawn when you return and provide a renewable supply. The solver assumes the player can earn the price. It does not simulate the current wallet, incoming damage or the number of attempts.
 
 ## Generation
 
@@ -45,7 +53,7 @@ Use the same normalized seed, settings, game version and data files to reproduce
 
 ## Progression spheres
 
-A breadth-first search from Wickfield follows every door whose requirements the current inventory satisfies. For each reachable room, collect all new room events and eligible unclaimed rewards in two lists. Evaluate the entire sphere using the inventory at its start. Apply the events and rewards only after the search finishes. A key found in one sphere can first open a door in the next sphere.
+A breadth-first search from Wickfield follows each door whose conditions and traversal actions are possible with the current inventory. For each reachable room, collect all new room events and eligible unclaimed rewards in two lists. Evaluate the entire sphere using the inventory at its start. Apply the events and rewards only after the search finishes. A key found in one sphere can first open a door in the next sphere.
 
 The search stops when a pass discovers nothing. Each successful pass consumes at least one previously unprocessed event or check. The spoiler log gives a possible order. Players can collect items in a different order or skip optional finds. The hint system reruns the analysis with the player's actual inventory, completed rooms and claimed checks.
 
@@ -70,7 +78,8 @@ The final gate requires ten guardians, three Celestial Keys, the selected number
 ## What the tests cover
 
 * **Seeds** creates two separate worlds per test seed and compares complete spoiler logs. Half of the first thousand use shuffled entrances. The cases include all three difficulty settings and all 25 shard counts.
-* **Paths** flood-fills the collision grid and checks doors, rewards, puzzle targets and indoor spawn positions. The baseline walking routes require no terrain shortcuts.
+* **Paths** flood-fills the collision grid. It checks safe access to approaches, doors, props, puzzle targets and spawn positions, and rejects a walking bypass to a protected landing.
+* **Mechanics** checks corner sliding, aim, attack timing, roll immunity, stagger, cover, pursuit, guardian counters and all 222 tool alternatives on the 183 physical approaches of the standard atlas. Each isolated test supplies the tool under test and clears preceding stages. The pilot exercises combined routes in real campaigns.
 * **Integration** checks duplicate rewards, alternative routes, combat, movement, terrain, checkpoints, backup recovery, legacy save migration, music and effects. A negative test hides the only bell in Echo and verifies that the solver rejects this circular dependency.
 * **Pilot** uses movement, aiming, attacks, active tools and interaction inputs. It reads map and puzzle data to plan actions. It cannot grant items, change health or set completion flags. Three full runs including the final save are part of the main suite. GitHub Actions also plays two entrance-shuffled runs with early boss fights.
 * **SDL** starts each published executable on its target platform in GitHub Actions. Virtual drivers allow the tests to check the audio device, rendered output and 120 frames without a physical display. Controller ergonomics, sound quality and human difficulty need separate playtesting.
@@ -81,7 +90,7 @@ The Content tables use UTF-8 and pipe separators. Each header describes the fiel
 
 | File | Content |
 | --- | --- |
-| regions.txt, sites.txt, landforms.txt | Biomes, palettes, dialogue, landmarks and terrain shapes |
+| regions.txt, sites.txt, landforms.txt, patrols.txt | Biomes, palettes, dialogue, landmarks, terrain shapes and encounter posts |
 | roads.txt | Traversal requirements in Day and Echo |
 | dungeons.txt | Entrances, room layouts, seal mechanics, memories and enemies |
 | promises.txt | Echo quest conditions and clues |
