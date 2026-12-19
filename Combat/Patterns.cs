@@ -42,6 +42,18 @@ sealed partial class Battle
         {
             if(Mobs.Count<6) Spawn(type,map.Move(m.Pos,side*27));
         }
+        if(m.Ward>0)
+        {
+            m.Ward--;
+            m.Pos=map.Move(m.Pos,Dir(m.Aim-m.Pos)*Min(3.35f,Vector2.Distance(m.Pos,m.Aim)));
+            if(m.Ward%36==0)
+            {
+                if(m.Id%3==0) Fan(2,.36f,1.67f);
+                else if(m.Id%3==1) Ring(7,t*.017f,1.3f);
+                else {Shot(a,2.4f);Shot(a+.37f);Shot(a-.37f);}
+            }
+            return;
+        }
         if(m.Tell>0) m.Tell--;
         switch(m.Id)
         {

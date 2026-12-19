@@ -200,6 +200,11 @@ sealed partial class Canvas
             if(on)Light(x,y,32,c,65);
             switch(puzzle.Task)
             {
+                case "pairs":
+                    if(!puzzle.PairShown(i))Center("?",y-3,c,1,x);
+                    else if(puzzle.Rune(i)==0)Star(x,y,5,c);
+                    else {Diamond(x,y,5,c);Diamond(x,y,3,Ink);}
+                    break;
                 case "aim":Oval(x,y,6,6,c);Oval(x,y,4,4,Ink);Diamond(x,y,2,c);break;
                 case "beam":
                     double a=Atan2(120-y,216-x)+k*PI/2;

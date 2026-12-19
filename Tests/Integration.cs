@@ -1,0 +1,121 @@
+using System.Numerics;
+using static RandoQuest.Input;
+namespace RandoQuest;
+
+static partial class Checks
+{
+    static Input Key(int key) => new(){Pressed={key}};
+    public static void Integration()
+    {
+        string path=Directory.CreateTempSubdirectory("rq-check-").FullName;
+        try
+        {
+            Store store=new(path);
+            Game game=new(store);
+            game.Tick(Key(Enter));game.Tick(Key(Enter));game.Tick(Key(Enter));
+            Expect(game.Mode==Screen.Play && game.Live!=null,"Menu input");
+            var s=game.Live!;
+            var p=s.Hero;
+            float x=p.Pos.X;
+            game.Tick(Key(Left));Expect(p.Pos.X<x,"Movement");
+            var gate=s.Room.Doors.Single(d=>d.To=="s6");
+            s.Interact(gate);
+            Expect(game.Mode==Screen.Talk && s.Room.Id==Atlas.Home,"Gate accepted missing item");
+            game.Tick(Key(Enter));
+            var check=s.Room.Checks.First(c=>c.Kind=="Samtal");
+            p.Pos=check.Pos;game.Tick(Key(E));
+            Expect(s.Data.Taken.Contains(check.Id) && p.Bag.Has(check.Item),"Pickup");
+            int count=p.Bag[check.Item];s.Interact(check);Expect(count==p.Bag[check.Item],"Double pickup");
+            game.Tick(Key(Enter)); p.Pickup("hook");s.Interact(gate);
+            Expect(s.Room.Id=="s6","Alternative route");
+            s.Interact(s.Room.Doors.First(d=>d.Kind=="mirror"));
+            Expect(s.Data.Beacons.Contains("s6"),"Beacon");
+            p.Pickup("bell");s.Interact(s.Room.Doors.First(d=>d.Kind=="mirror"));
+            Expect(s.Room.Id=="e6","Echo");
+            p.Active="hook"; p.Hp=3; s.SaveNow();
+            var load=store.Load(0)!;
+            var resume=new Game(store);resume.Start(load.Config,load);
+            var t=resume.Live!;
+            Expect(t.Room.Id=="e6" && t.Hero.Hp==3 && t.Hero.Active=="hook" && t.Hero.Pos==p.Pos &&
+                t.Data.Anchor==s.Data.Anchor && t.Data.Frames==s.Data.Frames && t.Data.Taken.SetEquals(s.Data.Taken)
+                && t.Data.Beacons.SetEquals(s.Data.Beacons) && t.Run.Spoiler()==s.Run.Spoiler(),"Resume");
+            t.Hero.Pos=Terrain.Point(27,19);
+            t.Hero.Face=Vector2.UnitX;
+            t.Land.Tiles[28,19]='~';
+            t.Land.Tiles[29,19]='.';
+            resume.Tick(Key(X));
+            Expect(t.Hero.Pos.X>16*29,"Hook traversal");
+            t.Hero.Pickup("fire");t.Hero.Active="fire";t.Hero.Cooldown=0;
+            t.Hero.Pos=Terrain.Point(27,19);t.Land.Tiles[28,19]='T';
+            resume.Tick(Key(X));
+            Expect(t.Land.Tiles[28,19]=='.',"Burn thicket");
+            t.Hero.Pickup("bomb");t.Hero.Active="bomb";t.Hero.Cooldown=0;
+            t.Land.Tiles[29,19]='#';
+            resume.Tick(Key(X));for(int i=0;i<36;i++)resume.Tick(new());
+            Expect(t.Land.Tiles[29,19]=='.',"Crack rock");
+            t.Hero.Hp=0;resume.Tick(new());
+            Expect(t.Hero.Hp==t.Bag.MaxHp && t.Data.Deaths==1 && t.Room.Id==t.Data.Anchor,"Checkpoint");
+            File.WriteAllText(store.Slot(0),"partial");
+            Expect(store.Load(0)?.Room=="e6","Backup");
+            var mixer=new Mixer(game,false);
+            var pcm=new short[16000];
+            for(int i=0;i<9;i++)
+            {
+                mixer.Fill(pcm,i);
+                Expect(pcm.Max()>200,"No music "+i);
+            }
+            game.Music=0;
+            foreach(Sound sound in Enum.GetValues<Sound>())
+            {
+                mixer.Fx(sound);mixer.Fill(pcm,1);Expect(pcm.Max()>0,"Silence "+sound);
+            }
+            game.Effects=0;mixer.Fill(pcm,2);
+            Expect(pcm.All(k=>k==0),"Audio mute");
+            Console.WriteLine("Menu, item, gates, mirror, checkpoint, backup, load and mixer OK.");
+        }
+        finally{Directory.Delete(path,true);}
+        var terrain=new Terrain(27,15);
+        Array.Fill(terrain.Cells,'.');
+        for(int y=0;y<15;y++)terrain[21,y]='#';
+        Expect(terrain.Move(new(260,120),new(150,0)).X<336,"Wall penetration");
+        foreach(int key in new[]{Space,X})
+        {
+            var p=new Hero{Pos=new(216,120)};
+            p.Bag.Add("bow");p.Heal();
+            var battle=new Battle(p,terrain,1);
+            battle.Spawn(0,p.Pos+new Vector2(0,key==Space?18:72));
+            var hold=new Input{Held={key}};
+            for(int i=0;i<45;i++)battle.Tick(hold);
+            Expect(battle.Mobs.Count==0 && p.Kills==1,"Weapon "+key);
+            battle.Damage(3,p.Pos);
+            int after=p.Hp;battle.Damage(3,p.Pos);
+            Expect(after<p.Bag.MaxHp && p.Hp==after,"Hit immunity");
+        }
+        var rule=new Rule("fist+hook/tide+key2:2+@d0.I+shard:8");
+        var stock=new Bag();
+        foreach(string key in new[]{"fist","hook","key2","@d0.I"})stock.Add(key);
+        stock.Add("shard",8);Expect(!rule.Allows(stock),"Key counter");stock.Add("key2");
+        Expect(rule.Allows(stock),"Combined requirements");
+        var a=new Run(new("FIXED",Items:false,Keys:false,Bosses:false));
+        var b=new Run(new("OTHER",Items:false,Keys:false,Bosses:false));
+        Expect(a.World.Checks.Values.Select(c=>c.Item).SequenceEqual(b.World.Checks.Values.Select(c=>c.Item)),"Fixed item mode");
+        var world=a.World;
+        foreach(var c in world.Checks.Values)if(c.Item=="bell")c.Item="fruit";
+        world.Rooms["e5"].Checks[0].Item="bell";
+        Expect(!Solver.Verify(world,a.Start).Won,"Self-locked bell must fail");
+        Console.WriteLine("Combat, combined requirements, fixed mode and deliberate circular dependency OK.");
+    }
+    public static void Replay(Settings options)
+    {
+        string temp=Directory.CreateTempSubdirectory("rq-pilot-").FullName;
+        try
+        {
+            var game=new Game(new Store(temp));
+            game.Start(options);
+            new Pilot(game).Play();
+            var data=game.Storage.Load(0)!;
+            Expect(data.Finished && data.Taken.Count==game.Live!.World.Checks.Count && data.Pack["boss"]==10 && data.Pack.Has("@"+Atlas.Final),"Victory save");
+        }
+        finally{Directory.Delete(temp,true);}
+    }
+}

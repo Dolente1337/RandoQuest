@@ -20,7 +20,7 @@ sealed partial class Game
         var save=Slots[Slot];
         c.Center("<   PLATS "+(Slot+1)+"   >",129,Sea);
         c.Center(save==null?"TOM":Short(save.Config.Seed,14)+"  "+save.Time(),142,Muted);
-        string[] labels={save==null?"STANDARDKAMPANJ":"FORTSÄTT","NYTT SEED","SÅ SPELAR DU","AVSLUTA"};
+        string[] labels={save==null?"STANDARDKAMPANJ":save.Finished?"EFTERSPEL":"FORTSÄTT","NYTT SEED","SÅ SPELAR DU","AVSLUTA"};
         for(int k=0;k<4;k++) Row(c,134,157+k*17,164,labels[k],TitleOption==k);
         c.Center("PILAR  VÄLJ     ENTER  BEKRÄFTA     F11  HELSKÄRM",250,Paper,1,216,true);
     }

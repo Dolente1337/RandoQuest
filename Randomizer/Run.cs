@@ -74,6 +74,12 @@ sealed class Run
         sb.AppendLine("Start  "+string.Join(", ",Start.Counts.Keys.Select(Catalog.Name)));
         sb.AppendLine("\nPORTAR");
         for(int i=0;i<11;i++) sb.AppendLine(World.Rooms[World.Locations[i]].Label+" -> "+Atlas.Vaults[i].Name);
+        for(int i=0;i<24;i++)
+        {
+            var outer=World.Rooms[Atlas.Field(i%12,i/12)];
+            var cave=World.Rooms["c"+World.CaveOrder[i]+".0"];
+            sb.AppendLine(outer.Label+" -> "+cave.Name);
+        }
         int n=0;
         foreach(var step in Proof.Spheres)
         {

@@ -48,10 +48,21 @@ sealed class Atlas
     public static string Field(int n,int layer)=>(layer==0?"s":"e")+n;
     public static readonly string[] Tools={"hook","fire","fist","tide","lens","wind","bomb","bell","vine","frost","prism","lantern"};
     public static readonly string[] CommonPuzzles={"step","flip","aim","race","push"};
+    public readonly int[] CaveOrder=Enumerable.Range(0,24).ToArray();
     public readonly string[] Locations=Vaults.Select(d=>d.Place).ToArray();
     public Atlas(Settings config)
     {
         Config=config;
+        if(config.Entrances)
+        {
+            var rng=new Dice(config.Seed+"/caves");
+            for(int layer=0;layer<=1;layer++)
+            {
+                var ids=Enumerable.Range(layer*12,12).ToArray();
+                rng.Shuffle(ids);
+                ids.CopyTo(CaveOrder,layer*12);
+            }
+        }
         for(int i=0;i<12;i++)
         {
             for(int layer=0;layer<=1;layer++)
@@ -71,13 +82,15 @@ sealed class Atlas
                 Spot(3,"Gömma",layer==0?a.Cache:Tools[(i+2)%Tools.Length]);
                 Spot(4,"Utsikt",layer==1?"lens":"-");
                 if(layer==0 || i%3==0) Spot(1,"Butik");
-                string cave="c"+(layer*12+i)+".";
+                int destination=CaveOrder[layer*12+i];
+                string cave="c"+destination+".";
+                string caveName=Regions[destination%12].Caves[layer];
                 string gate=layer==0?a.Mouth:a.Rift;
                 Site mouth=Marker(i,layer,5);
                 room.Doors.Add(new(mouth.X,mouth.Y,cave+"0",new(gate),"cave"));
-                string puzzle=CommonPuzzles[(i+layer*2)%5];
-                var entry=new Room(cave+"0",a.Caves[layer]+" / I",i,layer,-1,(i+layer)%2==0?puzzle:"fight",0,1);
-                var end=new Room(cave+"1",a.Caves[layer]+" / II",i,layer,-1,entry.Task=="fight"?puzzle:"fight",0,0);
+                string puzzle=CommonPuzzles[(destination%12+layer*2)%5];
+                var entry=new Room(cave+"0",caveName+" / I",i,layer,-1,(destination%12+layer)%2==0?puzzle:"fight",0,1);
+                var end=new Room(cave+"1",caveName+" / II",i,layer,-1,entry.Task=="fight"?puzzle:"fight",0,0);
                 Rooms.Add(entry.Id,entry); Rooms.Add(end.Id,end);
                 entry.Doors.Add(new(13,13,id,new(),"exit"));
                 entry.Doors.Add(new(13,1,end.Id,new(entry.Flag),"door"));
@@ -128,6 +141,8 @@ sealed class Atlas
             if(role=='.') continue;
             string task=role switch
             {
+                'J'=>i%2==0?"relay":"pairs",
+                'K'=>i%2==1?"relay":"pairs",
                 'B' or 'E' or 'H'=>"fight",'C'=>def.Games[0],'F'=>def.Games[1],'G'=>def.Games[2],'I'=>"boss",_=>""
             };
             var r=new Room(prefix+role,def.Name+" / "+role,outside.Region,outside.Layer,i,task,x,y);

@@ -123,6 +123,15 @@ sealed partial class Canvas
         Shadow(x,y+4,r+1,boss?5:3);
         if(m.Hidden && !lens){Star(x,y-4,2,0xa898ec);return;}
         int col=m.Hit>0?White:m.Stun>0?0x88ebf5:m.Type.Color;
+        if(m.Ward>0)
+        {
+            for(int j=0;j<20;j++)
+            {
+                double a=t*.064+j*PI/10;
+                Diamond(x+(int)(24*Cos(a)),y-6+(int)(24*Sin(a)),j%5==0?3:1,Sea);
+            }
+            Light(x,y-6,35,Sea,65);
+        }
         if(m.Tell>0)
         {
             int c=t%8<4?Rose:Gold;

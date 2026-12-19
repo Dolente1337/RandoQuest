@@ -29,7 +29,12 @@ static partial class Checks
             {
                 foreach(var point in new Trial(r).Points.Concat(land.Spawns)) Check((int)point.X>>4,(int)point.Y>>4);
             }
-            if(r.Outside) Console.Write(r.Id+"="+land.Houses.Count+" ");
+            if(r.Outside && Atlas.Regions[r.Region].Biome=="town") Expect(land.Houses.Count>=3,"Town");
+            var list=Builder.Sites(r).ToArray();
+            foreach(var site in list)
+            foreach(var other in list)
+                if(!ReferenceEquals(site,other))
+                    Expect(System.Numerics.Vector2.Distance(site.Pos,other.Pos)>20,r.Id+" overlapping sites");
         }
         Console.WriteLine($"\n{n} reachable markers on {world.Rooms.Count} maps.");
     }

@@ -23,9 +23,10 @@ static partial class Checks
             Expect(world.Checks.Values.Count(c=>c.Item.StartsWith("key"))==22,"keys");
             Expect(world.Checks.Values.All(c=>c.Item!="" && Catalog.Get(c.Item)!=null),"item");
             if(!s.Bosses) Expect(world.Checks.Values.All(c=>c.Kind!="Fyr"||c.Item=="shard"),"boss");
-            if(s.Entrances) {shuffled++;layouts.Add(string.Join(",",world.Locations));}
+            Expect(world.CaveOrder.Distinct().Count()==24 && world.Locations.Distinct().Count()==11,"Entrance bijection");
+            if(s.Entrances) {shuffled++;layouts.Add(string.Join(",",world.Locations.Concat(world.CaveOrder.Select(i=>i.ToString()))));}
             if(world.Checks.Values.Any(c=>c.Kind=="Fyr" && Atlas.Tools.Contains(c.Item)))late++;
-            if(n%31==0) Expect(run.Spoiler()==new Run(s).Spoiler(),"repeatability");
+            Expect(run.Spoiler()==new Run(s).Spoiler(),"repeatability "+s.Seed);
             low=Math.Min(low,proof.Spheres.Count); high=Math.Max(high,proof.Spheres.Count);
         }
         Console.WriteLine($"{count} verified. {shuffled} shuffled entrances ({layouts.Count} layouts), {late} runs with tools on bosses, {low}-{high} spheres, {watch.Elapsed.TotalSeconds:F2}s.");

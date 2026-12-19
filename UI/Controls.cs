@@ -89,7 +89,8 @@ sealed partial class Game
             if(d==0)d=1;
             if(Choice==4)Music=Wrap(Music+d,11);
             else Effects=Wrap(Effects+d,11);
-            File.WriteAllText(Path.Combine(Storage.Root,"sound.txt"),Music+" "+Effects);
+            try {File.WriteAllText(Path.Combine(Storage.Root,"sound.txt"),Music+" "+Effects);}
+            catch(Exception e) when(e is IOException or UnauthorizedAccessException){Notify("KUNDE INTE SPARA VOLYMERNA");}
         }
         if(!i.Accept)return;
         switch(Choice)
@@ -100,7 +101,7 @@ sealed partial class Game
             case 3:Live!.Warp(Live.Data.Anchor);break;
             case 6:CopySeed(Live!.Data.Config.Seed);break;
             case 7:
-                try{StoreLog();}catch(IOException){Notify("KUNDE INTE SPARA LOGGEN");}
+                try{StoreLog();}catch(Exception e) when(e is IOException or UnauthorizedAccessException){Notify("KUNDE INTE SPARA LOGGEN");}
                 break;
             case 8:Mode=Screen.Guide;GuideBack=Screen.Pause;break;
             case 9:BackToTitle();break;

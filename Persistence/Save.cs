@@ -10,6 +10,7 @@ sealed class Save
     public HashSet<string> Seen {get;set;}=new();
     public HashSet<string> Beacons {get;set;}=new();
     public HashSet<string> Taken {get;set;}=new();
+    public HashSet<string> Paths {get;set;}=new();
     public Bag Pack {get;set;}=new();
     public int Health {get;set;}
     public int Salves {get;set;}
@@ -21,7 +22,7 @@ sealed class Save
     public int Deaths {get;set;}
     public int Kills {get;set;}
     public bool Finished {get;set;}
-    public string Time()=>TimeSpan.FromSeconds(Frames/60d).ToString(@"hh\:mm\:ss");
+    public string Time()=>$"{Frames/216000:D2}:{Frames/3600%60:D2}:{Frames/60%60:D2}";
 }
 sealed class Store
 {
@@ -42,7 +43,7 @@ sealed class Store
                 var state=JsonSerializer.Deserialize<Save>(File.ReadAllText(file));
                 if(state is {Version:1} && state.Pack.Has("bow")) return state;
             }
-            catch(Exception e) when (e is IOException or JsonException) { Console.Error.WriteLine(e.Message); }
+            catch(Exception e) when (e is IOException or JsonException) { Console.Error.WriteLine("Unreadable save file. Trying backup."); }
         }
         return null;
     }

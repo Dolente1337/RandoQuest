@@ -12,15 +12,20 @@ sealed class Trial
     public Vector2 Goal=Terrain.Point(16,7);
     public bool Done;
     int last=-1;
+    public int Pair=-1,Reveal;
+    public int Rune(int i)=>Array.IndexOf(Order,i)%2;
+    public bool PairShown(int i)=>Lamps[i]==1 || i==Pair || i==Reveal-1;
     public string Tool=>Task switch
     {
         "torch"=>"fire","ice"=>"frost","fuse"=>"bomb","stone"=>"fist","veil"=>"lens","gust"=>"wind",
-        "chime"=>"bell","grow"=>"vine","beam"=>"prism","aim"=>"bow",_=>""
+        "chime"=>"bell","grow"=>"vine","beam"=>"prism","aim" or "relay"=>"bow",_=>""
     };
     public bool Push=>Task is "push" or "stone";
     public string OrderText=>string.Join(" ",Order.Select(x=>x+1));
     public string Hint=>Task switch
     {
+        "relay"=>"STÅ PÅ PLATTA 1. SKJUT 2, 3 OCH 4 I ORDNING.",
+        "pairs"=>"VÄND RUNOR MED E. HITTA TVÅ LIKADANA PAR.",
         "step"=>"TRAMPA I ORDNING  "+OrderText,
         "aim"=>"SKJUT ALLA RUNTAVLOR MED BÅGEN  [X]",
         "race"=>"RÖR ALLA PLATTOR PÅ 8 SEK   "+(Timer>0?$"{Timer/60f:F1}":""),
@@ -41,6 +46,17 @@ sealed class Trial
         Task=room.Task;
         var rng=new Dice(room.Id+" puzzle");
         Points=new[]{Terrain.Point(7,5),Terrain.Point(10,9),Terrain.Point(16,9),Terrain.Point(19,5)};
+        if(Task=="relay")
+        {
+            Points=new[]{Terrain.Point(13,7),Terrain.Point(8,7),Terrain.Point(13,10),Terrain.Point(18,7)};
+            Lamps[0]=1;
+            Progress=1;
+        }
+        else if(Task is not ("beam" or "gust"))
+        {
+            if(rng.Pick(2)==0)Points=new[]{Terrain.Point(8,9),Terrain.Point(11,5),Terrain.Point(15,9),Terrain.Point(18,5)};
+            if(rng.Pick(3)==0)Points=new[]{Terrain.Point(8,5),Terrain.Point(8,9),Terrain.Point(18,9),Terrain.Point(18,5)};
+        }
         if(Task=="push" || Task=="stone")
         {
             int side=rng.Pick(2)==0?1:-1;
@@ -77,6 +93,33 @@ sealed class Trial
                 fight.Play?.Invoke(Sound.Step);
                 Done=Block==Goal;
                 return true;
+            }
+            return false;
+        }
+        if(Task=="pairs")
+        {
+            if(Timer>0)
+            {
+                if(--Timer==0){Pair=-1;Reveal=0;}
+                return false;
+            }
+            if(!input.Hit(Input.E))return false;
+            int k=Array.FindIndex(Points,a=>Vector2.Distance(p.Pos,a)<20);
+            if(k<0 || k==Pair || Lamps[k]==1)return false;
+            fight.Play?.Invoke(Sound.Bell);
+            if(Pair<0) Pair=k;
+            else if(Rune(Pair)==Rune(k))
+            {
+                Lamps[k]=Lamps[Pair]=1;Pair=-1;Done=Lamps.All(v=>v==1);
+            }
+            else { Reveal=k+1;Timer=58; }
+            return true;
+        }
+        if(Task=="relay")
+        {
+            if(Vector2.Distance(p.Pos,Points[0])<15 && fight.Shots.Any(b=>b.Kind=="bow" && Vector2.Distance(b.Pos,Points[Progress])<13))
+            {
+                fight.Play?.Invoke(Sound.Bell);Lamps[Progress++]=1; Done=Progress==4;
             }
             return false;
         }

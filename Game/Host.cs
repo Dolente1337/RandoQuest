@@ -20,7 +20,11 @@ static unsafe class Host
         Input input=new();
         var mixer=new Mixer(game);
         game.Emit=mixer.Fx;
-        if(frames>0) Console.WriteLine("SDL audio device "+mixer.Device);
+        if(frames>0)
+        {
+            Console.WriteLine("SDL audio device "+mixer.Device);
+            if(Environment.GetEnvironmentVariable("SDL_AUDIODRIVER")=="dummy") Sdl.Check(mixer.Device!=0);
+        }
         bool full=false;
         var clock=Stopwatch.StartNew();
         double last=0, step=1d/60, debt=step;
@@ -52,7 +56,14 @@ static unsafe class Host
             SDL_RenderClear(renderer);
             Sdl.Check(SDL_RenderCopy(renderer,tex,0,0)==0);
             SDL_RenderPresent(renderer);
-            if(frames>0 && --frames==0) {canvas.Dump("smoke.ppm"); break;}
+            if(frames>0 && --frames==0)
+            {
+                if(game.Time<120 || game.Live==null || game.Mode!=Screen.Play || canvas.Pixels.Distinct().Count()<40)
+                    throw new Exception("Incomplete SDL run");
+                canvas.Dump("smoke.ppm");
+                Console.WriteLine("SDL smoke OK, 120 frames.");
+                break;
+            }
         }
         game.Close();
         mixer.Dispose();

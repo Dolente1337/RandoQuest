@@ -10,6 +10,7 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
     public readonly List<Spark> Sparks=new();
     public readonly Hero P=hero;
     public Action<Sound>? Play;
+    public Action<Vector2>? Ignite;
     public int Shake,Flash,Clock;
     public int Difficulty=difficulty;
     readonly HashSet<Mob> struck=new();
@@ -23,7 +24,7 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
     public Mob Spawn(int type,Vector2 pos)
     {
         var m=new Mob(type,pos,type>=17?0:Mobs.Count*37);
-        if(m.Boss) m.Hp=m.MaxHp=m.Hp*(Difficulty+3)/4;
+        if(m.Boss) m.Hp=m.MaxHp=m.Hp*(Difficulty+3)/3;
         Mobs.Add(m);
         return m;
     }
@@ -42,11 +43,27 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
     {
         if(m.Hp<=0) return;
         bool weak=m.Type.Weak==kind;
+        if(m.Ward>0)
+        {
+            if(weak)m.Ward=Math.Max(0,m.Ward-19);
+            Burst(m.Pos,0x83ddff,5);
+            return;
+        }
         if(!weak && m.Hidden && !P.Bag.Has("lens")) damage=1;
         if((m.Id==6 || m.Id==13 || m.Id==22) && !weak && Vector2.Dot(m.Face,Dir(source-m.Pos))>.25f && m.Tell==0) damage=(damage+1)/2;
         if(weak) damage+=m.Boss?4:3;
         if(kind is "vine" or "lens" or "bell" or "frost") m.Stun=m.Boss?(weak?32:6):84;
         m.Hp-=damage;
+        if(m.Boss && m.Retreats<2 && m.Hp*3<=m.MaxHp*(2-m.Retreats))
+        {
+            m.Hp=m.MaxHp*(2-m.Retreats)/3;
+            m.Retreats++;
+            m.Ward=108;
+            m.Stun=0;
+            m.Tell=0;
+            m.Aim=new Vector2(P.Pos.X<216?340:92,P.Pos.Y<120?170:70);
+            Play?.Invoke(Sound.Boss);
+        }
         m.Hit=7;
         if(!m.Boss) m.Pos=map.Move(m.Pos,Dir(m.Pos-source)*7);
         Burst(m.Pos,weak?0xffdc72:0xf9fcff,weak?11:6);
@@ -164,7 +181,11 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
                 }
                 continue;
             }
-            if(!map.Fits(shot.Pos,1)){ shot.Life=0; continue; }
+            if(!map.Fits(shot.Pos,1))
+            {
+                if(shot.Kind=="fire" && !shot.Hostile) Ignite?.Invoke(shot.Pos+Dir(shot.Velocity)*2);
+                shot.Life=0; continue;
+            }
             if(shot.Hostile)
             {
                 if(Vector2.Distance(P.Pos,shot.Pos)<9)

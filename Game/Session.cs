@@ -31,7 +31,7 @@ sealed partial class Game
     {
         var run=new Run(s);
         Live=new Session(this,run,resume);
-        Mode=Live.Data.Finished?Screen.End:Screen.Play;
+        Mode=Screen.Play;
         Fade=16;
         if(resume==null)
         {
@@ -46,7 +46,7 @@ sealed partial class Game
     public void Close()=>Live?.SaveNow();
 }
 
-sealed class Session
+sealed partial class Session
 {
     readonly Game game;
     public readonly Run Run;
@@ -100,7 +100,7 @@ sealed class Session
             Hero.Face=inward==Vector2.Zero?Vector2.UnitY:inward;
         }
         Hero.Pos=Land.Tiles.Fits(pos)?pos:center; Hero.Invuln=75; Hero.Swing=Hero.Dash=Hero.Stride=0;
-        Battle=new(Hero,Land.Tiles,Data.Config.Difficulty){Play=Sfx};
+        Battle=new(Hero,Land.Tiles,Data.Config.Difficulty){Play=Sfx,Ignite=Ignite};
         Puzzle=null;
         if(r.Outside)
         {
@@ -134,6 +134,7 @@ sealed class Session
         {
             if(t.Cells[i]=='~' && Bag.Has(Atlas.Regions[Room.Region].Biome=="lava"?"frost":"tide")) t.Cells[i]='*';
             if(t.Cells[i]=='%' && Bag.Has("fist")) t.Cells[i]=':';
+            if(Data.Paths.Count>0 && Data.Paths.Contains(FieldKey(i)))t.Cells[i]='.';
         }
     }
     public Site? Nearby()
@@ -190,7 +191,17 @@ sealed class Session
         var check=(Check)site;
         if(!check.Gate.Allows(Bag))
         {
-            if(check.Kind=="Samtal") game.Say(Atlas.Regions[Room.Region].Speaker,Atlas.Promises[Room.Region][1],"UPPDRAG I EKOT");
+            if(check.Kind=="Samtal")
+            {
+                string hint="UPPDRAG I EKOT";
+                string gate=check.Gate.Text;
+                if(gate.StartsWith('@'))
+                {
+                    Room target=World.Rooms[gate[1..]];
+                    hint="INGÅNG I "+World.Rooms[Atlas.Field(target.Region,target.Layer)].Label;
+                }
+                game.Say(Atlas.Regions[Room.Region].Speaker,Atlas.Promises[Room.Region][1],hint);
+            }
             else {game.Notify(Prompt(check)); Sfx(Sound.Denied);}
             return;
         }
@@ -200,7 +211,7 @@ sealed class Session
         }
         bool fresh=Data.Taken.Add(check.Id);
         Item item=Catalog.Get(check.Item);
-        string label=Catalog.Name(check.Item);
+        string label=check.Item.StartsWith("key")?"Nyckel / "+Atlas.Vaults[Room.Dungeon].Name:Catalog.Name(check.Item);
         if(fresh)
         {
             if(check.Kind=="Butik") Bag.Add("copper",-5);
@@ -228,6 +239,7 @@ sealed class Session
     public string Hint()
     {
         if(Puzzle!=null)return Puzzle.Hint;
+        if(Data.Finished)return "Havet har fallit. Leta efter de sista gömmorna och fullborda dina löften.";
         if(Room.Task=="boss" && !Bag.Has(Room.Flag))
         {
             var b=Catalog.Foes[17+Room.Dungeon];
@@ -251,10 +263,11 @@ sealed class Session
     }
     public void Update(Input input)
     {
-        Data.Frames++;
+        if(!Data.Finished)Data.Frames++;
         if(Entry>0) Entry--;
         if(Notice>0) Notice--;
         Battle.Tick(input);
+        Fieldcraft(input);
         if(Hero.Hp<=0)
         {
             Sfx(Sound.Die); Data.Deaths++; Warp(Data.Anchor);

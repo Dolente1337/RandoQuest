@@ -31,7 +31,7 @@ sealed class Mob(int id, Vector2 pos,int offset)
     public readonly Species Type=Catalog.Foes[id];
     public int Id=>Type.Id;
     public bool Boss=>Id>=17;
-    public int Hp=Catalog.Foes[id].Hp, MaxHp=Catalog.Foes[id].Hp, Clock=offset, Hit, Stun, Tell;
+    public int Hp=Catalog.Foes[id].Hp, MaxHp=Catalog.Foes[id].Hp, Clock=offset, Hit, Stun, Tell, Ward, Retreats;
     public Vector2 Pos=pos, Aim, Face=Vector2.UnitY;
     public bool Hidden=>Stun<=0 && (Id==8 && Clock%150<62 || Id==20 && Clock%210<90);
 }

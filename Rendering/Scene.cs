@@ -48,6 +48,7 @@ sealed partial class Game
         t.Camera(c,p.Pos);
         if(fight.Shake>0){c.X+=fight.Shake%4-2;c.Y+=fight.Shake%3-1;}
         c.Ground(g,Time);
+        if(!g.Room.Outside)c.Temple(g,Time);
         c.Things(g,Time);
         if(g.Puzzle!=null)c.Mechanism(g.Puzzle,Time);
         c.Actors(g,Time);
@@ -87,7 +88,9 @@ sealed partial class Game
         {
             c.Card(80,34,272,25,Rose);
             c.Center(boss.Type.Name,39,Paper);
-            c.Box(91,50,250,3,Ink);c.Box(91,50,boss.Hp*250/boss.MaxHp,3,Rose);
+            c.Box(91,50,250,3,Ink);c.Box(91,50,boss.Hp*250/boss.MaxHp,3,boss.Ward>0?Sea:Rose);
+            c.Box(174,49,1,5,Ink);c.Box(257,49,1,5,Ink);
+            if(boss.Ward>0)c.Center("SKÖLD   /   "+Catalog.Name(boss.Type.Weak),63,Sea,1,216,true);
         }
         else if(g.Entry>0 && g.Puzzle==null)
         {

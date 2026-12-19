@@ -6,10 +6,19 @@ static class Program
     {
         try
         {
+            if(args.Contains("--playthrough"))
+            {
+                Checks.Replay(new Settings(args.Length>1?args[1]:"LYKTA",Entrances:args.Length>2));
+                return 0;
+            }
             if(args.Contains("--gallery")){Checks.Gallery(args[1]);return 0;}
             if(args.Contains("--test"))
             {
+                Checks.Integration();
                 Checks.Paths(new Atlas(new()));
+                Checks.Replay(new());
+                Checks.Replay(new("SKYMNING",Entrances:true,Start:true,Shards:24));
+                Checks.Replay(new("DAG",0,false,false,false,true,false,0));
                 Checks.Seeds(args.Length>1?int.Parse(args[1]):1000);
                 return 0;
             }
