@@ -28,7 +28,7 @@ static class ScoreBook
         if(boss!=null)return "boss."+(boss.Id-17);
         var room=session.Room;
         if(room.Cave)return "cave";
-        if(!room.Outside)return "dungeon."+room.Dungeon;
+        if(!room.Outside && room.Interior==null)return "dungeon."+room.Dungeon;
         return (room.Layer==1?"echo.":"day.")+room.Region;
     }
 

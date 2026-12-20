@@ -10,7 +10,7 @@ static partial class Checks
         void ClickKey(int j,int x=160)=>game.Tick(Click(x,55+j*14));
         void Press(int k)=>game.Tick(Key(k));
         Expect(game.Keys.Valid(),"Duplicate defaults");
-        game.Tick(Click(150,207));Press(Enter);
+        game.Tick(Click(150,201));Press(Enter);
         Expect(game.Mode==Screen.Controls,"Controls entry");
         ClickKey(4);Press(X);Press(Enter);
         Expect(game.Key(Act.Attack)=="X" && game.Key(Act.Use)=="SPACE","Swap");

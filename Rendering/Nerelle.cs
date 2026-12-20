@@ -126,7 +126,7 @@ sealed partial class Canvas
             case Pose.Lift:bob=wave+1;break;
             case Pose.Shoot:lean=side?dir*(p.Cast>6?-2:1):0;break;
             case Pose.Cast:bob=thrust[p.Cast-1]/2;break;
-            case Pose.Defeat:bob=-Min(7,p.Fall/3);lean=-Min(5,p.Fall/5);break;
+            case Pose.Defeat:bob=-Min(7,p.Fall/6);lean=-Min(5,p.Fall/9);break;
         }
         if(wet && !p.Airborne)
         {
@@ -174,7 +174,7 @@ sealed partial class Canvas
             Box(x-7,y,15,4,0x277f9c);Box(x-8+wave,y,8,1,0x99f5ea);
             Box(x+2,y+1,6,1,Paper);
         }
-        if(!fallen || p.Fall<22)
+        if(!fallen || p.Fall<38)
         {
             int head=chest-14+(action==Pose.Hurt?2:0);
             Crown(x+lean,head,dir,side,back,fallen || action==Pose.Hurt,time);
@@ -182,8 +182,8 @@ sealed partial class Canvas
         else
         {
             Pearl("profile",x-3,y-11,-1);Pearl("lobe",x+3,y-9,1);
-            Pearl("crown",x-13,y-8+Min(4,(p.Fall-22)/2));
-            for(int j=0;j<5;j++)Frame(x+j*4-10,y-6-(p.Fall+j*7)%27,3,3,Sea);
+            Pearl("crown",x-13,y-8+Min(4,(p.Fall-38)/3));
+            for(int j=0;j<5;j++)Frame(x+j*4-10,y-6-(p.Fall/2+j*7)%34,3,3,Sea);
             return;
         }
         for(int s=-1;s<=1;s+=2)

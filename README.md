@@ -8,18 +8,18 @@
 
 ## Play
 
-The current build shows **V1.6.0 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
+The current build shows **V1.7.0 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
 
 | Platform | Instructions |
 | --- | --- |
-| Windows x64 | Extract [RandoQuest-1.6.0-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.6.0/RandoQuest-1.6.0-English-win-x64.zip). Open the `RandoQuest-1.6.0-English` folder and run `RandoQuest-1.6.0-English.exe`. |
-| Linux x64 | Extract [RandoQuest-1.6.0-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.6.0/RandoQuest-1.6.0-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.6.0-English/RandoQuest-1.6.0-English`. |
+| Windows x64 | Extract [RandoQuest-1.7.0-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.7.0/RandoQuest-1.7.0-English-win-x64.zip). Open the `RandoQuest-1.7.0-English` folder and run `RandoQuest-1.7.0-English.exe`. |
+| Linux x64 | Extract [RandoQuest-1.7.0-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.7.0/RandoQuest-1.7.0-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.7.0-English/RandoQuest-1.7.0-English`. |
 
 Both builds include the .NET runtime and work offline. Keep the Content folder and libraries beside the executable. This release reads its data from `Content/English`. Previous save slots appear automatically. Select **Continue** to resume in English. A seed such as `LYKTA` keeps its original spelling so the world and rewards stay the same.
 
 1. Select an empty slot with Left or Right and press Enter on **Standard Campaign**.
 2. Select **Begin Journey**. The default seed is `BEACON`, with Normal difficulty and a goal of 14 Dawn Shards. The opening lasts 18 seconds. Press the shared action to skip it. The timer starts in Wickfield.
-3. Approach Ylva west of the beacon and press **E** to talk. Press again to reveal the rest of the dialogue. Once the line is complete, press to close it. Press **M** for the local map. Gold markers show item locations. The red temple northeast of the starting village is Bellroot in the standard campaign.
+3. Approach Ylva west of the beacon and press **E** to talk. Press again to reveal the current page. Press once more to advance or close the dialogue. Press **M** for the local map. Gold markers show item locations. The red temple northeast of the starting village is Bellroot in the standard campaign.
 4. Read the prompt on the near bank. Equip a tool with **Tab** and use it with **X**. Stop at the pennants or stone doorway on the far side and press **E** to travel. **H** suggests a reachable goal or resets the current puzzle.
 5. Free the ten beacons. Open the chest in each guardian's chamber before leaving. The Last Beacon stands in Skyspire. You can keep exploring after the ending.
 
@@ -122,7 +122,7 @@ Open the pause menu to **Copy Seed**. **Write Spoiler Log** exports settings, en
 
 ![Nerelle in motion](docs/nerelle.png) ![The broken deck of the Galleon](docs/d6.F.png)
 
-Each of the 12 regions has a Day and an Echo map with different paths and residents' stories. The eleven temples contain 121 rooms, including eleven boss arenas. Each of the 24 caves has two rooms. The full campaign has 193 maps, 280 item checks, 17 regular enemy types and 12 Echo quests.
+Each of the 12 regions has a Day and an Echo map with different paths and residents' stories. The eleven temples contain 121 rooms, including eleven boss arenas. Each of the 24 caves has two rooms. The full campaign has 193 regions, temples and cave maps, plus fully enterable homes and workshops in Wickfield and Claymarket. There are 280 item checks, 17 regular enemy types and 12 Echo quests.
 
 In room D, lower the bridge to reach the chest and open a return shaft to B or C. The gold pads show where to strike, run or shoot. The icon at the winch shows a second solution using a field tool. Sea-green diamonds mark the open shaft on the temple map.
 

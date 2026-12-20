@@ -38,7 +38,7 @@ sealed partial class Game
     }
     public void LoseFocus()
     {
-        if(Mode==Screen.Play) {Mode=Screen.Pause;Choice=0;}
+        if(Mode==Screen.Play && Live?.Hero.Hp>0) {Mode=Screen.Pause;Choice=0;}
     }
     public void Close()=>Live?.SaveNow();
 }
@@ -57,7 +57,7 @@ sealed partial class Session
     public Trial? Puzzle;
     public int Entry,Age,TravelTicks;
     public bool RollConsumed;
-    public const int CrossingLength=13;
+    public const int CrossingLength=13,DeathLength=144;
     public Check? Prize;
     public Vector2 Focus;
     public const int RevealFrame=9;
@@ -112,7 +112,7 @@ sealed partial class Session
         Vector2 pos=location??back?.Pos??center;
         if(location==null && back!=null)
         {
-            Vector2 inward=Battle.Dir(center-pos);
+            Vector2 inward=back.Kind=="house"?Vector2.UnitY:Battle.Dir(center-pos);
             pos=Land.Route(back)?.Approach??Land.Tiles.Move(pos,inward*17);
             Hero.Face=inward==Vector2.Zero?Vector2.UnitY:inward;
         }
@@ -338,7 +338,7 @@ sealed partial class Session
         if(Hero.Hp<=0)
         {
             if(Hero.Fall++==0)Sfx(Sound.Die);
-            if(Hero.Fall<48)return;
+            if(Hero.Fall<DeathLength)return;
             Data.Deaths++;Warp(Data.Anchor);
             game.Say("THE SEA LETS GO","You wake at your beacon. You keep all your finds and cleared rooms.");return;
         }

@@ -11,8 +11,11 @@ sealed partial class Game
         c.Clear(Deep);
         if(Mode==Screen.Play && Live is {TravelTicks:>0}){CrossingFrame(c,Live);return;}
         if(Mode==Screen.Opening)Opening(c);
-        else if(Live!=null && Mode!=Screen.End) Playfield(c,Live);
-        else c.Panorama(Time,Mode==Screen.End);
+        else if(Mode!=Screen.Title)
+        {
+            if(Live!=null && Mode!=Screen.End)Playfield(c,Live);
+            else c.Panorama(Time,Mode==Screen.End);
+        }
         if(Mode is Screen.Setup or Screen.Pause or Screen.Confirm or Screen.Pack or Screen.Guide or Screen.Map or Screen.Controls or Screen.Options)
             c.Shade(0,0,Width,Height,Deep,164);
         switch(Mode)
@@ -26,20 +29,7 @@ sealed partial class Game
                 c.Center("OVERWRITE SLOT "+(Slot+1)+"?",110);
                 c.Center("THIS REPLACES YOUR PREVIOUS RUN.",127,Muted);
                 c.Center(Choice==0?"> NO      YES":"  NO    > YES",150,Gold);break;
-            case Screen.Talk:
-                bool prize=Live?.Prize?.Chest==true && Catalog.Get(Live.Prize.Item).Kind!="loot";
-                int left=prize?85:30;
-                c.Card(15,167,402,93,prize?Gold:Sea);
-                if(prize)
-                {
-                    c.Oval(52,208,23,23,Ink);c.Oval(52,207,22,22,0x263e58);
-                    c.Light(52,208,30,Sea,55);
-                    c.Icon(Live!.Prize!.Item,52,207+(int)Round(Sin(Time*.09)),2);
-                    for(int j=0;j<4;j++)c.Star(52+(j%2==0?18:-18),208+(j<2?15:-15),1+((Time/9+j)%4==0?1:0),Gold);
-                }
-                c.Text(Speaker,left,179,Gold);
-                c.Wrap(Speech,left,195,prize?52:62,Paper,11,TalkShown);
-                c.Text(Short(Labels(Topic),49),30,243,Sea);c.Right(Key(Act.Roll)+" >",402,243,Paper);break;
+            case Screen.Talk:DrawTalk(c);break;
             case Screen.Guide:Guide(c);break;
             case Screen.Pack:Pack(c,Live!);break;
             case Screen.Pause:PausePage(c,Live!);break;
@@ -71,11 +61,15 @@ sealed partial class Game
         var t=g.Land.Tiles;
         t.Camera(c,g.Focus);
         if(Keys.Shake && fight.Shake>0){c.X+=fight.Shake%4-2;c.Y+=fight.Shake%3-1;}
-        c.Ground(g,Time);
-        if(!g.Room.Outside)c.Temple(g,Time);
+        if(g.Room.Interior!=null) c.HouseGround(g,Time);
+        else
+        {
+            c.Ground(g,Time);
+            if(!g.Room.Outside)c.Temple(g,Time);
+        }
         if(g.Puzzle is {Push:false})c.Mechanism(g.Puzzle,Time);
         c.Actors(g,fight.Clock,hideHero);
-        bool dark=!g.Room.Outside || g.Room.Layer==1;
+        bool dark=g.Room.Interior==null && (!g.Room.Outside || g.Room.Layer==1);
         if(dark)
         {
             int radius=g.Bag.Has("lantern")?165:121;
@@ -91,7 +85,7 @@ sealed partial class Game
         }
         c.Air(g,Time);
         c.X=c.Y=0;
-        if(fight.Flash>0)c.Shade(0,0,Width,Height,Rose,fight.Flash*9);
+        if(p.Hp>0 && fight.Flash>0)c.Shade(0,0,Width,Height,Rose,fight.Flash*9);
     }
     void Playfield(Canvas c,Session g)
     {
@@ -100,6 +94,13 @@ sealed partial class Game
         var fight=g.Battle;
         var t=g.Land.Tiles;
         HudBar(c,g);
+        if(p.Hp<=0)
+        {
+            var point=ScreenPoint(c,g);
+            float close=Clamp((p.Fall-83)/61f,0,1);
+            if(close>0)c.Iris((int)point.X,(int)point.Y-5,1-close);
+            return;
+        }
         if(g.Prize!=null && Mode is Screen.Play or Screen.Talk)ShowPrize(c,g);
         if(g.OpeningChest)return;
         if(Mode!=Screen.Play)return;

@@ -19,6 +19,7 @@ static class Builder
     public static IEnumerable<Site> Sites(Room room)=>room.Doors.Cast<Site>().Concat(room.Checks);
     public static Landscape Build(Room r)
     {
+        if(r.Interior is HousePlan interior)return new(Housing.Floor(interior),new(),new(),new());
         Dice random=new("terrain/"+r.Id);
         List<Building> houses=new();
         List<Vector2> spawns=new();
@@ -82,7 +83,7 @@ static class Builder
                 return r.Layer==0?new Site(x,y):new Site(54-x,38-y);
             }).ToArray();
             foreach(var j in junctions)Path(27,19,j.X,j.Y,1);
-            foreach(var site in Sites(r))
+            foreach(var site in Sites(r).Where(site=>site is not Door {Kind:"house"}))
             {
                 var start=junctions.Append(r.Shrine).MinBy(j=>Vector2.DistanceSquared(j.Pos,site.Pos))!;
                 Path(start.X,start.Y,site.X,site.Y,site is Door {Kind:"road"}?1:0);
@@ -101,11 +102,9 @@ static class Builder
             Paint(27,19,2,'+');
             if(biome=="town")
             {
-                var plans=r.Region==5?new[]{(21,13),(33,14),(18,26),(36,26),(13,9),(43,22)}:
-                    new[]{(16,18),(22,18),(34,16),(40,16),(28,26),(36,24),(12,26)};
-                foreach(var (cx,cy) in plans)
+                foreach(var plan in Housing.Plots(r))
                 {
-                    if(Sites(r).Any(i=>Math.Abs(i.X-cx)<4 && Math.Abs(i.Y-cy)<5)) continue;
+                    int cx=plan.X,cy=plan.Y;
                     for(int y=cy-3;y<=cy+1;y++)
                     for(int x=cx-3;x<=cx+3;x++) if(!t.Walk(x,y)) t[x,y]='.';
                     for(int y=cy-2;y<=cy;y++)
@@ -128,7 +127,7 @@ static class Builder
         if(!r.Outside)Chambers.Outline(t);
         if(r.Outside)
         {
-            var sites=Sites(r).ToArray();
+            var sites=Sites(r).Where(site=>site is not Door {Kind:"house"}).ToArray();
             t.Props[r.Shrine.X+r.Shrine.Y*t.W]=6;
             foreach(var check in r.Checks)
             {

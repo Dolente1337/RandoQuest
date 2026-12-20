@@ -21,7 +21,7 @@ sealed partial class Game
     {
         Play(door?.Kind switch
         {
-            "road"=>Sound.Road,"lift" or "sluice"=>Sound.Hoist,"door" or "secret"=>Sound.Door,
+            "road"=>Sound.Road,"lift" or "sluice"=>Sound.Hoist,"door" or "secret" or "house" or "house-exit"=>Sound.Door,
             null=>Sound.Bell,_=>Sound.Passage
         });
         if(!rendered)return;

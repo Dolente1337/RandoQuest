@@ -47,7 +47,9 @@ sealed partial class Canvas
                 scene.Add((iy*16+8,ix*16+8,null));
         }
         foreach(var b in g.Land.Houses)scene.Add((b.Y*16+14,b.X*16+8,b));
-        foreach(var s in Builder.Sites(g.Room))scene.Add((s.Y*16+(s is Door {Kind:"road"}?19:8),s.X*16+8,s));
+        foreach(var furniture in g.Room.Interior?.Furnishings??Array.Empty<Furnishing>())
+            scene.Add((furniture.Y*16+8,furniture.X*16+8,furniture));
+        foreach(var s in Builder.Sites(g.Room).Where(site=>site is not Door {Kind:"house" or "house-exit"}))scene.Add((s.Y*16+(s is Door {Kind:"road"}?19:8),s.X*16+8,s));
         foreach(var m in g.Battle.Mobs)scene.Add(((int)m.Pos.Y,(int)m.Pos.X,m));
         if(g.Puzzle is {Push:true} trial)scene.Add(((int)trial.Block.Y,(int)trial.Block.X,trial));
         if(!hideHero)scene.Add(((int)g.Hero.Pos.Y+(g.Hero.Airborne?9:0),(int)g.Hero.Pos.X,g.Hero));
@@ -69,6 +71,7 @@ sealed partial class Canvas
             switch(body)
             {
                 case Building b:House(x,y,b.Style,echo);break;
+                case Furnishing furniture:HouseFurniture(x,y,furniture.Art,g.Room.Interior!.Color,time);break;
                 case Site site:Thing(g,time,site);break;
                 case Mob m:Monster(m,time,g.Hero.Reveal>0,g.Battle.Counter(m),t);break;
                 case Trial active:Mechanism(active,time);break;

@@ -118,9 +118,9 @@ sealed partial class Game
             case Screen.Title:
                 Slot=Wrap(Slot+i.Horizontal,3);
                 TitleOption=Wrap(TitleOption+i.Vertical,5);
-                if(i.At(134,121,164,29))Slot=Wrap(Slot+(i.MouseX<216?-1:1),3);
-                bool hit=i.At(134,153,164,80);
-                if(hit)TitleOption=(i.MouseY-153)/16;
+                if(i.At(TitleX,105,TitleWidth,31))Slot=Wrap(Slot+(i.MouseX<TitleX+TitleWidth/2?-1:1),3);
+                bool hit=i.At(TitleX+7,TitleRows,TitleWidth-14,TitleStep*5);
+                if(hit)TitleOption=(i.MouseY-TitleRows)/TitleStep;
                 if(!i.Accept && !hit)break;
                 if(TitleOption==0 && Slots[Slot] is Save data) Start(data.Config,data);
                 else if(TitleOption<=1)
@@ -146,7 +146,8 @@ sealed partial class Game
                 AdvanceTalk(i);
                 break;
             case Screen.Play:
-                if(Live!.TravelTicks>0)
+                if(Live!.Hero.Hp<=0){Live.Update(i);break;}
+                if(Live.TravelTicks>0)
                 {
                     if(!i.Is(Act.Use))Live.Battle.WaitForRelease=false;
                     if(--Live.TravelTicks==3)
@@ -154,7 +155,6 @@ sealed partial class Game
                     break;
                 }
                 if(Live.OpeningChest){Live.OpenLid();break;}
-                if(Live.Hero.Hp<=0){Live.Update(i);break;}
                 if(i.Hit(Act.Pause)){Mode=Screen.Pause;Choice=0;break;}
                 if(i.Hit(Act.Bag)){Mode=Screen.Pack;Choice=Math.Max(0,Array.FindIndex(Owned(),a=>a.Id==Live!.Hero.Active));break;}
                 if(i.Hit(Act.Map)){OpenMap();break;}

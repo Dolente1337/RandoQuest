@@ -21,6 +21,7 @@ sealed class Room(string id,string name,int region,int layer,int dungeon=-1,stri
     public readonly List<Door> Doors=new();
     public readonly List<Check> Checks=new();
     public bool Outside=>Id[0] is 's' or 'e';
+    public HousePlan? Interior;
     public bool Cave=>Id[0]=='c';
     public string Flag=>"@"+Id;
     public string Label=>Name+(Outside?(Layer==0?" / DAY":" / ECHO"):"");
@@ -126,6 +127,7 @@ sealed class Atlas
             swapped.CopyTo(Locations,0);
         }
         for(int i=0;i<Vaults.Length;i++) BuildDungeon(i);
+        Housing.Link(this);
     }
     void Add(Room room,int x,int y,string kind,string rule="-")
     {

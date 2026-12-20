@@ -124,7 +124,13 @@ static partial class Checks
             Expect(!t.Hero.Carry && t.Battle.Shots.Any(b=>b.Kind=="fist"),"Throw boulder");
             t.Hero.Hp=0;resume.Tick(new());
             Expect(t.Hero.Fall==1,"Defeat animation");
-            for(int i=1;i<48;i++)resume.Tick(new());
+            for(int i=1;i<Session.DeathLength-1;i++)
+            {
+                resume.LoseFocus();
+                resume.Tick(new(){Pressed={Enter,Esc,M,X,Tab},Held={D,E,Space}});
+            }
+            Expect(resume.Mode==Screen.Play && t.Hero.Hp==0 && t.Data.Deaths==0 && t.Hero.Fall==Session.DeathLength-1,"Death animation skipped");
+            resume.Tick(Key(Enter));
             Expect(t.Hero.Hp==t.Bag.MaxHp && t.Data.Deaths==1 && t.Room.Id==t.Data.Anchor,"Checkpoint");
             File.WriteAllText(store.Slot(0),"partial");
             Expect(store.Load(0)?.Room=="e6","Backup");
@@ -139,6 +145,8 @@ static partial class Checks
                 migrant.Live.Run.Spoiler().Contains("Wickfield / DAY -> Bellroot"),"English world with original seed");
             PatrolCheck(new Store(Path.Combine(path,"patrol")));
             MusicCheck(new Store(Path.Combine(path,"music")));
+            Presentation(new Store(Path.Combine(path,"presentation")));
+            Presentation(new Store(Path.Combine(path,"shuffled-houses")),settings:new("SVALA",Entrances:true));
             var mixer=new Mixer(game,false);
             var pcm=new short[16000];
             for(int i=0;i<mixer.Scores;i++)

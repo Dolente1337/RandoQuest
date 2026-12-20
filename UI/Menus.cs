@@ -18,17 +18,19 @@ sealed partial class Game
     {
         null=>"STANDARD CAMPAIGN",{Finished:true}=>"POSTGAME",_=>"CONTINUE"
     },"NEW SEED","HOW TO PLAY","SETTINGS","QUIT"};
+    const int TitleX=29,TitleWidth=181,TitleRows=140,TitleStep=18;
     void Title(Canvas c)
     {
-        c.Overlook(Time);c.Logo(Time);
-        c.Center(Program.Build,103,Paper,1,216,true);
-        c.Card(121,116,190,126,0xbe9272);
+        c.TitleCoast(Time);c.TitleWordmark(Time);
+        c.Card(TitleX,105,TitleWidth,127,0x997662,0x172234);
         var save=Slots[Slot];
-        c.Center("<   SLOT "+(Slot+1)+"   >",129,Sea);
-        c.Center(save==null?"EMPTY":Short(save.Config.Seed,14)+"  "+save.Time(),142,Muted);
+        c.Center("<    SLOT "+(Slot+1)+"    >",114,Sea,1,TitleX+TitleWidth/2);
+        c.Center(save==null?"EMPTY":Short(save.Config.Seed,14)+"  "+save.Time(),125,Paper,1,TitleX+TitleWidth/2);
+        c.Line(TitleX+9,135,TitleX+TitleWidth-10,135,0x526576);
         var labels=TitleLabels();
-        for(int k=0;k<labels.Length;k++) Row(c,134,153+k*16,164,labels[k],TitleOption==k);
-        c.Center(Labels("{Roll}  CONFIRM     {Fullscreen}  FULLSCREEN"),250,Paper,1,216,true);
+        for(int k=0;k<labels.Length;k++)Row(c,TitleX+7,TitleRows+k*TitleStep,TitleWidth-14,labels[k],TitleOption==k);
+        c.Text(Labels("{Roll}  CONFIRM     {Fullscreen}  FULLSCREEN"),TitleX,242,Paper,1,true);
+        c.Text(Program.Build,413-Program.Build.Length*6,248,Paper,1,true);
     }
     void SettingsPage(Canvas c)
     {

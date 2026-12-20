@@ -82,39 +82,4 @@ sealed partial class Canvas
             Tree(x,y,0x21435a,i,time);
         }
     }
-    public void Logo(int t)
-    {
-        string s="RANDOQUEST";
-        int x=67;
-        for(int i=0;i<10;i++)
-        {
-            int y=30+(int)(Pow(4.5-i,2)*.34);
-            int a=5;
-            if(i==0||i==5)y-=4;
-            int b=i==0||i==5?6:5;
-            var rows=Letters[s[i]];
-            for(int layer=0;layer<=2;layer++)
-            for(int line=0;line<7;line++)
-            for(int j=0;j<5;j++)
-            {
-                if((rows[line]&(16>>j))==0)continue;
-                int u=x+j*a,v=y+line*b;
-                if(layer==0)Box(u-2,v-2,a+4,b+9,Deep);
-                if(layer==1)Box(u,v+3,a,b+1,i<5?0x9b4838:0x247181);
-                if(layer==2)
-                {
-                    Box(u,v,a,b,Mix(White,i<5?0xffab3d:0x52d8bf,line*38));
-                    if(line==0 || (rows[line-1]&(16>>j))==0)Box(u,v,a,1,White);
-                }
-            }
-            x+=30;
-        }
-        for(int k=0;k<2;k++)
-        {
-            int u=k==0?51:378;
-            Diamond(u,56,7,Ink);Diamond(u,56,5,k==0?Gold:Sea);Diamond(u,56,2,Paper);
-        }
-        Star(87,34,2+t/12%4,White);
-        Center("T H E   T E N   B E A C O N S",88,Paper,1,216,true);
-    }
 }
