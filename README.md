@@ -8,12 +8,12 @@
 
 ## Play
 
-The current build shows **V1.5.0 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
+The current build shows **V1.5.1 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
 
 | Platform | Instructions |
 | --- | --- |
-| Windows x64 | Extract [RandoQuest-1.5.0-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.5.0/RandoQuest-1.5.0-English-win-x64.zip). Open the `RandoQuest-1.5.0-English` folder and run `RandoQuest-1.5.0-English.exe`. |
-| Linux x64 | Extract [RandoQuest-1.5.0-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.5.0/RandoQuest-1.5.0-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.5.0-English/RandoQuest-1.5.0-English`. |
+| Windows x64 | Extract [RandoQuest-1.5.1-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.5.1/RandoQuest-1.5.1-English-win-x64.zip). Open the `RandoQuest-1.5.1-English` folder and run `RandoQuest-1.5.1-English.exe`. |
+| Linux x64 | Extract [RandoQuest-1.5.1-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.5.1/RandoQuest-1.5.1-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.5.1-English/RandoQuest-1.5.1-English`. |
 
 Both builds include the .NET runtime and work offline. Keep the Content folder and libraries beside the executable. This release reads its data from `Content/English`. Previous save slots appear automatically. Select **Continue** to resume in English. A seed such as `LYKTA` keeps its original spelling so the world and rewards stay the same.
 
