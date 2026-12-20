@@ -9,7 +9,7 @@ sealed class Hero
     public int Hurt,Fall,Buffer,RollBuffer,Cast,Reveal,Glide,Pull;
     public float Step;
     public bool Backhand,Countercut,Slipped;
-    public int Follow,Opening;
+    public int Follow,Opening,Radiance;
     public int RollFrame=>RollLength-Roll;
     public int Reach=>Bag.Has("hilt")?32:26;
     public int Sweep=>Backhand?-1:1;
@@ -28,7 +28,7 @@ sealed class Hero
     {
         Pos=Origin=position;
         Carry=Landed=Backhand=Countercut=Slipped=false;
-        Follow=Opening=0;
+        Follow=Opening=Radiance=0;
         Invuln=75;
         Swing=Recovery=Roll=Stride=Hurt=Fall=Buffer=RollBuffer=Cast=Glide=Pull=0;
         Step=0;
@@ -67,7 +67,7 @@ sealed class Mob(int id, Vector2 pos,int offset)
     public float Radius=>Boss?11:Id==16?3.5f:Id is 2 or 6 or 13?7:5.5f;
     public float HurtRadius=>Radius+(Boss?4:2);
     public float Mass=>Boss?6:Id is 2 or 6 or 13?2:Id is 1 or 5 or 16?.65f:1;
-    public int Flinch,Timer,Alert,Post=-1,Surround;
+    public int Flinch,Timer,Alert,Post=-1,Surround,Bound,Chill;
     public Intent State;
     public readonly Vector2 Home=pos;
     public bool Exposed=>Ward is >0 and <=52;

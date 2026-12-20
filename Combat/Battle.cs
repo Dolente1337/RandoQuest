@@ -95,6 +95,15 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
             Play?.Invoke(Sound.Bell);
         }
         if(m.Stun>0 && m.Charging && !m.Boss && kind=="blade")damage+=2;
+        if(m.Bound>0 && kind=="fire" || m.Chill>0 && kind is "fist" or "bomb")
+        {
+            damage+=4;
+            Burst(m.Pos,m.Bound>0?0xff994a:0xb8fcff,16,1.3f);
+            Play?.Invoke(m.Bound>0?Sound.Leaves:Sound.Clang);
+            m.Bound=m.Chill=0;Shake=5;
+        }
+        if(!m.Boss && kind=="vine")m.Bound=120;
+        if(!m.Boss && kind=="frost")m.Chill=110;
         if(!weak && m.Hidden && P.Reveal==0) damage=1;
         if(m.Stun==0 && (m.Id==6 || m.Id==13 || m.Id==22) && !weak && Vector2.Dot(m.Face,Dir(source-m.Pos))>.25f && m.Tell==0) damage=(damage+1)/2;
         if(weak) damage+=m.Boss?4:3;
@@ -158,8 +167,9 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
         var b=P.Bag;
         if(!b.Has(P.Active) || P.Cooldown>0) return;
         string tool=P.Active;
+        if(tool=="bomb" && Shots.Any(b=>b.Kind=="bomb" && b.Life>0))return;
         Used=tool;
-        int wait=tool switch{"bow"=>21,"wind"=>34,"fire"=>29,"hook"=>33,"bomb"=>54,"fist"=>27,"vine" or "bell" or "prism"=>36,_=>62};
+        int wait=tool switch{"bow"=>21,"wind"=>34,"fire"=>29,"hook"=>33,"bomb"=>16,"fist"=>27,"vine" or "bell" or "prism"=>36,_=>62};
         P.Cooldown=Math.Max(10,wait-4*b["coil"]);
         var aim=P.Face;
         P.Cast=9;
@@ -170,7 +180,7 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
         switch(tool)
         {
             case "wind":
-                BeginGlide();break;
+                LaunchCharge(aim);BeginGlide();break;
             case "hook":
                 Crossing? anchor=AimAt("hook");
                 if(anchor!=null)aim=Dir(anchor.End-P.Pos);
@@ -181,6 +191,8 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
             case "lantern":case "fist":case "bell":case "lens":case "vine":
                 if(Field?.Invoke(tool,P.Pos)==true && tool=="fist")break;
                 if(tool=="lens")P.Reveal=450;
+                if(tool=="lantern")CatchLight();
+                if(tool=="fist")LaunchCharge(aim);
                 int radius=tool switch{"fist"=>44,"lantern"=>48,"bell"=>75,_=>98};
                 for(int i=Mobs.Count-1;i>=0;i--)
                     if(Vector2.Distance(Mobs[i].Pos,P.Pos)<radius && map.Clear(P.Pos,Mobs[i].Pos)) Strike(Mobs[i],tool=="fist"?6:2,tool,P.Pos);
@@ -192,9 +204,11 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
                 {
                     Vector2 dir=Angle(Atan2(aim.Y,aim.X)+i*.28f);
                     int power=tool switch{"bow"=>2+b["quiver"],"fire"=>5,_=>3};
+                    if(P.Radiance>0 && tool is "bow" or "prism")power+=tool=="bow"?5:2;
                     float speed=tool switch{"bow"=>5.2f,"fire"=>3.45f,"prism"=>5.7f,_=>4.35f};
                     Shots.Add(new(P.Pos,dir*speed,tool=="fire"?43:55,power,tool,false));
                 }
+                if(tool is "bow" or "prism")P.Radiance=0;
                 break;
         }
     }
@@ -213,6 +227,8 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
         {
             Mob m=Mobs[i];
             if(m.Hp<=0)continue;
+            if(m.Bound>0)m.Bound--;
+            if(m.Chill>0)m.Chill--;
             if(m.Impulse.LengthSquared()>.005f)
             {
                 m.Pos=map.Move(m.Pos,m.Impulse,m.Radius,Travel.Enemy);
@@ -226,9 +242,13 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
         {
             if(shot.Life--<=0) continue;
             Vector2 previous=shot.Pos;
-            shot.Pos+=shot.Velocity;
             if(shot.Kind=="bomb")
             {
+                if(shot.Velocity!=Vector2.Zero)
+                {
+                    shot.Pos=map.Move(previous,shot.Velocity,4);
+                    shot.Velocity=Vector2.DistanceSquared(previous,shot.Pos)<1?Vector2.Zero:shot.Velocity*.96f;
+                }
                 if(shot.Life==0)
                 {
                     Blasts.Add(shot.Pos);
@@ -240,6 +260,7 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
                 }
                 continue;
             }
+            shot.Pos+=shot.Velocity;
             if(Impact(shot,previous))continue;
             if(shot.Target is Vector2 ring)
             {

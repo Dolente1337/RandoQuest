@@ -1,19 +1,19 @@
 # id|name|type|icon color|description
-blade|Beacon Blade|base|d7efff|Hold {Attack} to swing your blade in an arc.
+blade|Beacon Blade|base|d7efff|Hold {Attack} to alternate cuts. Evade just before a hit for a stronger counter.
 bow|Star Bow|active|ffb757|Fire arrows of light. The bow reloads itself.
 hook|Grapple Chain|active|8bdafa|Aim at a brass ring or a foe and press {Use} to reel yourself in.
 fire|Ember Wand|active|ff6945|Light torches, burn thickets, melt ice and fire embers.
 fist|Stone Gauntlets|active|dbad87|{Use} lifts a boulder. Press again to throw or set it down. Strike bare ground for a shock wave.
-tide|Tide Boots|passive|5fcbf7|Grip the riverbed to swim across swift currents and deep channels.
-lens|Echo Lens|active|bc96ff|Press {Use} to uncover hidden paths and see through illusions.
+tide|Tide Boots|passive|5fcbf7|Swim through currents and deep channels. Roll in water for a wake that hits foes.
+lens|Echo Lens|active|bc96ff|Show hidden paths, enemy weaknesses and both faces of matching runes.
 wind|Wind Cloak|active|99f7b5|Ride a gust across gaps with {Use}. Clip enemies while airborne.
-bomb|Mining Bombs|active|f68b72|Blast cracked rock and damage nearby enemies.
+bomb|Mining Bombs|active|f68b72|Blast cracked rock and foes. Shoot the fuse or launch the charge with wind.
 star|Celestial Key|count|ffdf68|Three permanent keys control the gates to the sky.
 bell|Dusk Bell|active|bcabfb|Press {Use} at a beacon to switch worlds. Elsewhere, ring it to interrupt foes.
-vine|Root Flute|active|9ce451|Wake sleeping roots and bind enemies with {Use}.
-frost|Frost Needle|active|8bfffd|Freeze lava and launch a volley of ice at enemies.
+vine|Root Flute|active|9ce451|Grow bridges or bind enemies. Ignite the vines with an ember.
+frost|Frost Needle|active|8bfffd|Freeze lava and enemies. Shatter chilled foes with a bomb or gauntlets.
 prism|Sun Prism|active|f6f7a2|Bend light through mirrors. {Use} fires a fan of rays.
-lantern|Wick Lantern|active|ffc382|Carry a pool of light. Raise it with {Use} to part dense gloom.
+lantern|Wick Lantern|active|ffc382|Part the gloom. Catch enemy fire with {Use} to empower your bow or prism.
 heart|Life Glass|stat|ff567b|Add one point of health and heal completely.
 edge|Blade Ore|stat|e9f4ed|Increase the damage of each sword strike.
 quiver|Arrow Feather|stat|ffe3ad|Your arrows deal one more point of damage.

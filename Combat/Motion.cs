@@ -61,6 +61,7 @@ sealed partial class Battle
         if(P.Rest>0)P.Rest--;
         if(P.Follow>0)P.Follow--;
         if(P.Opening>0)P.Opening--;
+        if(P.Radiance>0)P.Radiance--;
         if(P.Roll>0)P.Roll--;
         if(P.Buffer>0)P.Buffer--;
         if(P.RollBuffer>0)P.RollBuffer--;
@@ -90,6 +91,17 @@ sealed partial class Battle
             P.Slipped=false;P.Follow=0;
             P.Roll=Hero.RollLength;P.Rest=P.Bag.Has("wing")?35:48;
             P.RollDir=v==Vector2.Zero?P.Face:Dir(v);
+            if(P.Bag.Has("tide") && map.At(P.Pos) is '*' or 'w' or 'y')
+            {
+                P.Rest-=8;
+                Burst(P.Pos,0x68dbe5,13);
+                Play?.Invoke(Sound.Splash);
+                for(int i=Mobs.Count-1;i>=0;i--)
+                {
+                    var m=Mobs[i];
+                    if(Vector2.Distance(P.Pos,m.Pos)<33 && map.Clear(P.Pos,m.Pos))Strike(m,2,"tide",P.Pos);
+                }
+            }
             P.RollBuffer=P.Cast=P.Swing=P.Stride=0;P.Velocity=Vector2.Zero;
             Play?.Invoke(Sound.Roll);
         }
@@ -171,6 +183,7 @@ sealed partial class Battle
         {
             Vector2 point=Vector2.Lerp(previous,shot.Pos,(float)i/n);
             bool wall=!map.Fits(point,1,Travel.Shot);
+            if(!wall && PrimeCharge(shot,point))return true;
             if(!wall && (shot.Hostile || shot.Kind is not ("fire" or "prism" or "frost") || map.At(point) is '.' or '+' or ',' or '='))continue;
             Vector2 hit=wall?point+Dir(shot.Velocity)*1.5f:point;
             if(!shot.Hostile && shot.Kind is "fire" or "prism" or "frost" && Field?.Invoke(shot.Kind,hit)==true || wall)

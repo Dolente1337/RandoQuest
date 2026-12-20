@@ -24,6 +24,19 @@ static partial class Checks
                 s.Enter(r.Id,"");
                 Expect(s.Land.Tiles.Clear(Terrain.Point(9,7),Terrain.Point(17,7),5,Travel.Foot),"Lost crossing "+r.Id);
             }
+            foreach(int first in new[]{-1,1})
+            {
+                s.Hero.Bag=s.Data.Pack=s.Run.Start.Copy();
+                s.Hero.Pickup("tide");
+                s.Enter("d9.J","",Terrain.Point(13+4*first,7));
+                foreach(int dir in new[]{first,-first})
+                {
+                    s.Hero.Arrive(Terrain.Point(13+4*dir,7));
+                    game.Tick(new());
+                    for(int i=0;i<70 && s.Puzzle!=null && Math.Abs(s.Hero.Pos.X-216)>4;i++)game.Tick(Key(dir>0?Left:Right));
+                }
+                Expect(s.Puzzle==null && s.Bag.Has(s.Room.Flag),"Channel order "+first);
+            }
             Console.WriteLine("All 22 side vault loads match their entrance tools.");
             for(int n=0;n<Atlas.Vaults.Length;n++)
             {

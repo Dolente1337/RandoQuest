@@ -45,6 +45,15 @@ sealed partial class Canvas
         RoyalBody(p,x,y,facing,time,action,wet);
         if(p.Hurt>0 || p.Invuln<60 && p.Invuln>0 && time%7<3)
             Light(x,y-7,16,p.Hurt>0?Rose:White,p.Hurt>0?161:75);
+        if(p.Radiance>0)
+        {
+            Light(x,y-7,35,Gold,81);
+            for(int j=0;j<4;j++)
+            {
+                double a=time*.067+j*PI/2;
+                Star(x+(int)(Cos(a)*13),y-6+(int)(Sin(a)*6),1,Gold);
+            }
+        }
         if(p.Opening>0)
         {
             Light(x,y-12,26,Sea,56);
@@ -225,6 +234,20 @@ sealed partial class Canvas
             int cx=x+(int)(m.Core.X*21),cy=y+(int)(m.Core.Y*21);
             Diamond(cx,cy,6,Ink);Diamond(cx,cy,5,Gold);Star(cx,cy,3,White);
         }
+        if(m.Bound>0 || m.Chill>0)
+        {
+            for(int i=-7;i<=7;i++)
+            {
+                int u=x+i,w=y+4+(int)(Sin(i*.68+t*.04)*2);
+                if(m.Bound>0)
+                {
+                    Box(u,w,1,3,0x385537);Dot(u,w,0xbce977);
+                    if(i%4==0)Oval(u,w-2,2,1,0x75b966);
+                }
+                else Box(u,w,1,2+Abs(i%3)*2,i%2==0?Paper:0x74dffa);
+            }
+        }
+        if(lens && !m.Boss && !m.Hidden && m.Tell==0)Icon(m.Type.Weak,x,y-r-15);
         if(m.Stun>0) Star(x+4,y-r-6,3,Sea);
         if(m.Hp<m.MaxHp && !boss)
         {Box(x-8,y-r-6,16,3,Ink);Box(x-7,y-r-5,Max(1,14*m.Hp/m.MaxHp),1,Rose);}
@@ -250,6 +273,7 @@ sealed partial class Canvas
             if(b.Kind=="bow")
             {
                 Vector2 tail=b.Pos-Battle.Dir(b.Velocity)*12;
+                if(b.Power>=7)Light(x,y,16,Gold,134);
                 Line(x,y-3,(int)tail.X,(int)tail.Y-3,Gold);Diamond(x,y-3,2,Paper);continue;
             }
             for(int i=0;i<4;i++) Dot((int)(x-b.Velocity.X*i),(int)(y-b.Velocity.Y*i),c);

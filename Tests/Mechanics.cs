@@ -12,7 +12,51 @@ static partial class Checks
         Mechanics();
         Timing();
         Telegraphs();
+        Combinations();
         Crossings();
+    }
+    static void Combinations()
+    {
+        var t=new Terrain(27,15);Array.Fill(t.Cells,'.');
+        Hero p=new(){Face=Vector2.UnitX};
+        p.Arrive(Terrain.Point(10,7));p.Heal();
+        foreach(var tool in Atlas.Tools)p.Pickup(tool);
+        p.Pickup("bow");
+        var fight=new Battle(p,t,1);
+        void Use(string item)
+        {
+            for(int i=0;i<80 && (p.Cooldown>0 || fight.Stop>0);i++)fight.Tick(new());
+            p.Active=item;fight.Tick(Key(X));
+            Expect(fight.Used==item,"Could not combine "+item);
+        }
+        Use("bomb");Use("bow");
+        for(int i=0;i<8 && fight.Blasts.Count==0;i++)fight.Tick(new());
+        Expect(fight.Blasts.Count==1 && fight.Clock<30,"Shooting the fuse");
+        Use("bomb");
+        Vector2 origin=fight.Shots.Single().Pos;
+        t[14,7]='#';
+        Use("wind");
+        for(int i=0;i<28 && fight.Blasts.Count==0;i++)fight.Tick(new());
+        Expect(fight.Blasts.Count==1 && fight.Blasts[0].X>origin.X+12 && fight.Blasts[0].X<=220,"Bomb launch against cover");
+        t[14,7]='.';
+        while(p.Glide>0 || p.Cooldown>0)fight.Tick(new());
+        fight.Shots.Add(new(p.Pos+new Vector2(26,0),-Vector2.UnitX,50,2,"ember",true));
+        Use("lantern");Expect(p.Radiance>0 && fight.Shots.Count==0,"Lantern did not catch a shot");
+        Use("bow");
+        Expect(p.Radiance==0 && fight.Shots.Single().Power==7,"No stored light in bow");
+        fight.Shots.Clear();
+        var target=fight.Spawn(13,p.Pos+new Vector2(27,0));
+        target.Stun=150;target.Hp=target.MaxHp=55;
+        Use("vine");int hp=target.Hp;
+        Expect(target.Bound>0,"Vines failed to bind");
+        Use("fire");for(int i=0;i<16;i++)fight.Tick(new());
+        Expect(target.Hp<=hp-9 && target.Bound==0,"Ember failed to ignite vines");
+        target.Pos=p.Pos+new Vector2(25,0);target.Impulse=Vector2.Zero;
+        Use("frost");for(int i=0;i<12;i++)fight.Tick(new());
+        Expect(target.Chill>0,"Frost failed to chill");
+        hp=target.Hp;Use("fist");
+        Expect(target.Hp<=hp-10 && target.Chill==0,"Gauntlets failed to shatter frost");
+        Console.WriteLine("Aimed fuse shots, wind launch, stored light, ignition and ice shattering OK.");
     }
     static void Telegraphs()
     {
