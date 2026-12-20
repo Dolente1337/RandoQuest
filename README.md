@@ -8,12 +8,12 @@
 
 ## Play
 
-The current build shows **V1.5.2 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
+The current build shows **V1.6.0 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
 
 | Platform | Instructions |
 | --- | --- |
-| Windows x64 | Extract [RandoQuest-1.5.2-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.5.2/RandoQuest-1.5.2-English-win-x64.zip). Open the `RandoQuest-1.5.2-English` folder and run `RandoQuest-1.5.2-English.exe`. |
-| Linux x64 | Extract [RandoQuest-1.5.2-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.5.2/RandoQuest-1.5.2-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.5.2-English/RandoQuest-1.5.2-English`. |
+| Windows x64 | Extract [RandoQuest-1.6.0-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.6.0/RandoQuest-1.6.0-English-win-x64.zip). Open the `RandoQuest-1.6.0-English` folder and run `RandoQuest-1.6.0-English.exe`. |
+| Linux x64 | Extract [RandoQuest-1.6.0-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.6.0/RandoQuest-1.6.0-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.6.0-English/RandoQuest-1.6.0-English`. |
 
 Both builds include the .NET runtime and work offline. Keep the Content folder and libraries beside the executable. This release reads its data from `Content/English`. Previous save slots appear automatically. Select **Continue** to resume in English. A seed such as `LYKTA` keeps its original spelling so the world and rewards stay the same.
 
@@ -189,4 +189,4 @@ The test player uses the same controls as the player and knows the map and puzzl
 
 ## Technology and assets
 
-The C# game runs at 60 simulation updates per second with a 432 × 270 pixel canvas. SDL2 handles windows, input, audio output and presentation. The renderer combines original indexed pixel sprites, 16 × 16 terrain tiles, bitmap lettering and procedural lighting. Nerelle's fins, crown, clothing and equipment animate independently. An original synthesizer plays twelve pieces from editable scores. The music changes between areas, adds percussion during fights and softens in menus. Content files define the story, maps, enemies, quests and equipment. See [Progression logic](docs/LOGIC.md) and [Dependencies and licenses](DEPENDENCIES.txt).
+The C# game runs at 60 simulation updates per second with a 432 × 270 pixel canvas. SDL2 handles windows, input, audio output and presentation. The renderer combines original indexed pixel sprites, 16 × 16 terrain tiles, bitmap lettering and procedural lighting. Nerelle's fins, crown, clothing and equipment animate independently. The original soundtrack has individual themes for all twelve regions, eleven dungeons and eleven bosses, plus Echo arrangements, cave music, an opening, a title theme and an ending. The score crossfades between scenes, adds percussion during fights and softens in menus. Content files define the story, maps, enemies, quests and equipment. See [Progression logic](docs/LOGIC.md) and [Dependencies and licenses](DEPENDENCIES.txt).

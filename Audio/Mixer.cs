@@ -2,7 +2,6 @@ using static RandoQuest.Sdl;
 using static System.Math;
 namespace RandoQuest;
 
-record Tune(string Name,int Bpm,int Root,string Bass,string Lead);
 sealed unsafe class Mixer : IDisposable
 {
     const int Rate=44100;
@@ -11,19 +10,12 @@ sealed unsafe class Mixer : IDisposable
     readonly double[] echo=new double[12071];
     readonly List<Voice> voices=new();
     readonly Game game;
-    readonly Tune[] music=Catalog.Rows("music").Select(a=>new Tune(a[0],int.Parse(a[1]),int.Parse(a[2]),a[3],a[4])).ToArray();
+    readonly MusicPlayer music=new();
     readonly double[] pitch=Enumerable.Range(0,128).Select(k=>440*Pow(2,(k-69)/12d)).ToArray();
-    static readonly int[] major={0,2,4,5,7,9,11}, minor={0,2,3,5,7,8,10};
-    struct Part
-    {
-        public int Sample,Beat,Track;
-    }
-    Part current=new(){Track=-1},previous;
-    int delay,blend,foot;
-    const int FadeLength=Rate*3/5;
+    int delay,foot;
     long clock;
     double wind,breeze,water,rumble,wood,crystal,cave,pulse,duck=1;
-    public int Scores=>music.Length;
+    public int Scores=>ScoreBook.All.Length;
     uint noise=352165;
     public uint Device=>device;
     sealed class Voice(double from,double to,int length,double volume,int wave,int offset)
@@ -137,20 +129,7 @@ sealed unsafe class Mixer : IDisposable
             case Sound.Denied:Note(180,120,125,.18,1);break;
         }
     }
-    public int Theme()
-    {
-        if(game.Mode==Screen.End)return 6;
-        if(game.Mode==Screen.Opening)return 0;
-        if(game.Live is not Session g)return 0;
-        if(g.Battle.Mobs.Any(m=>m.Boss))return 5;
-        if(g.Room.Cave)return 3;
-        if(!g.Room.Outside)return g.Room.Dungeon switch
-        {
-            2 or 6=>9,1 or 4 or 5=>10,3 or 9 or 10=>11,_=>4
-        };
-        if(g.Room.Layer==1)return 2;
-        return g.Room.Region switch{2 or 3 or 7 or 10 or 11=>7,0 or 6 or 8 or 9=>8,_=>1};
-    }
+    public int Theme()=>ScoreBook.ById[ScoreBook.Cue(game)];
     public void Pump()
     {
         if(device==0)return;
@@ -162,49 +141,9 @@ sealed unsafe class Mixer : IDisposable
                 if(SDL_QueueAudio(device,output,(uint)buffer.Length*2)<0)break;
         }
     }
-    double Pitch(Tune song,int track,int key,int octave)
-    {
-        int[] mode=track is 2 or 3 or 4 or 5 or 7 or 9 or 10?minor:major;
-        return pitch[song.Root+mode[key%7]+12*(key/7+octave)];
-    }
-    double Score(ref Part part,double hiss)
-    {
-        int sample=part.Sample,beat=part.Beat,track=part.Track;
-        Tune song=music[track];
-        int length=Rate*60/song.Bpm;
-        double u=(double)sample/length,t=sample/(double)Rate;
-        int root=song.Bass[beat/8%song.Bass.Length]-'0';
-        int melody=song.Lead[beat%song.Lead.Length]-'0';
-        double env=Min(1,u*22)*Pow(1-u,2);
-        double songOut=0;
-        if(melody>=0)
-        {
-            double phase=Tau*Pitch(song,track,melody,1)*t;
-            songOut+=env*(.21*Sin(phase)+.055*Sin(phase*2)+.028*Sin(phase*3));
-        }
-        int arpeggio=root+((beat%4) switch {0=>0,1=>2,2=>4,_=>2});
-        songOut+=env*.091*Sin(Tau*Pitch(song,track,arpeggio,0)*t);
-        int bassLength=track==5?2:4;
-        double bassTime=beat%bassLength*length/(double)Rate+t;
-        double v=(beat%bassLength+u)/bassLength;
-        songOut+=.17*Sin(Tau*Pitch(song,track,root,-1)*bassTime)*Min(1,v*40)*(1-v);
-        if(track is not (2 or 3))
-        {
-            if(beat%4==0)songOut+=.12*Sin(Tau*(82-34*u)*t)*Exp(-u*10);
-            else if(beat%2==1)songOut+=.042*hiss*Exp(-u*18);
-        }
-        if(track==11 && melody>=0)songOut+=env*.08*Sin(Tau*Pitch(song,track,melody,2)*t);
-        if(beat%2==0)songOut+=pulse*.13*Sin(Tau*(85-u*24)*t)*Exp(-u*15);
-        if(++part.Sample>=length){part.Sample=0;part.Beat=(beat+1)%64;}
-        return songOut;
-    }
     public void Fill(Span<short> data,int choice)
     {
-        if(choice!=current.Track)
-        {
-            previous=current;current=new(){Track=choice};
-            blend=previous.Track<0?0:FadeLength;
-        }
+        music.Select(choice);
         var g=game.Live;
         string place=game.Mode==Screen.Opening?"coast":g==null?"":g.Room.Outside?Atlas.Regions[g.Room.Region].Biome:
             g.Room.Dungeon switch{2=>"lake",0 or 8=>"wood",1 or 4=>"lava",6=>"peak",3 or 9 or 10=>"glass",_=>"cave"};
@@ -218,12 +157,7 @@ sealed unsafe class Mixer : IDisposable
             double hiss=noise/2147483648d-1;
             pulse+=(alert-pulse)*.00008;
             duck+=(level-duck)*.00019;
-            double songOut=Score(ref current,hiss);
-            if(blend>0)
-            {
-                double old=Score(ref previous,hiss);
-                songOut+=(old-songOut)*(blend--/(double)FadeLength);
-            }
+            double songOut=music.Next(pulse);
             songOut+=echo[delay]*.29;echo[delay]=songOut;delay=(delay+1)%echo.Length;
             double fx=0;
             for(int j=voices.Count-1;j>=0;j--)

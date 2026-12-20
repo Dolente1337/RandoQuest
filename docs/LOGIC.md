@@ -115,7 +115,7 @@ The Content tables use UTF-8 and pipe separators. Each header describes the fiel
 | dungeons.txt | Entrances, room layouts, seal mechanics, memories and enemies |
 | promises.txt | Echo quest conditions and clues |
 | items.txt, foes.txt | Names, categories, colors, combat values and weaknesses |
-| music.txt | Tempo, root, bass progression and melody |
+| music.txt | Cue IDs, tempos, meters, modes, instruments and three melodic phrases per score |
 
 Room plans use a 27 × 15 tile canvas. Undrawn space stays solid. Draw floor, water, pits, bridges and pillars in order. Chamber construction connects the graph's door coordinates to the floor, then the passage builder reserves interactive approaches. Boss arenas expand to 33–37 by 19–21 tiles and use their actual center for entrances, spawns and attack patterns. Collision probes, pathfinding and sprite placement read the resulting terrain. The temple map displays graph connections and marks powered lifts and return shafts.
 

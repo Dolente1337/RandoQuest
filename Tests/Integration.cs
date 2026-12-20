@@ -138,6 +138,7 @@ static partial class Checks
             Expect(migrant.Live?.Data.Config.Seed=="LYKTA" && migrant.Live.Room.Name=="Wickfield" &&
                 migrant.Live.Run.Spoiler().Contains("Wickfield / DAY -> Bellroot"),"English world with original seed");
             PatrolCheck(new Store(Path.Combine(path,"patrol")));
+            MusicCheck(new Store(Path.Combine(path,"music")));
             var mixer=new Mixer(game,false);
             var pcm=new short[16000];
             for(int i=0;i<mixer.Scores;i++)
