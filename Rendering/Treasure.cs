@@ -163,7 +163,7 @@ sealed partial class Game
     void ShowPrize(Canvas c,Session g)
     {
         var prize=g.Prize!;
-        if(Mode==Screen.Talk && g.Hero.Hp<=0)return;
+        if(Mode==Screen.Talk && (g.Hero.Hp<=0 || prize.Royal))return;
         int age=g.Age-(prize.Chest?Session.RevealFrame:0);
         if(age<0)return;
         g.Land.Tiles.Camera(c,g.Focus);
@@ -178,6 +178,7 @@ sealed partial class Game
             x+=(int)((prize.Pos.X-cx-x)*(1-glide));
             y+=(int)((prize.Pos.Y-cy-10-y)*(1-glide)-Sin(u*PI)*11);
         }
+        if(prize.Royal && u==1)y+=(int)Round(Sin(age*.11)*1.5);
         y=Max(Hud+10,y);
         int glow=prize.Royal?Sea:Gold;
         if(age<38)
@@ -189,6 +190,16 @@ sealed partial class Game
                 c.Star(x+(int)(r*Cos(a)),Max(Hud+2,y+(int)(r*Sin(a))),age<17?2:1,j%2==0?Gold:Sea);
             }
             c.Light(x,y,29,glow,Max(0,122-3*age));
+        }
+        if(prize.Royal && age>=16)
+        {
+            int light=Min(72,Max(0,(Session.MainItemHold-age)*6));
+            c.Light(x,y,27,Sea,light);
+            for(int j=0;j<3;j++)
+            {
+                double orbit=age*.047+j*Tau/3;
+                c.Star(x+(int)(14*Cos(orbit)),y+(int)(9*Sin(orbit)),1,j==1?White:Gold);
+            }
         }
         c.Icon(prize.Item,x,y);
         if(prize.Chest && (u<1 || Mode==Screen.Talk))return;

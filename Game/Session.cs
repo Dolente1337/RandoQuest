@@ -60,13 +60,15 @@ sealed partial class Session
     public Landscape Land=null!;
     public Trial? Puzzle;
     public int Entry,Age,TravelTicks;
+    public bool RollConsumed;
     public const int CrossingLength=13;
     public Check? Prize;
     public Vector2 Focus;
     public const int RevealFrame=9;
-    int LidDuration=>Prize?.Royal==true?28:19;
+    public const int MainItemHold=150;
+    int LidDuration=>Prize?.Royal==true?RevealFrame+MainItemHold:19;
     public bool OpeningChest=>Prize?.Chest==true && Age<LidDuration;
-    public bool Lifting=>Prize!=null && (Prize.Chest?Age>=RevealFrame && (OpeningChest || game.Mode==Screen.Talk):Age<32);
+    public bool Lifting=>Prize!=null && (Prize.Chest?Age>=RevealFrame && (OpeningChest || !Prize.Royal && game.Mode==Screen.Talk):Age<32);
     public Action<Sound> Sfx=>game.Play;
     public Session(Game parent,Run run,Save? resume)
     {
@@ -344,10 +346,15 @@ sealed partial class Session
             Data.Deaths++;Warp(Data.Anchor);
             game.Say("THE SEA LETS GO","You wake at your beacon. You keep all your finds and cleared rooms.");return;
         }
-        bool action=input.Hit(Act.Roll) && input.Move.LengthSquared()<.04f && Hero.Roll==0 && !Hero.Airborne && Hero.Hurt==0;
+        bool action=input.Hit(Act.Roll) && !Hero.Airborne && Hero.Hurt==0;
         bool operate=action && Puzzle?.AtControl(Hero.Pos)==true;
         var site=action && !operate?Nearby():null;
-        Battle.Tick(input,operate || site!=null);
+        if(operate || site!=null)
+        {
+            Hero.Roll=0;
+            RollConsumed=true;
+        }
+        Battle.Tick(input,RollConsumed);
         if(Battle.Frozen)return;
         if(Battle.DefeatedPosts!=0)
         {
@@ -380,7 +387,7 @@ sealed partial class Session
                 Hero.Heal(); Battle.Shots.Clear();
                 if(Room.Checks.Count!=0)Battle.Burst(Room.Checks[0].Pos,Canvas.Gold,30);
                 if(Room.Id==Atlas.Final){ Data.Finished=true; game.Mode=Screen.End; }
-                else game.Say("MEMORY "+Bag["boss"]+" / 10",Atlas.Vaults[Room.Dungeon].Story,"OPEN THE ROYAL CHEST");
+                else game.Say("MEMORY "+Bag["boss"]+" / 10",Atlas.Vaults[Room.Dungeon].Story,"OPEN THE CHEST");
             }
             SaveNow(); return;
         }

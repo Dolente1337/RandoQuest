@@ -30,6 +30,7 @@ sealed unsafe class Mixer : IDisposable
     {
         public int Life=length,Duration=length,Wait=offset,Wave=wave;
         public double A=from,B=to,Amp=volume,Phase;
+        public bool Fanfare;
     }
     public Mixer(Game owner,bool open=true)
     {
@@ -40,9 +41,9 @@ sealed unsafe class Mixer : IDisposable
         if(device!=0)SDL_PauseAudioDevice(device,0);
     }
     public void Dispose(){if(device!=0)SDL_CloseAudioDevice(device);}
-    void Note(double a,double b,int ms,double amp,int wave=0,int offset=0)
+    void Note(double a,double b,int ms,double amp,int wave=0,int offset=0,bool fanfare=false)
     {
-        if(voices.Count<24) voices.Add(new(a,b,ms*Rate/1000,amp,wave,offset*Rate/1000));
+        if(voices.Count<24) voices.Add(new(a,b,ms*Rate/1000,amp,wave,offset*Rate/1000){Fanfare=fanfare});
     }
     public void Fx(Sound s)
     {
@@ -114,9 +115,16 @@ sealed unsafe class Mixer : IDisposable
                 Note(868,1230,76,.09,0,28);Note(212,378,113,.07,1,39);
                 Note(260,104,51,.1,2,133);break;
             case Sound.Treasure:
-                Note(523,523,263,.12);Note(784,784,280,.13,0,62);
-                Note(988,988,335,.12,0,126);Note(1319,1319,470,.12,0,195);
-                Note(1568,1568,364,.06,0,200);Note(392,392,495,.06);break;
+                (int key,int at,int length)[] melody={
+                    (72,0,200),(76,150,240),(79,320,280),(81,540,310),
+                    (79,850,270),(84,1060,380),(83,1370,235),(84,1570,855)
+                };
+                foreach(var (key,at,length) in melody)
+                    Note(pitch[key],pitch[key],length,.14,0,at,true);
+                Note(pitch[48],pitch[48],800,.085,1,0,true);
+                Note(pitch[55],pitch[55],690,.07,1,780,true);
+                Note(pitch[60],pitch[60],855,.08,1,1570,true);
+                break;
             case Sound.Fuse:Note(530,250,302,.055,2);break;
             case Sound.Fall:Note(189,46,184,.16,1);Note(237,49,121,.15,2);break;
             case Sound.Select:Note(664,882,78,.11);break;
@@ -197,6 +205,8 @@ sealed unsafe class Mixer : IDisposable
             g.Room.Dungeon switch{2=>"lake",0 or 8=>"wood",1 or 4=>"lava",6=>"peak",3 or 9 or 10=>"glass",_=>"cave"};
         double alert=g!=null && game.Mode==Screen.Play && g.Battle.Mobs.Any(m=>m.Boss || m.Alert>0 && (m.Pos-g.Hero.Pos).LengthSquared()<128*128)?1:0;
         double level=game.Mode is Screen.Play or Screen.Title or Screen.End or Screen.Opening?1:.53;
+        bool treasure=g?.OpeningChest==true && g.Prize?.Royal==true;
+        if(treasure)level=.23;
         for(int i=0;i<data.Length;i++)
         {
             noise=unchecked(noise*1664525+1013904223);
@@ -214,6 +224,7 @@ sealed unsafe class Mixer : IDisposable
             for(int j=voices.Count-1;j>=0;j--)
             {
                 var a=voices[j];
+                if(a.Fanfare && treasure && game.Mode==Screen.Pause)continue;
                 if(a.Wait>0){a.Wait--;continue;}
                 double life=(double)a.Life/a.Duration;
                 a.Phase+=Tau*(a.A*life+a.B*(1-life))/Rate;

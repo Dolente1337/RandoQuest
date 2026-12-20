@@ -52,7 +52,7 @@ sealed partial class Game
         c.Card(25,11,382,248,Sea);
         c.TitleBar(43,25,342,"KEEPER'S GUIDE",Time);
         string[] a={"{North} {West} {South} {East}","{Attack}","{Roll}","{Roll}","{Use}","{Previous} / {Next}","{Bag}","{Heal}","{Map}","{Hint}","{Pause} / {Save}"};
-        string[] b={"MOVE   /   "+Key(Act.Walk)+"  WALK","HOLD TO SLASH","MOVE TO ROLL","STOP TO TALK OR OPEN","USE EQUIPPED TOOL","SWITCH TOOL","OPEN INVENTORY","USE HERBAL SALVE","MAP AND FAST TRAVEL","HINT OR RESET PUZZLE","MENU / SAVE"};
+        string[] b={"MOVE   /   "+Key(Act.Walk)+"  WALK","HOLD TO SLASH","HOLD TO KEEP ROLLING","PRESS NEARBY TO INTERACT","USE EQUIPPED TOOL","SWITCH TOOL","OPEN INVENTORY","USE HERBAL SALVE","MAP AND FAST TRAVEL","HINT OR RESET PUZZLE","MENU / SAVE"};
         for(int j=0;j<a.Length;j++)
         {c.Text(Short(Labels(a[j]),28),44,53+j*13,Sea);c.Text(b[j],222,53+j*13);}
         c.Wrap(Labels("Aim with {AimUp} {AimLeft} {AimDown} {AimRight}. Use {Use} to ring the Dusk Bell at a beacon. Set slots in your bag."),44,201,57,Muted,10);

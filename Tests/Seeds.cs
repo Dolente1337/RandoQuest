@@ -29,6 +29,8 @@ static partial class Checks
                 Expect("ABCDE".Count(role=>world.Rooms["d"+d+"."+role].Checks[0].Item==key)==2,"Second key beyond paired lock");
             }
             Expect(world.Checks.Values.All(c=>c.Item!="" && Catalog.Get(c.Item)!=null),"item");
+            Expect(world.Checks.Values.All(c=>c.Royal==(Atlas.Tools.Contains(c.Item) || c.Item=="bow")),"Chest size by reward");
+            Expect(world.Rooms.Values.Single(r=>r.Task=="step").Id=="d0.C","Only Bellroot has ordered floor tiles");
             if(!s.Bosses) Expect(world.Checks.Values.All(c=>c.Kind!="Beacon"||c.Item=="shard"),"boss");
             Expect(world.CaveOrder.Distinct().Count()==24 && world.Locations.Distinct().Count()==11,"Entrance bijection");
             if(s.Entrances) {shuffled++;layouts.Add(string.Join(",",world.Locations.Concat(world.CaveOrder.Select(i=>i.ToString()))));}

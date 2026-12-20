@@ -157,9 +157,9 @@ sealed partial class Game
         }
         var near=g.Nearby();
         var span=g.Obstruction();
-        if(!p.Airborne && p.Roll==0 && (near!=null || (p.Carry || span!=null) && g.Puzzle==null))
+        if(!p.Airborne && (near!=null || p.Roll==0 && (p.Carry || span!=null) && g.Puzzle==null))
         {
-            string s=near!=null?"[{Roll}] "+(p.Stride>0?"STOP TO ACT   ":"")+g.Prompt(near):p.Carry?"[{Use}] THROW BOULDER":span!.Shape.Hint;
+            string s=near!=null?"[{Roll}] "+g.Prompt(near):p.Carry?"[{Use}] THROW BOULDER":span!.Shape.Hint;
             s=Short(Labels(s),66);
             int y=(p.Pos.Y-Max(0,Min(p.Pos.Y-120,t.H*16-240)))>199?211:242;
             c.Card(206-s.Length*3,y,s.Length*6+20,19,Gold);

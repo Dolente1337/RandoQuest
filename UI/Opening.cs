@@ -11,7 +11,7 @@ sealed partial class Game
         if(++OpeningFrame>=OpeningLength || i.Accept || i.Cancel || i.Click==1)
         {
             Mode=Screen.Play;Fade=13;
-            Notify("FIND YLVA WEST OF THE BEACON    /    STOP AND PRESS {Roll}",180);
+            Notify("FIND YLVA WEST OF THE BEACON    /    PRESS {Roll} NEARBY",180);
             return;
         }
         if(OpeningFrame==34)Play(Sound.Bell);

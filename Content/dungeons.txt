@@ -1,12 +1,12 @@
 # name|entrance|requirement|accent|trials in C F G|layout (slash separates rows)|memory|enemies
 Bellroot|s5|-|92cd62|step,aim,flip|..I../..H../..G../KEDF./.CABJ|When Wickfield sank, your father used my root for a rope. He hauled up the whole village.|0,4,9
-Brass Mine|s2|bomb|e9a363|push,fuse,step|.J.../.BADG/.CFEH/...KI|I forged the first link. He asked me to make nine more.|2,6,13
+Brass Mine|s2|bomb|e9a363|push,fuse,fuselink|.J.../.BADG/.CFEH/...KI|I forged the first link. He asked me to make nine more.|2,6,13
 Tide Maw|s6|hook/tide|53cacc|aim,race,flip|.J.../.BACE/.FD.K/..GH./...I.|The water fell upwards. We caught the rain in our hands.|3,10,5
-Night Loom|e1|lens|af82e9|flip,veil,aim|IH../.GFK/.DE./BAC./J...|I wove a city from all the chances we never had.|8,5,12
+Night Loom|e1|lens|af82e9|flip,trace,aim|IH../.GFK/.DE./BAC./J...|I wove a city from all the chances we never had.|8,5,12
 Suntrap|s7|frost|f78050|race,ice,push|KEF../.DGHI/BAC../J....|We gave him one winter. He refused to let it end.|14,11,15
-Porcelain Keep|s4|fist|e7bb84|step,stone,flip|...I./.K.H./.EFG./.CDJ./.BA..|We built walls around your house so the tide would pass you by.|6,13,2
+Porcelain Keep|s4|fist|e7bb84|weights,stone,flip|...I./.K.H./.EFG./.CDJ./.BA..|We built walls around your house so the tide would pass you by.|6,13,2
 The Galleon|s3|wind|94cdeb|aim,gust,race|.JBA./..CDK/..FE./.IHG.|I saw him walk on air. You were asleep in his arms.|7,1,10
-Bone Choir|e9|bell|cf8dc2|flip,chime,step|..K../.JEF./.BADG/.C..H/....I|He asked us to sing until you woke. We sang for seventeen years.|8,12,11
+Bone Choir|e9|bell|cf8dc2|flip,chime,chord|..K../.JEF./.BADG/.C..H/....I|He asked us to sing until you woke. We sang for seventeen years.|8,12,11
 Winter Garden|e8|vine|91d4ba|push,grow,race|IHG../.KDEF/..ABC/..J..|The ice kept you alive. Now it is your turn to choose for us.|4,9,7
 Mirror Foundry|e10|prism|ffce72|race,beam,aim|.K.EF/.HGD./.I.AB/..JC.|I polished his name off the mirror. He wanted to forget what he gave up.|12,15,14
-Last Beacon|s11|star:3+lantern|ff8797|veil,torch,beam|..I../..H../K.G../FED../.CABJ|Nerelle. You were born on the last morning of the Shoal. I was afraid to let the next one come.|13,12,14
+Last Beacon|s11|star:3+lantern|ff8797|focus,torch,beam|..I../..H../K.G../FED../.CABJ|Nerelle. You were born on the last morning of the Shoal. I was afraid to let the next one come.|13,12,14

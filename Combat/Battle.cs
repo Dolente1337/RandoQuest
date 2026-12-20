@@ -170,7 +170,7 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
         string tool=P.Active;
         if(tool=="bomb" && Shots.Any(b=>b.Kind=="bomb" && b.Life>0))return;
         Used=tool;
-        int wait=tool switch{"bow"=>21,"wind"=>34,"fire"=>29,"hook"=>33,"bomb"=>16,"fist"=>27,"vine" or "bell" or "prism"=>36,_=>62};
+        int wait=tool switch{"bow"=>34,"wind"=>34,"fire"=>29,"hook"=>33,"bomb"=>16,"fist"=>27,"vine" or "bell" or "prism"=>36,_=>62};
         P.Cooldown=Math.Max(10,wait-4*b["coil"]);
         var aim=P.Face;
         P.Cast=9;
@@ -213,17 +213,17 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
                 break;
         }
     }
-    public void Tick(Input input,bool interact=false)
+    public void Tick(Input input,bool rollConsumed=false)
     {
         if(input.Hit(Act.Attack)) P.Buffer=6;
-        if(interact)P.RollBuffer=0;
+        if(rollConsumed)P.RollBuffer=0;
         else if(input.Hit(Act.Roll))P.RollBuffer=5;
         Frozen=Stop>0;
         if(Frozen){Stop--;return;}
         Clock++;P.Landed=false;Used="";Blasts.Clear();
         if(Shake>0) Shake--;
         if(Flash>0) Flash--;
-        MoveHero(input);
+        MoveHero(input,!rollConsumed && input.Is(Act.Roll));
         for(int i=Mobs.Count-1;i>=0;i--)
         {
             Mob m=Mobs[i];

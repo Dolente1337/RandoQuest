@@ -88,7 +88,9 @@ static partial class Checks
             Shot("ram");
             var ram=live.Battle.Mobs.Single();
             live.Hero.Heal();
-            for(int i=0;i<500 && live.Room.Id=="d1.I";i++)
+            live.Hero.Invuln=750;
+            ram.Hp=ram.MaxHp*2/3+1;
+            for(int i=0;i<750 && live.Room.Id=="d1.I";i++)
             {
                 var input=new Input();
                 if(ram.Ward==0)
@@ -96,7 +98,7 @@ static partial class Checks
                     var aim=ram.Pos-live.Hero.Pos;
                     if(Math.Abs(aim.Y)>Math.Abs(aim.X)*.42f)input.Held.Add(aim.Y<0?Input.Up:Input.Down);
                     if(Math.Abs(aim.X)>Math.Abs(aim.Y)*.42f)input.Held.Add(aim.X<0?Input.Left:Input.Right);
-                    input.Held.Add(Input.Space);input.Held.Add(Input.X);
+                    input.Held.Add(Input.Space);
                 }
                 game.Tick(input);
                 if(ram.Exposed){Shot("counter");break;}

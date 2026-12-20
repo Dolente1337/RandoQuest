@@ -178,6 +178,24 @@ static partial class Checks
         fight.Shots.Add(new(p.Pos,new(92,0),2,8,"bow",false));
         fight.Tick(new());
         Expect(fight.Shots.Count==0 && target.Hp==target.MaxHp,"Fast arrow through cover");
+        p.Arrive(Terrain.Point(9,7));
+        p.Cooldown=0;
+        fight=new(p,arena,1);
+        fight.Tick(Key(Space));
+        while(p.Recovery>1)
+        {
+            fight.Tick(Key(X));
+            Expect(fight.Used=="","Item interrupted sword recovery");
+        }
+        fight.Tick(new(){Pressed={X,Space}});
+        Expect(p.Swing==0 && p.Cast==9 && p.Cooldown==34 && fight.Used=="bow","Bow cooldown or simultaneous attack");
+        for(int i=0;i<8;i++)
+        {
+            fight.Tick(Key(Space));
+            Expect(p.Swing==0,"Sword interrupted item animation");
+        }
+        fight.Tick(Key(Space));
+        Expect(p.Swing==Hero.SwingLength && p.Cooldown>0,"Bow reload blocked sword after cast");
         var boss=fight.Spawn(18,Terrain.Point(19,7));boss.Ward=132;
         fight.Shots.Add(new(boss.Pos,Vector2.UnitY,10,3,"bow",false));
         fight.Tick(new());

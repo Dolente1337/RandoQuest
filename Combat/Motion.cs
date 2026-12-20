@@ -51,7 +51,7 @@ sealed partial class Battle
         Play?.Invoke(water?Sound.Splash:Sound.Step);
         if(water || map.At(P.Pos)==':')Burst(P.Pos,water?0x87edff:0x9ece71,4,.32f);
     }
-    void MoveHero(Input input)
+    void MoveHero(Input input,bool rollHeld)
     {
         if(P.Invuln>0)P.Invuln--;
         if(P.Recovery>0)P.Recovery--;
@@ -87,7 +87,7 @@ sealed partial class Battle
             if(explicitAim)P.Face=Dir(input.Aim);
             else if(v!=Vector2.Zero)P.Face=Dir(v);
         }
-        if(P.RollBuffer>0 && P.Rest==0 && P.Swing<5)
+        if((rollHeld || P.RollBuffer>0) && P.Rest==0 && P.Swing<5)
         {
             P.Slipped=false;P.Follow=0;
             P.Roll=Hero.RollLength;P.Rest=P.Bag.Has("wing")?35:48;
@@ -150,9 +150,10 @@ sealed partial class Battle
         Footsteps(old);
         if(!input.Is(Act.Use))WaitForRelease=false;
         bool item=!WaitForRelease && input.Is(Act.Use);
-        if(item && P.Swing<5 && (!P.Carry || P.Active!="fist" || input.Hit(Act.Use)))Use();
+        if(item && P.Swing==0 && P.Recovery==0 && (!P.Carry || P.Active!="fist" || input.Hit(Act.Use)))Use();
         if(P.Airborne)return;
-        if((P.Buffer>0 || input.Is(Act.Attack)) && P.Recovery==0 && P.Cast<8)
+        if((P.Buffer>0 || input.Is(Act.Attack)) && P.Recovery==0 && P.Cast==0 &&
+            !Shots.Any(s=>!s.Hostile && s.Kind=="hook" && s.Life>0))
         {
             P.Backhand=P.Follow>0 && !P.Backhand;
             P.Countercut=P.Opening>0;

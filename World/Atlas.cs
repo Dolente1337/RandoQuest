@@ -12,7 +12,7 @@ record Check(int X,int Y,string Id,string Room,string Kind,Rule Gate):Site(X,Y)
 {
     public string Item="";
     public bool Chest=>Kind is not ("Shop" or "Villager" or "Lookout");
-    public bool Royal=>Kind=="Beacon" || Item!="" && Catalog.Get(Item).Kind is "active" or "passive" or "count";
+    public bool Royal=>Item!="" && Catalog.Get(Item).Kind is "active" or "passive";
 }
 sealed class Room(string id,string name,int region,int layer,int dungeon=-1,string task="",int gx=0,int gy=0)
 {
@@ -51,7 +51,7 @@ sealed class Atlas
     public const string Home="s5",Final="d10.I";
     public static string Field(int n,int layer)=>(layer==0?"s":"e")+n;
     public static readonly string[] Tools={"hook","fire","fist","tide","lens","wind","bomb","bell","vine","frost","prism","lantern"};
-    public static readonly string[] CommonPuzzles={"step","flip","aim","race","push"};
+    public static readonly string[] CommonPuzzles={"","flip","aim","race","push"};
     public readonly int[] CaveOrder=Enumerable.Range(0,24).ToArray();
     public readonly string[] Locations=Vaults.Select(d=>d.Place).ToArray();
     public Atlas(Settings config)
@@ -92,7 +92,11 @@ sealed class Atlas
                 string gate=layer==0?a.Mouth:a.Rift;
                 Site mouth=Marker(i,layer,5);
                 room.Doors.Add(new(mouth.X,mouth.Y,cave+"0",new(gate),"cave"));
-                string puzzle=CommonPuzzles[(destination%12+layer*2)%5];
+                string puzzle=destination switch
+                {
+                    0=>"sweep",5=>"dodge",10=>"still",15=>"tune",20=>"shutters",
+                    _=>CommonPuzzles[(destination%12+layer*2)%5]
+                };
                 var entry=new Room(cave+"0",caveName+" / I",i,layer,-1,(destination%12+layer)%2==0?puzzle:"fight",0,1);
                 var end=new Room(cave+"1",caveName+" / II",i,layer,-1,entry.Task=="fight"?puzzle:"fight",0,0);
                 Rooms.Add(entry.Id,entry); Rooms.Add(end.Id,end);

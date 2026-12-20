@@ -3,6 +3,43 @@ namespace RandoQuest;
 
 sealed partial class Canvas
 {
+    void FixtureProps(Trial trial)
+    {
+        int cx=(int)trial.Center.X,cy=(int)trial.Center.Y;
+        if(trial.Task is "focus" or "chord" or "shutters")
+        {
+            Pedal(cx,cy,Sea,true);
+            Icon(trial.Task=="focus"?"lens":trial.Task=="chord"?"bell":"fist",cx,cy);
+        }
+        for(int i=0;i<trial.Points.Length;i++)
+        {
+            if(trial.Task=="fuselink" && i is 0 or 3)continue;
+            var point=trial.Points[i];
+            int x=(int)point.X,y=(int)point.Y;
+            int state=trial.Lamps[i];
+            bool dial=trial.Task is "tune" or "align";
+            bool on=dial?state==trial.Mark(i):state==1;
+            int color=on?Sea:Gold;
+            if(trial.Task=="trace" && trial.Show==0){Star(x,y,2,Muted);continue;}
+            if(trial.Task=="shutters" && !on && trial.Progress!=i+1)color=Muted;
+            Pedal(x,y,color,on);
+            if(dial)
+            {
+                Center(state.ToString(),y-3,color,1,x);
+                if(trial.Task=="tune" || trial.Show>0)Center(trial.Mark(i).ToString(),y-18,Gold,1,x,true);
+            }
+            else if(trial.Task=="still")
+            {
+                Oval(x,y,7,5,Ink);
+                for(int j=0;j<trial.Progress/5;j++)Dot(x-6+j,y,Sea);
+            }
+            else if(trial.Task=="sweep")
+            {
+                Line(x-5,y+4,x-2,y-9,color);Line(x+5,y+4,x+2,y-9,color);
+            }
+            else Icon(trial.Task switch{"fuselink"=>"bomb","focus"=>"lens","chord"=>"bell","dodge"=>"wing",_=>"shard"},x,y);
+        }
+    }
     public void Flame(int x,int y,int t,int c)
     {
         Light(x,y,27,c,65+(int)(Sin(t*.18)*16));
@@ -226,11 +263,13 @@ sealed partial class Canvas
         {
             int x=(int)puzzle.Goal.X,y=(int)puzzle.Goal.Y;
             ReefStone(x,y,true);
+            if(puzzle.Task=="weights")Pedal((int)puzzle.Points[0].X,(int)puzzle.Points[0].Y,Gold,false);
             if(puzzle.Carried)return;
             x=(int)puzzle.Block.X;y=(int)puzzle.Block.Y;
             ReefStone(x,y);
             return;
         }
+        if(puzzle.Fixture){FixtureProps(puzzle);return;}
         if(puzzle.Task=="beam")
         {
             Diamond(216,120,10,Ink);Diamond(216,120,8,puzzle.Lamps.All(k=>k==0)?Gold:Muted);
@@ -239,10 +278,6 @@ sealed partial class Canvas
         for(int i=0;i<4;i++)
         {
             int x=(int)puzzle.Points[i].X,y=(int)puzzle.Points[i].Y;
-            if(puzzle.Task=="veil" && puzzle.Show==0)
-            {
-                Star(x,y,1,0x846da9);continue;
-            }
             int k=puzzle.Lamps[i];
             bool on=puzzle.Task=="beam"?k==0:k!=0;
             int c=on?Sea:Gold;

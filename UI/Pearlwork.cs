@@ -153,8 +153,5 @@ sealed partial class Game
         c.Text(healing,healing.Length>13?286:292,6,Sea);
         c.Text(g.Room.Dungeon>=0?"K "+g.Bag["key"+g.Room.Dungeon]+"/2":"C "+g.Bag["copper"],292,17,Gold);
         c.Right(g.Data.Config.Timer?g.Data.Time():g.Room.Layer==0?"DAY":"ECHO",424,6,Paper);
-        string binds=Labels("{Map} MAP  {Bag} BAG");
-        if(binds.Length>16)binds=Labels(Time%240<120?"{Map} MAP":"{Bag} BAG");
-        c.Right(binds,424,17,Muted);
     }
 }

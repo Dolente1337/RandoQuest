@@ -203,11 +203,13 @@ sealed class Pilot(Game game)
         if(trial.Push)
         {
             if(trial.Sliding>0)return;
+            if(trial.Task=="weights" && trial.Block==trial.Goal){Walk(trial.Points[0]);return;}
             Vector2 diff=trial.Goal-trial.Block;
             Vector2 pos=trial.Block-(diff.X!=0?new Vector2(Math.Sign(diff.X),0):new Vector2(0,Math.Sign(diff.Y)))*16;
             if(Vector2.Distance(P.Pos,pos)<4)input.Pressed.Add(E);else Walk(pos);
             return;
         }
+        if(trial.Fixture){Fixtures(trial);return;}
         if(trial.Task=="relay")
         {
             if(Vector2.Distance(P.Pos,trial.Points[0])>5)Walk(trial.Points[0]);
@@ -220,7 +222,7 @@ sealed class Pilot(Game game)
         }
         int i=trial.Task switch
         {
-            "step" or "chime" or "grow" or "veil"=>trial.Order[trial.Progress],
+            "step" or "chime" or "grow"=>trial.Order[trial.Progress],
             "pairs"=>trial.Pair<0?Array.IndexOf(trial.Lamps,0):Enumerable.Range(0,4).First(z=>z!=trial.Pair && trial.Rune(z)==trial.Rune(trial.Pair)),
             "flip"=>Switch(trial),"beam"=>Array.FindIndex(trial.Lamps,k=>k!=0),
             _=>Array.IndexOf(trial.Lamps,0)
@@ -234,16 +236,15 @@ sealed class Pilot(Game game)
         }
         Vector2 target=trial.Points[i];
         if(trial.Circuit==0){FireAt(target);return;}
-        if(trial.Circuit is 5 or 7 or 8)
+        if(trial.Circuit is 5 or 8)
         {
             if(Vector2.Distance(P.Pos,target)<11)input.Held.Add(X);else Walk(target);
             return;
         }
         switch(trial.Task)
         {
-            case "race":case "step":case "veil":
-                if(trial.Task=="veil" && P.Reveal==0)input.Held.Add(X);
-                else Walk(target,true);
+            case "race":case "step":
+                Walk(target,true);
                 break;
             case "chime":case "grow":
                 if(Vector2.Distance(P.Pos,target)<15)input.Held.Add(X);else Walk(target);
@@ -265,6 +266,56 @@ sealed class Pilot(Game game)
                 if(Vector2.Distance(P.Pos,line)>4)Walk(line);
                 else if(P.Cooldown==0 && !S.Battle.Shots.Any(b=>b.Kind=="bomb"))
                 {input.Held.Add(Up);input.Held.Add(X);}
+        }
+    }
+    void Fixtures(Trial trial)
+    {
+        int i=Enumerable.Range(0,trial.Points.Length).FirstOrDefault(j=>trial.Lamps[j]==0);
+        Vector2 point=trial.Points[i];
+        switch(trial.Task)
+        {
+            case "still":
+                if(Vector2.Distance(P.Pos,point)>4)Walk(point);
+                break;
+            case "shutters":
+                if(trial.Progress==i+1)Walk(point);
+                else if(Vector2.Distance(P.Pos,trial.Center)<12)input.Pressed.Add(E);
+                else Walk(trial.Center);
+                break;
+            case "dodge":
+                var launch=point-new Vector2(18,0);
+                if(Vector2.Distance(P.Pos,launch)>3)Walk(launch);
+                else if(P.Rest==0){input.Held.Add(Right);input.Pressed.Add(E);}
+                break;
+            case "sweep":
+                var stance=point-new Vector2(16,0);
+                if(Vector2.Distance(P.Pos,stance)>4)Walk(stance);
+                else {Head(point-P.Pos);input.Held.Add(Space);}
+                break;
+            case "tune":
+                if(Vector2.Distance(P.Pos,trial.Points[0])<13)input.Pressed.Add(E);
+                else Walk(trial.Points[0]);
+                break;
+            case "trace":
+                if(P.Reveal==0)input.Held.Add(X);
+                else Walk(point);
+                break;
+            case "align":
+                i=Enumerable.Range(0,trial.Points.Length).FirstOrDefault(j=>trial.Lamps[j]!=trial.Mark(j));
+                if(P.Reveal<75)input.Held.Add(X);
+                else if(Vector2.Distance(P.Pos,trial.Points[i])<13)input.Pressed.Add(E);
+                else Walk(trial.Points[i]);
+                break;
+            default:
+                var target=trial.Task=="fuselink"?trial.Center-new Vector2(22,0):trial.Center;
+                if(Vector2.Distance(P.Pos,target)>3.5f)Walk(target);
+                else if(P.Cooldown==0 && !S.Battle.Shots.Any(b=>b.Kind=="bomb"))
+                {
+                    if(trial.Task=="focus")Head(point-P.Pos);
+                    if(trial.Task=="fuselink")input.Held.Add(Right);
+                    input.Pressed.Add(X);
+                }
+                break;
         }
     }
     bool Needs(Room room)
@@ -303,7 +354,7 @@ sealed class Pilot(Game game)
         string tool=span.Shape.Choices.First(S.Bag.Has);
         Equip(tool);
         if(Vector2.Distance(P.Pos,span.Start)>2.6f){Walk(span.Start);return;}
-        if(P.Active!=tool || P.Cooldown>0 || P.Hurt>0 || P.Swing>=5)return;
+        if(P.Active!=tool || P.Cooldown>0 || P.Hurt>0 || P.Recovery>1)return;
         Head(span.Direction*20);input.Pressed.Add(X);source="";
     }
     Site? destination;
@@ -315,8 +366,11 @@ sealed class Pilot(Game game)
         var nearest=S.Battle.Mobs.MinBy(m=>Vector2.DistanceSquared(m.Pos,P.Pos));
         if(nearest!=null && (!Room.Outside||Vector2.Distance(P.Pos,nearest.Pos)<43 && S.Land.Tiles.Clear(P.Pos,nearest.Pos,5,Travel.Foot)))
         {
-            Fight(nearest);source="";return;
+            Fight(nearest);
+            if(S.Nearby()!=null)input.Pressed.Remove(Shift);
+            return;
         }
+        if(destination is Check claimed && S.Data.Taken.Contains(claimed.Id))destination=null;
         destination??=(Site?)Find(Room)??Next();
         if(S.Land.Route(destination)?.Next(S.Land.Tiles) is Crossing span){Traverse(span);return;}
         if(S.Nearby()==destination)
@@ -324,7 +378,7 @@ sealed class Pilot(Game game)
             if(destination is Door {Kind:"mirror"})
             {
                 Equip("bell");
-                if(P.Active!="bell" || P.Cooldown>0 || P.Swing>=5 || P.Hurt>0 || S.Battle.Frozen)return;
+                if(P.Active!="bell" || P.Cooldown>0 || P.Recovery>1 || P.Hurt>0 || S.Battle.Frozen)return;
                 input.Pressed.Add(X);
             }
             else input.Pressed.Add(E);
@@ -344,7 +398,7 @@ sealed class Pilot(Game game)
             }
             if(Vector2.Distance(lastPos,P.Pos)<2)stuck++;else{stuck=0;lastPos=P.Pos;}
             if(++ticks>600000 || ++since>4600)
-                throw new Exception($"Pilot blocked {Room.Id} tick {ticks} at {P.Pos} target {destination?.Pos}, {S.Puzzle?.Task} progress {S.Puzzle?.Progress}, {S.Data.Taken.Count} checks, {P.Hp} hp, {S.Data.Deaths} deaths, {S.Battle.Mobs.Count} mobs ({S.Battle.Mobs.FirstOrDefault()?.Hp} hp, ward {S.Battle.Mobs.FirstOrDefault()?.Ward}), {P.Active} blocked by {(destination==null?null:S.Land.Route(destination)?.Next(S.Land.Tiles)?.Shape.Tools)} near {S.Nearby()?.Pos}, goal {goal}, next {route.FirstOrDefault()}");
+                throw new Exception($"Pilot blocked {Room.Id} tick {ticks} at {P.Pos} target {destination?.Pos}, {S.Puzzle?.Task} progress {S.Puzzle?.Progress}, {S.Data.Taken.Count} checks, {P.Hp} hp, {S.Data.Deaths} deaths, {S.Battle.Mobs.Count} mobs ({S.Battle.Mobs.FirstOrDefault()?.Hp} hp, ward {S.Battle.Mobs.FirstOrDefault()?.Ward}), {P.Active} blocked by {(destination==null?null:S.Land.Route(destination)?.Next(S.Land.Tiles)?.Shape.Tools)} near {S.Nearby()?.Pos}, destination {destination}, tiles {S.Land.Tiles.At(P.Pos)} / {(destination==null?' ':S.Land.Tiles.At(destination.Pos))}, taken {destination is Check check && S.Data.Taken.Contains(check.Id)}, freeze {S.Battle.Stop}, goal {goal}, next {route.FirstOrDefault()}");
             input.Held.Clear();input.Pressed.Clear();
             int losses=S.Data.Deaths;
             Plan();game.Tick(input);

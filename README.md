@@ -2,7 +2,7 @@
 
 **The Ten Beacons** is a top-down action adventure for Windows and Linux. You play as Nerelle, a fish princess and diver from the lost Shoal. Seventeen years ago her father, the beacon keeper, tied the sea to the sky to save Wickfield. Now a dark beacon is speaking in his voice. Follow the sound through the Day and Echo worlds and bring the water home.
 
-[Download the latest release](https://github.com/Dolente1337/RandoQuest/releases/latest) · [Builds and tests](https://github.com/Dolente1337/RandoQuest/actions/workflows/build.yml) · [Progression logic](docs/LOGIC.md) · [Playtest report](docs/PLAYTEST-1.5.0.md)
+[Download the latest release](https://github.com/Dolente1337/RandoQuest/releases/latest) · [Builds and tests](https://github.com/Dolente1337/RandoQuest/actions/workflows/build.yml) · [Progression logic](docs/LOGIC.md) · [1.5.0 playtest report](docs/PLAYTEST-1.5.0.md)
 
 ![Wickfield and the sea at sunset](docs/title.png) ![Nerelle at the village beacon](docs/village.png)
 
@@ -19,17 +19,17 @@ Both builds include the .NET runtime and work offline. Keep the Content folder a
 
 1. Select an empty slot with Left or Right and press Enter on **Standard Campaign**.
 2. Select **Begin Journey**. The default seed is `BEACON`, with Normal difficulty and a goal of 14 Dawn Shards. The opening lasts 8.4 seconds. Press the shared action to skip it. The timer starts in Wickfield.
-3. Stand still beside Ylva west of the beacon and press **E** to talk. Press **M** for the local map. Gold markers show item locations. The red temple northeast of the starting village is Bellroot in the standard campaign.
+3. Approach Ylva west of the beacon and press **E** to talk. Press **M** for the local map. Gold markers show item locations. The red temple northeast of the starting village is Bellroot in the standard campaign.
 4. Read the prompt on the near bank. Equip a tool with **Tab** and use it with **X**. Stop at the pennants or stone doorway on the far side and press **E** to travel. **H** suggests a reachable goal or resets the current puzzle.
-5. Free the ten beacons. Open the royal chest in each guardian's chamber before leaving. The Last Beacon stands in Skyspire. You can keep exploring after the ending.
+5. Free the ten beacons. Open the chest in each guardian's chamber before leaving. The Last Beacon stands in Skyspire. You can keep exploring after the ending.
 
 ## Treasure and travel
 
 ![Bellroot's royal chest](docs/royal.png) ![Nerelle lifting the Tide Boots](docs/boots.png)
 
-The small chests have curved wooden lids with brass straps. Look for a crown and teal inlay on larger chests. All ten guardian rewards use these, as do chests holding active tools, Tide Boots, keys or Dawn Shards. A crown never reveals the exact item inside. The reward still comes from your seed. At lookouts you can see the item hovering above a shell. Market stalls display the item on offer.
+The small chests have curved wooden lids with brass straps. Look for a crown and teal inlay on larger chests. Chests holding active tools or Tide Boots use this design. Keys, Copper, shards and other supplies use the smaller wooden chest. At lookouts you can see the item hovering above a shell. Market stalls display the item on offer.
 
-Stop beside a chest and press the shared action. The latch clicks, the lid swings open and Nerelle raises the find. The game records the reward immediately. Reopening the save leaves the chest empty, even if you quit during the animation.
+Press the shared action within reach of a chest. The latch clicks and the lid swings open. Nerelle holds main items overhead for 2.5 seconds while a fanfare plays. Movement resumes after you dismiss the item description. The game records the reward immediately. Reopening the save leaves the chest empty, even if you quit during the animation.
 
 Nerelle walks through connected roads and rooms. Cave mouths, lifts and beacons use a short iris transition. Wait for the landing step before interacting again. Release the Use button before ringing the Dusk Bell to cross back.
 
@@ -62,7 +62,7 @@ These are the default bindings.
 | Quick save | F5 | LT + Y |
 | Toggle fullscreen | F11 | LT + Menu |
 
-Hold a direction and press the shared action to roll, even beside a chest or door. Release movement to use a nearby prompt. In open space a standing roll goes in the direction you face. Old control profiles combine the previous action and dodge into one row. Check secondary bindings after upgrading.
+Press the shared action near a chest, door or other interaction to use it while moving. Elsewhere, hold it to roll whenever the cooldown ends. A held roll never interacts. Release and press again to use a nearby prompt. A stationary roll goes in the direction you face. Old control profiles combine the previous action and dodge into one row. Check secondary bindings after upgrading.
 
 Highlight an active tool in the inventory and press a quick slot to assign it. Press that slot during play to equip the tool. Each save has its own three slots. With a controller, hold LT first and then press the second button.
 
@@ -82,7 +82,7 @@ Successive swings alternate direction. The sword follows the direction you chose
 | Ember Wand | Shoot dry thickets, ice or unlit torches. |
 | Stone Gauntlets | Press X to lift a nearby boulder. Press again to throw it or place a puzzle stone one tile ahead. E pushes ordinary blocks. |
 | Tide Boots | Nerelle swims in the shallows on her own. Wear the boots to cross rips and deep water. In Tide Maw they also help her hold her ground. Roll in water to hit nearby enemies with a wake. |
-| Echo Lens | Press X to reveal hidden paths, enemy weaknesses, matching runes and the order of veiled plates. |
+| Echo Lens | Press X to reveal hidden paths, enemy weaknesses, matching runes and hidden puzzle marks. |
 | Wind Cloak | Follow the leaves in the updraft. Glide across broken decking and over enemies. |
 | Mining Bombs | Place one against a fracture. Watch the fuse and move while it burns. Solid walls stop the blast. Shoot the fuse with an arrow, ember or prism ray to detonate early. |
 | Dusk Bell | Ring it with X at a beacon to change worlds, at a resonator to open a path or near enemies to interrupt them. |

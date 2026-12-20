@@ -111,6 +111,7 @@ sealed partial class Game
         if(ToastTime>0)ToastTime--;
         if(Fade>0) Fade--;
         bool cancel=i.Cancel;
+        if(Live!=null && (!i.Is(Act.Roll) || i.Hit(Act.Roll)))Live.RollConsumed=false;
         if(Mode is not (Screen.Play or Screen.Opening) && !Editing && (i.Vertical!=0 || i.Horizontal!=0 || i.Accept)) Play(Sound.Select);
         switch(Mode)
         {

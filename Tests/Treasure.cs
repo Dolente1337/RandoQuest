@@ -44,7 +44,7 @@ static partial class Checks
             {
                 Expect(boss==gift.Royal && sounds.SequenceEqual(new[]{Sound.Chest}),"Latch "+kind);
                 var hold=s.Hero.Pos;
-                for(int i=1;i<=(boss?28:19);i++)
+                for(int i=1;i<=(boss?Session.RevealFrame+Session.MainItemHold:19);i++)
                 {
                     if(i==7)
                     {
@@ -55,11 +55,27 @@ static partial class Checks
                         sounds.RemoveAll(a=>a==Sound.Select);
                     }
                     game.Tick(Key(i%2==0?Shift:Right));
-                    if(i is 5 or 10 or 14 or 19 or 28)View(kind+i);
+                    if(i is 5 or 10 or 14 or 19 or 28 or 60 or 120)View(kind+i);
+                    if(boss && i>=Session.RevealFrame && i<Session.RevealFrame+Session.MainItemHold)
+                        Expect(s.Lifting && game.Mode==Screen.Play,"Hold pose ended early");
                     Expect(s.Hero.Pos==hold && s.Hero.Roll==0 && sounds.Count==(i<9?1:2),"Opening timing "+i);
                 }
                 Expect(sounds[1]==(boss?Sound.Treasure:Sound.Collect),"Reward cue "+kind);
-                Expect(game.Mode==(boss?Screen.Talk:Screen.Play),"Item detail "+kind);
+                Expect(game.Mode==(boss?Screen.Talk:Screen.Play) && (!boss || !s.Lifting),"Item detail "+kind);
+                if(boss)
+                {
+                    var mixer=new Mixer(new Game(store){Music=0},false);
+                    var samples=new short[4410];
+                    mixer.Fx(Sound.Treasure);
+                    for(int i=0;i<24;i++)
+                    {
+                        mixer.Fill(samples,0);
+                        Expect(samples.Any(v=>Math.Abs((int)v)>2),"Gap in the treasure fanfare at "+i);
+                    }
+                    mixer.Fill(samples,0);
+                    mixer.Fill(samples,0);
+                    Expect(samples.All(v=>v==0),"Treasure fanfare outlasts the reveal");
+                }
             }
             if(game.Mode==Screen.Talk)game.Tick(Key(Enter));
             var again=new Game(store);

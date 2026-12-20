@@ -29,6 +29,7 @@ static partial class Checks
             Game game=new(store);
             TestPan(new Store(Path.Combine(path,"travel")));
             TreasureCheck(new Store(Path.Combine(path,"loot")));
+            SharedAction(new Store(Path.Combine(path,"action")));
             BindingChecks(new Store(Path.Combine(path,"preferences")));
             var timed=new Game(store){Slot=1};
             timed.Start(new());
@@ -47,9 +48,7 @@ static partial class Checks
             var check=s.Room.Checks.First(c=>c.Kind=="Villager");
             p.Arrive(check.Pos+new Vector2(0,16));
             game.Tick(new(){Held={D},Pressed={E}});
-            Expect(p.Roll>0 && !s.Data.Taken.Contains(check.Id),"Moving action must evade at a villager");
-            p.Arrive(check.Pos+new Vector2(0,16));game.Tick(Key(Shift));
-            Expect(p.Roll==0 && p.RollBuffer==0,"Standing action leaked a dodge");
+            Expect(p.Roll==0 && p.RollBuffer==0 && game.Mode==Screen.Talk,"Moving action must talk at a villager");
             Expect(s.Data.Taken.Contains(check.Id) && p.Bag.Has(check.Item),"Pickup");
             int count=p.Bag[check.Item];s.Interact(check);Expect(count==p.Bag[check.Item],"Double pickup");
             game.Tick(Key(Enter)); p.Pickup("hook");p.Active="hook";
@@ -173,7 +172,7 @@ static partial class Checks
             var battle=new Battle(p,terrain,1);
             battle.Spawn(0,p.Pos+new Vector2(0,key==Space?18:72));
             var hold=new Input{Held={key}};
-            for(int i=0;i<45;i++)battle.Tick(hold);
+            for(int i=0;i<125;i++)battle.Tick(hold);
             Expect(battle.Mobs.Count==0 && p.Kills==1,"Weapon "+key);
             battle.Damage(3,p.Pos);
             int after=p.Hp;battle.Damage(3,p.Pos);
@@ -192,6 +191,33 @@ static partial class Checks
         world.Rooms["e5"].Checks[0].Item="bell";
         Expect(!Solver.Verify(world,a.Start).Won,"Self-locked bell must fail");
         Console.WriteLine("Combat, combined requirements, fixed mode and deliberate circular dependency OK.");
+    }
+    static void SharedAction(Store store)
+    {
+        Game game=new(store);
+        game.Start(new(),intro:false);
+        var s=game.Live!;
+        var hero=s.Hero;
+        var villager=s.Room.Checks.First(c=>c.Kind=="Villager");
+        Array.Fill(s.Land.Tiles.Cells,'.');
+        s.Battle.Mobs.Clear();
+        hero.Arrive(villager.Pos-new Vector2(32,0));
+        game.Tick(new(){Held={D,E},Pressed={E}});
+        for(int i=0;i<12;i++)game.Tick(new(){Held={D,E}});
+        Expect(s.Nearby()==villager && !s.Data.Taken.Contains(villager.Id) && hero.Roll>0,"Held roll acted on a villager");
+        game.Tick(new(){Held={D}});
+        game.Tick(new(){Held={D,E},Pressed={E}});
+        Expect(s.Data.Taken.Contains(villager.Id) && hero.Roll==0 && game.Mode==Screen.Talk,"Repress while rolling did not interact");
+        game.Tick(Key(Enter));
+        hero.Arrive(Terrain.Point(15,9));hero.Rest=0;
+        game.Tick(new(){Held={D,E},Pressed={E}});
+        int rolls=1;
+        for(int i=0;i<120;i++)
+        {
+            game.Tick(new(){Held={D,E}});
+            if(hero.Roll==Hero.RollLength)rolls++;
+        }
+        Expect(rolls==3 && !s.Data.Beacons.Contains("s6"),"Held roll did not repeat on cooldown");
     }
     static void FinishTravel(Game game)
     {
