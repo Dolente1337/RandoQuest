@@ -2,25 +2,25 @@
 
 **The Ten Beacons** is a top-down action adventure for Windows and Linux. You play as Nerelle, a fish princess and diver from the lost Shoal. Seventeen years ago her father, the beacon keeper, tied the sea to the sky to save Wickfield. Now a dark beacon is speaking in his voice. Follow the sound through the Day and Echo worlds and bring the water home.
 
-[Download the latest release](https://github.com/Dolente1337/RandoQuest/releases/latest) · [Builds and tests](https://github.com/Dolente1337/RandoQuest/actions/workflows/build.yml) · [Progression logic](docs/LOGIC.md)
+[Download the latest release](https://github.com/Dolente1337/RandoQuest/releases/latest) · [Builds and tests](https://github.com/Dolente1337/RandoQuest/actions/workflows/build.yml) · [Progression logic](docs/LOGIC.md) · [Playtest report](docs/PLAYTEST-1.4.0.md)
 
 ![Wickfield and the sea at sunset](docs/title.png) ![Nerelle at the village beacon](docs/village.png)
 
 ## Play
 
-The current build shows **V1.3.0 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
+The current build shows **V1.4.0 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
 
 | Platform | Instructions |
 | --- | --- |
-| Windows x64 | Extract [RandoQuest-1.3.0-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.3.0/RandoQuest-1.3.0-English-win-x64.zip). Open the `RandoQuest-1.3.0-English` folder and run `RandoQuest-1.3.0-English.exe`. |
-| Linux x64 | Extract [RandoQuest-1.3.0-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.3.0/RandoQuest-1.3.0-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.3.0-English/RandoQuest-1.3.0-English`. |
+| Windows x64 | Extract [RandoQuest-1.4.0-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.4.0/RandoQuest-1.4.0-English-win-x64.zip). Open the `RandoQuest-1.4.0-English` folder and run `RandoQuest-1.4.0-English.exe`. |
+| Linux x64 | Extract [RandoQuest-1.4.0-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.4.0/RandoQuest-1.4.0-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.4.0-English/RandoQuest-1.4.0-English`. |
 
 Both builds include the .NET runtime and work offline. Keep the Content folder and libraries beside the executable. This release reads its data from `Content/English`. Previous save slots appear automatically. Select **Continue** to resume in English. A seed such as `LYKTA` keeps its original spelling so the world and rewards stay the same.
 
 1. Select an empty slot with Left or Right and press Enter on **Standard Campaign**.
-2. Select **Begin Journey**. The default seed is `BEACON`, with Normal difficulty and a goal of 14 Dawn Shards.
-3. Talk to Ylva west of the beacon. Press **M** for the local map. Gold markers show item locations. The red temple northeast of the starting village is Bellroot in the standard campaign.
-4. Read the prompt on the near bank. Equip a tool with **Tab** and use it with **X**. Walk to the sign or doorway on the far side and press **E** to travel. **H** suggests a reachable goal or resets the current puzzle.
+2. Select **Begin Journey**. The default seed is `BEACON`, with Normal difficulty and a goal of 14 Dawn Shards. The opening lasts 8.4 seconds. Press the shared action to skip it. The timer starts in Wickfield.
+3. Stand still beside Ylva west of the beacon and press **E** to talk. Press **M** for the local map. Gold markers show item locations. The red temple northeast of the starting village is Bellroot in the standard campaign.
+4. Read the prompt on the near bank. Equip a tool with **Tab** and use it with **X**. Stop at the pennants or stone doorway on the far side and press **E** to travel. **H** suggests a reachable goal or resets the current puzzle.
 5. Free the ten beacons. Collect the gift at each altar before leaving. The Last Beacon stands in Skyspire. You can keep exploring after the ending.
 
 ## Controls
@@ -56,9 +56,9 @@ Hold a direction and press the shared action to roll, even beside a chest or doo
 
 Highlight an active tool in the inventory and press a quick slot to assign it. Press that slot during play to equip the tool. Each save has its own three slots. With a controller, hold LT first and then press the second button.
 
-Roll as an attack arrives. The middle of the roll protects you. The opening and landing leave you vulnerable. The thin line below your health bar shows when you can roll again. The Swallow Wing shortens that wait.
+Roll as an attack arrives. The first three frames are vulnerable. The next thirteen protect you and the final six leave you open. Dodge a hit during the first six protected frames to earn a stronger counterattack. Strike while **RIPOSTE** is visible. The thin line below your health bar shows when you can roll again. The Swallow Wing shortens that wait.
 
-The sword follows the direction you chose at the start of the swing. You can step sideways during the cut. Tap just before recovery ends to queue a strike or hold to repeat. A dotted line shows an enemy's intended attack. The first guardian ward calls for a technique from the temple. Watch for the tool above the guardian and the instruction below its health bar. When the second ward exposes a gold arc, strike from that side or interrupt it with the guardian's weakness. Press H for a clue.
+Successive swings alternate direction. The sword follows the direction you chose at the start of the swing. You can step sideways during the cut. Tap just before recovery ends to queue a strike or hold to repeat. A dotted line shows an enemy's intended attack. Draw a charging enemy into a wall to stun it, then close in for extra sword damage. The first guardian ward calls for a technique from the temple. Watch for the tool above the guardian and the instruction below its health bar. Dodge through the gap in the second ward's volley. When the guardian exposes a gold arc, strike from that side or interrupt it with the guardian's weakness. Press H for a clue.
 
 ![The Brass Ram lining up a charge](docs/ram.png) ![The Ram's first ward](docs/counter.png)
 
@@ -71,15 +71,21 @@ The sword follows the direction you chose at the start of the swing. You can ste
 | Grapple Chain | Aim at a brass ring. When it shines green, press X to shoot the chain. You can also pull yourself toward an enemy. |
 | Ember Wand | Shoot dry thickets, ice or unlit torches. |
 | Stone Gauntlets | Press X to lift a nearby boulder. Press again to throw it or place a puzzle stone one tile ahead. E pushes ordinary blocks. |
-| Tide Boots | Nerelle swims in the shallows on her own. Wear the boots to cross rips and deep water. In Tide Maw they also help her hold her ground. |
-| Echo Lens | Press X to reveal hidden paths, invisible enemies and the order of veiled plates. |
-| Wind Cloak | Follow the moving chevrons. Glide across broken decking and over enemies. |
-| Mining Bombs | Place one against a fracture. Watch the fuse and move while it burns. Solid walls stop the blast. |
+| Tide Boots | Nerelle swims in the shallows on her own. Wear the boots to cross rips and deep water. In Tide Maw they also help her hold her ground. Roll in water to hit nearby enemies with a wake. |
+| Echo Lens | Press X to reveal hidden paths, enemy weaknesses, matching runes and the order of veiled plates. |
+| Wind Cloak | Follow the leaves in the updraft. Glide across broken decking and over enemies. |
+| Mining Bombs | Place one against a fracture. Watch the fuse and move while it burns. Solid walls stop the blast. Shoot the fuse with an arrow, ember or prism ray to detonate early. |
 | Dusk Bell | Ring it with X at a beacon to change worlds, at a resonator to open a path or near enemies to interrupt them. |
-| Root Flute | Play beside dormant roots to wake them. It can also bind enemies. |
-| Frost Needle | Fire a volley at lava or burning braziers. |
+| Root Flute | Play beside dormant roots to wake them. Bind an enemy, then ignite the roots with an ember. |
+| Frost Needle | Cool lava or burning braziers. Hit chilled enemies with the gauntlets or a bomb to shatter the ice. |
 | Sun Prism | Aim a ray into a crystal. In mirror rooms, rotate the prisms with E and shoot the center once all four point inward. |
-| Wick Lantern | Carry it for more light, then raise it with X to clear dense gloom. |
+| Wick Lantern | Carry it for more light, then raise it with X to clear dense gloom. Catch a hostile shot to empower your next bow or prism attack. |
+
+Put bombs and the cloak in quick slots. Plant a bomb and face it, then glide to launch it across the room. A gauntlet strike also moves a live bomb. Throw or put down a carried stone before switching tools.
+
+Nerelle picks up speed along clear roads. Defeated patrols stay gone across room changes and saves until you rest at a beacon. Resting lets you hunt for more copper on a return visit.
+
+![Pennants at the north road](docs/trail-s1.png) ![Carved entrances in Bellroot](docs/hall-d0.A.png)
 
 Rest at a beacon with E to refill health and salve and set a checkpoint. To cross between Day and Echo, equip the Dusk Bell and press X at the beacon. Open the world map, select an active beacon and press E to travel. Q and C switch map layers. **Return to Beacon** in the pause menu also works inside a temple.
 
@@ -108,7 +114,11 @@ Open the pause menu to **Copy Seed**. **Write Spoiler Log** exports settings, en
 
 Each of the 12 regions has a Day and an Echo map with different paths and residents' stories. The eleven temples contain 121 rooms, including eleven boss arenas. Each of the 24 caves has two rooms. The full campaign has 193 maps, 280 item checks, 17 regular enemy types and 12 Echo quests.
 
-Look for the return lift at the entrance. Clearing the third seal in G powers both ends. The lift connects A to G or H depending on the temple. A sea-green star marks each powered landing on the local map. J and K are side rooms. Depending on the seed, a progression item may be waiting in one of them.
+In room D, lower the bridge to reach the chest and open a return shaft to B or C. The gold pads show where to strike, run or shoot. The icon at the winch shows a second solution using a field tool. Sea-green diamonds mark the open shaft on the temple map.
+
+![A bow crossing in Tide Maw](docs/bridge-2.png) ![A timed winch on the Galleon](docs/bridge-6.png)
+
+Look for the return lift at the entrance. Clearing the third seal in G powers both ends. The lift connects A to G or H depending on the temple. A sea-green star marks each powered landing on the local map. J and K are side rooms. Their trials include lighting both braziers before the first goes dark and reaching the middle of a channel from each bank. A progression item may be waiting in either room.
 
 | Temple | Challenge | Guardian |
 | --- | --- | --- |
@@ -161,7 +171,7 @@ dotnet run -c Release -- --pad-test
 dotnet run -c Release -- --benchmark
 ```
 
-The mechanics check exercises movement, attacks, cover, boss counters and the tool alternatives at every physical approach. The full test also checks saves, sound and a deliberately circular dependency. It plays three complete campaigns through game inputs and generates 1,000 seeds twice each. The backup test intentionally writes a broken save in a temporary directory. The smoke test checks the English title menu, setup, opening dialogue and campaign data, runs SDL for 120 frames and writes `smoke.ppm`. For headless use, set both `SDL_VIDEODRIVER` and `SDL_AUDIODRIVER` to `dummy`. The spoiler command uses standard settings and writes `spoiler.txt`.
+The mechanics check exercises movement, attacks, cover, boss counters and the tool alternatives at every physical approach. The full test also checks saves, sound and a deliberately circular dependency. It plays three complete campaigns through game inputs and generates 1,000 seeds twice each. The backup test intentionally writes a broken save in a temporary directory. The smoke test checks the English title menu, setup, skippable opening and campaign data, runs SDL for 120 frames and writes `smoke.ppm`. For headless use, set both `SDL_VIDEODRIVER` and `SDL_AUDIODRIVER` to `dummy`. The spoiler command uses standard settings and writes `spoiler.txt`.
 
 The controller test drives a virtual gamepad through SDL2, including both sticks, a binding conflict, menu navigation, a trigger combination and a roll. Use SDL 2.0.14 or newer for this test. The benchmark measures simulation and software drawing across all maps, excluding presentation and audio. Run `--gallery <folder>` to export the game screens and animation contact sheet as PPM files.
 
@@ -169,4 +179,4 @@ The test player uses the same controls as the player and knows the map and puzzl
 
 ## Technology and assets
 
-The C# game runs at 60 simulation updates per second with a 432 × 270 pixel canvas. SDL2 handles windows, input, audio output and presentation. The renderer combines original indexed pixel sprites, 16 × 16 terrain tiles, bitmap lettering and procedural lighting. Nerelle's fins, crown, clothing and equipment animate independently. An original synthesizer plays nine pieces from editable scores. Content files define the story, maps, enemies, quests and equipment. See [Progression logic](docs/LOGIC.md) and [Dependencies and licenses](DEPENDENCIES.txt).
+The C# game runs at 60 simulation updates per second with a 432 × 270 pixel canvas. SDL2 handles windows, input, audio output and presentation. The renderer combines original indexed pixel sprites, 16 × 16 terrain tiles, bitmap lettering and procedural lighting. Nerelle's fins, crown, clothing and equipment animate independently. An original synthesizer plays twelve pieces from editable scores. The music changes between areas, adds percussion during fights and softens in menus. Content files define the story, maps, enemies, quests and equipment. See [Progression logic](docs/LOGIC.md) and [Dependencies and licenses](DEPENDENCIES.txt).

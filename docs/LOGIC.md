@@ -38,7 +38,7 @@ Passage builds an approach and a landing for each stage. The first obstacle face
 
 The save stores completed spans by room and landing coordinates. Landing after a grapple or glide lowers a return bridge. A half-finished traversal resumes on its safe takeoff bank. Incomplete puzzles, carried rocks and brief combat effects reset on room entry.
 
-The starting weapons can damage every guardian and have no ammunition limit. During a ward, evade the pattern and attack from the gold side. A suitable tool can break a ward early. The Ferryman requires a timed counter. Shops charge five copper. Enemies in the starting region respawn when you return and provide a renewable supply. The solver assumes the player can earn the price. It does not simulate the current wallet, incoming damage or the number of attempts.
+The starting weapons have no ammunition limit. The first guardian ward calls for the local technique, such as a bow shot in Bellroot or a bomb in Brass Mine. For the second ward the guardian fires a volley with a gap. Evade it, then strike the gold side or use the guardian's weakness. Shops charge five copper. Cleared outdoor posts persist by room and spawn index. Resting at a beacon resets patrols for subsequent visits so copper remains renewable. The solver assumes the player can earn the price. It does not simulate the current wallet, incoming damage or the number of attempts.
 
 ## Generation
 
@@ -66,12 +66,16 @@ Room diagrams define orthogonal neighbors. Each temple has its own layout, enemy
 | A | Entrance and return route |
 | B, E | Combat encounters with local rewards |
 | C | First seal |
-| D | Junction beyond the first key |
+| D | Bridge, chest and return shaft beyond the first key |
 | F | Second seal with the temple's equipment requirement |
 | G | Third seal, requiring two keys, C, F and the main equipment requirement |
 | H | Combat encounter beyond the third seal |
 | I | Guardian after H |
 | J, K | Secret rooms with tool requirements and extra puzzles |
+
+Every D room has a switch, race or archery solution using starting equipment. Its alternate field tool is optional. Solving either route sets the D flag, lowers the bridge and opens a two-way shaft to B or C. Both ends check the same flag, so entering from the far end cannot skip the first key. If a previous save already claimed the D chest, entering D restores the crossing. An old position on an unpowered island moves to the safe bank.
+
+The J and K trials use starting gear or the same field tool as their approach. A twin current accepts its designated crossing technique from both sides in either order. The check becomes available after both crossings. Reloading a solved channel restores both walkways.
 
 The third seal powers two lift doors. Both require the persistent G flag. Their endpoints are A and either G or H. H already requires the G flag, so the lift can shorten a return trip without providing a route around either key. The item generator still iterates stable check IDs in Atlas order. Drawing a different floor plan consumes no item or entrance random numbers.
 
@@ -83,8 +87,8 @@ The final gate requires ten guardians, three Celestial Keys, the selected number
 
 * **Seeds** creates two separate worlds per test seed and compares complete spoiler logs. Half of the first thousand use shuffled entrances. The cases include all three difficulty settings and all 25 shard counts.
 * **Paths** flood-fills the collision grid. It checks safe access to approaches, doors, props, puzzle targets and spawn positions, and rejects a walking bypass to a protected landing.
-* **Chambers** checks all 11 pairs of lifts before and after the power flag, compares floor plans within each temple, checks arena clearance and exercises both sluice solutions and the wind landing.
-* **Controls** checks pointer selection, conflicting assignments, a controller swap, remapped navigation, graphics settings, quick slots, reset and recovery from an unreadable configuration.
+* **Chambers** checks the 22 side vault requirements, both bank orders in the Mirror Foundry channel, all 11 alternate bridges and their return shafts, all 11 pairs of lifts before and after the power flag, compares floor plans within each temple, checks arena clearance and exercises both sluice solutions and the wind landing.
+* **Controls** checks the shared roll and interaction mapping, legacy profiles, pointer selection, conflicting assignments, a controller swap, remapped navigation, graphics settings, quick slots, reset and recovery from an unreadable configuration.
 * **Portraits** checks that the renderer selects and varies all 13 poses, including the chain pull and defeat sequence.
 * **Mechanics** checks corner sliding, aim, attack timing, roll immunity, stagger, cover, pursuit, guardian counters and all 222 tool alternatives on the 183 physical approaches of the standard atlas. Each isolated test supplies the tool under test and clears preceding stages. The pilot exercises combined routes in real campaigns.
 * **Integration** checks duplicate rewards, alternative routes, combat, movement, terrain, checkpoints, backup recovery, legacy save migration, music and effects. A negative test hides the only bell in Echo and verifies that the solver rejects this circular dependency.
@@ -100,6 +104,8 @@ The Content tables use UTF-8 and pipe separators. Each header describes the fiel
 | regions.txt, sites.txt, landforms.txt, patrols.txt | Biomes, palettes, dialogue, landmarks, terrain shapes and encounter posts |
 | trails.txt | Two trail junctions and local ground cover per region |
 | chambers.txt | Ordered A through K floor plan references, lift destination, obstacle material, palette and entrance clue |
+| causeways.txt | D room banks, winch mechanics, optional tool and return shaft endpoints |
+| secrets.txt | J and K trials in temple order |
 | blueprints.txt | Named indoor tile brushes with inclusive bounds in tile coordinates |
 | nerelle.txt, cast.txt, tiles.txt | Original pixel art layers. A slash separates rows and a dot means transparent. |
 | roads.txt | Traversal requirements in Day and Echo |
@@ -108,6 +114,6 @@ The Content tables use UTF-8 and pipe separators. Each header describes the fiel
 | items.txt, foes.txt | Names, categories, colors, combat values and weaknesses |
 | music.txt | Tempo, root, bass progression and melody |
 
-Room plans use a 27 × 15 tile canvas. Undrawn space stays solid. Draw floor, water, pits, bridges and pillars in order. Chamber construction connects the graph's door coordinates to the floor, then the passage builder reserves interactive approaches. Boss arenas expand to 33–37 by 19–21 tiles and use their actual center for entrances, spawns and attack patterns. Collision probes, pathfinding and sprite placement read the resulting terrain. The temple map displays graph connections and marks powered lifts.
+Room plans use a 27 × 15 tile canvas. Undrawn space stays solid. Draw floor, water, pits, bridges and pillars in order. Chamber construction connects the graph's door coordinates to the floor, then the passage builder reserves interactive approaches. Boss arenas expand to 33–37 by 19–21 tiles and use their actual center for entrances, spawns and attack patterns. Collision probes, pathfinding and sprite placement read the resulting terrain. The temple map displays graph connections and marks powered lifts and return shafts.
 
 New kinds of tools, enemy behavior and puzzle mechanics require corresponding C# code. When adding rooms or checks, update the expected totals in Tests and run the entire suite.
