@@ -179,7 +179,17 @@ sealed partial class Canvas
                     int color=i%2==0?0xe15d41:Paper;
                     Box(x-17+i*5,y-22,5,10,color);Box(x-17+i*5,y-14,5,4,Dark(color,39));
                 }
-                Center(taken?"SOLD":"5",y-6,Gold,1,x,true);
+                Box(x-14,y+3,27,1,0x6d3732);
+                for(int j=-11;j<=11;j+=11)
+                {
+                    Box(x+j-1,y+1,3,6,0x61302d);Dot(x+j,y+2,Gold);
+                }
+                if(taken)Center("SOLD",y-6,Gold,1,x,true);
+                else
+                {
+                    Icon(c.Item,x-7,y-5);
+                    Center("5",y-7,Gold,1,x+8,true);
+                }
             }
             else if(c.Kind=="Lookout")Shell(x,y,t,c.Item,taken,g.Accessible(c));
             else if(c.Kind!="Beacon" || taken || g.Bag.Has(r.Flag))
@@ -195,7 +205,7 @@ sealed partial class Canvas
             if(puzzle.Channel is Crossing span)
             {
                 int x=(int)span.End.X,y=(int)span.End.Y;
-                Frame(x-7,y-7,15,15,Gold);Diamond(x,y,5,Sea);Diamond(x,y,3,Ink);
+                Pedal(x,y,Gold,true);Stamp(brooch,x,y-3,fittings);
                 Light(x,y,28,Sea,70);
             }
             foreach(var point in puzzle.Covers)
@@ -206,7 +216,7 @@ sealed partial class Canvas
                 {
                     case 1:Cracked(x,y,0xbb835c);break;
                     case 3:Star(x,y+(int)(Sin(t*.1)*3),4,0xe796fa);Light(x,y,24,0xab72ed,98);break;
-                    case 4:Frame(x-7,y-5,15,11,Rose);Flame(x,y,t,0xff8844);break;
+                    case 4:Urchin(x,y+2,0);Flame(x,y-3,t,0xff8844);break;
                     case 10:Rock(x,y,0x459ad0);Diamond(x,y-5,7,0xa9faff);Star(x-3,y-7,2,Paper);break;
                 }
             }
@@ -215,11 +225,10 @@ sealed partial class Canvas
         if(puzzle.Push)
         {
             int x=(int)puzzle.Goal.X,y=(int)puzzle.Goal.Y;
-            Frame(x-9,y-9,19,19,Sea);Diamond(x,y,6,Sea);Diamond(x,y,4,Panel);
+            ReefStone(x,y,true);
             if(puzzle.Carried)return;
             x=(int)puzzle.Block.X;y=(int)puzzle.Block.Y;
-            Box(x-9,y-10,19,20,Deep);Box(x-8,y-9,17,18,0x826b63);Box(x-7,y-9,15,14,0xd2a870);
-            Frame(x-6,y-8,13,12,0x734342);Diamond(x,y-3,4,0x734342);Diamond(x,y-3,2,Gold);
+            ReefStone(x,y);
             return;
         }
         if(puzzle.Task=="beam")

@@ -96,13 +96,28 @@ sealed partial class Canvas
                 if(tile=='?' && (n+time/25)%5==0)Star(x+7,y+6,2,0xa592e3);
                 if(tile=='^')
                 {
-                    Box(x,y+3,16,10,0x7d74b9);Box(x,y+4,16,1,0xcac1ff);
-                    Diamond(x+8,y+8,3,Sea);Diamond(x+8,y+8,1,White);
+                    for(int i=0;i<16;i++)
+                    {
+                        int gap=Max(0,Abs(i-8)-5);
+                        Box(x+i,y+gap,1,16-gap*2,0x504783);
+                        Box(x+i,y+gap+1,1,11-gap*2,0x7867ae);
+                        Dot(x+i,y+gap+1,0xcac1ff);
+                        if((i+time/4+n%16)%16<2)Dot(x+i,y+11-gap,Sea);
+                    }
+                    Stamp(brooch,x+8,y+4,fittings);
                 }
                 if(tile=='o')
                 {
-                    Box(x,y,16,16,0x6199b1);Box(x+1,y+1,14,14,0x91c3d1);
-                    Line(x+3,y+8,x+8,y+3,White);Line(x+9,y+10,x+12,y+7,White);
+                    for(int i=0;i<16;i++)
+                    {
+                        int cut=Max(0,Abs(i-8)-6);
+                        Box(x+i,y+cut,1,16-cut*2,0x517798);
+                        Box(x+i,y+cut,1,13-cut*2,i>11?0x6eb2c7:0x95d4db);
+                        Dot(x+i,y+cut,0xe5fff5);
+                    }
+                    int u=x+4+n%3;
+                    Line(u,y+8,u+5,y+3,White);Line(u+4,y+9,u+6,y+7,Paper);
+                    Line(x,y+6,x+2,y+8,0x568cb0);Line(x+2,y+8,x+4,y+7,0x568cb0);
                 }
                 if(tile=='=')
                 {
@@ -151,13 +166,7 @@ sealed partial class Canvas
                     if(tile=='+') {Diamond(x+7,y+7,3,Mix(c,accent,40));Diamond(x+7,y+7,1,c);}
                     else if((ix+iy)%2==0)Frame(x+3,y+3,9,9,Mix(c,accent,24));
                 }
-                if(tile=='!')
-                {
-                    int heat=g.Battle.Clock%100;
-                    Box(x+1,y+1,14,14,Ink);
-                    Frame(x+2,y+2,12,12,heat<44?Rose:Muted);
-                    for(int a=0;a<3;a++) Diamond(x+4+a*4,y+8,heat<44?3:1,heat<44?Gold:heat>80?Rose:Cloth);
-                }
+                if(tile=='!')Urchin(x+8,y+8,g.Battle.Clock%100);
                 if(tile=='#')
                 {
                     if(cave)Cliff(x,y,Mix(0x28253c,accent,36),n,t[ix,iy-1]!='#');

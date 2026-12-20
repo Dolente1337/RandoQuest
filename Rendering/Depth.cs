@@ -66,7 +66,7 @@ sealed partial class Canvas
                 case Mob m:Monster(m,time,g.Hero.Reveal>0,g.Battle.Counter(m),t);break;
                 case Trial active:Mechanism(active,time);break;
                 case Hero p:
-                    Player(p,time,t.At(p.Pos) is '*' or 'w' or 'y',g.Lifting);
+                    Player(p,time,t.At(p.Pos) is '*' or 'w' or 'y',g.Lifting,g.Puzzle?.Carried==true);
                     Silhouette(p.Pos,true);under=true;
                     break;
                 case Crossing span:

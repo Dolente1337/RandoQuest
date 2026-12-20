@@ -14,6 +14,67 @@ sealed partial class Canvas
             Line(x1,y1,x2,y2,c);Diamond(x1,y1,2,c);
         }
     }
+    void ReefStone(int x,int y,bool goal=false)
+    {
+        Shadow(x+2,y+5,11,4);
+        int edge=goal?Sea:0xe7be82;
+        for(int i=-9;i<=9;i++)
+        {
+            int side=Max(0,Abs(i)-6),u=x+i;
+            int top=y-8+side-(goal?0:5);
+            Box(u,top,1,y+8-side-top,Ink);
+            if(side>=3)continue;
+            if(!goal)
+            {
+                Box(u,top+2,1,18-side*2,0x523946);
+                Box(u,y+2,1,4-side,i>4?0x69423c:0x90614c);
+                Dot(u,y+2,0xb47c50);
+            }
+            Box(u,top+1,1,12-side*2,goal?0x28616c:0xb47750);
+            Box(u,top+1,1,2,edge);
+            if(i%4==0)Dot(u,top+1,Paper);
+        }
+        int cy=y-(goal?1:6);
+        Oval(x,cy,7,6,Ink);Oval(x,cy,6,5,goal?0x143348:0x7d4739);
+        for(int k=-2;k<=2;k++)
+        {
+            Line(x,cy+3,x+2*k,cy-3+Abs(k),edge);
+            Dot(x+2*k,cy-3+Abs(k),Paper);
+        }
+        Box(x-2,cy+3,5,1,edge);Dot(x-4,cy+2,edge);
+        if(goal)Light(x,y,16,Sea,55);
+        else
+        {
+            Box(x-7,y+3,2,3,0x4d3344);Box(x+5,y+3,2,3,0x4d3344);
+            Dot(x-6,y+3,Gold);Dot(x+5,y+3,Gold);
+        }
+    }
+    void Urchin(int x,int y,int phase)
+    {
+        bool high=phase<44;
+        int rim=high?0xb65553:phase>=80?Rose:0x536281;
+        Oval(x,y+1,8,6,Ink);Oval(x,y,7,5,rim);Oval(x,y,6,4,0x291e34);
+        int rise=high?6:phase>=84?1:0;
+        for(int i=-1;i<=1;i++)
+        {
+            int u=x+4*i,v=y+2-Abs(i);
+            Oval(u,v,2,1,Ink);
+            if(rise>0)
+            {
+                int h=rise+(i==0?2:0);
+                for(int j=0;j<h;j++)
+                {
+                    int k=u+j*i/4;
+                    Dot(k,v-j,high?Gold:Rose);
+                    if(j<h-2)Dot(k+1,v-j,0xe46645);
+                    if(j<h-4)Dot(k-1,v-j,Paper);
+                }
+                Dot(u+h*i/4,v-h,White);
+            }
+            else Dot(u,v,rim);
+        }
+        if(phase>=80 || high)Light(x,y,12,Rose,high?47:phase%9*11);
+    }
     void Column(int x,int y,int n,int t)
     {
         int col=n<0?Muted:Chambers.Style(n).Trim;

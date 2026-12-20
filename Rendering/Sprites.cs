@@ -14,7 +14,7 @@ sealed partial class Canvas
             Frame(x-2,y-1,5,3,Ink);Box(x-1,y-1,3,2,j%2==0?Paper:Sea);
         }
     }
-    public void Player(Hero p,int time,bool wet,bool treasure)
+    public void Player(Hero p,int time,bool wet,bool treasure,bool stone=false)
     {
         int x=(int)Round(p.Pos.X),y=(int)Round(p.Pos.Y);
         var action=Action(p,wet,treasure);
@@ -61,7 +61,8 @@ sealed partial class Canvas
         }
         if(p.Carry)
         {
-            Rock(x,y-30,0xc49b7b);Diamond(x,y-32,3,Gold);
+            if(stone)ReefStone(x,y-29);
+            else Cracked(x,y-30,0xc49b7b);
         }
         if(p.Cast>0 && p.Swing==0 && !p.Carry && !p.Airborne)
         {
