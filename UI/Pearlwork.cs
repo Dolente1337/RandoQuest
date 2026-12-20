@@ -48,15 +48,17 @@ sealed partial class Canvas
     public void Life(int x,int y,Hero p,int width)
     {
         int hp=p.Bag.MaxHp;
-        Box(x-1,y-1,width+2,8,Ink);
         for(int i=0;i<hp;i++)
         {
-            int left=x+i*width/hp,w=(i+1)*width/hp-i*width/hp;
-            Box(left,y,w-1,6,i<p.Hp?0xcc365c:0x403149);
-            if(i<p.Hp)
-            {
-                Box(left,y,w-1,4,0xf15f70);Box(left,y+1,Max(1,w-2),1,0xffad86);
-            }
+            int u=x+(2*i+1)*width/(2*hp);
+            int size=width/hp>=6?2:1;
+            bool on=i<p.Hp;
+            int edge=on?0xaa3057:0x493450;
+            Box(u-size,y+1,size*2+1,4,edge);
+            Box(u-size+1,y+5,2*size-1,1,edge);Dot(u,y+6,edge);
+            for(int j=-1;j<=1;j+=2)Box(u+(j>0?1:-size),y,size,3,on?0xff6970:0x6a506a);
+            Box(u-size,y+2,2*size+1,2,on?Rose:0x573e56);
+            Dot(u-1,y+1,on?0xffe6bc:0x816484);
         }
     }
     public void Inset(int x,int y,int w,int h,int color)
@@ -145,8 +147,8 @@ sealed partial class Game
         if(p.Radiance>0)c.Star(139,5,3,Gold);
         c.Box(147,23,76,2,Cloth);
         c.Box(147,23,Max(0,76-p.Cooldown*76/62),2,p.Cooldown>0?Muted:Sea);
-        c.Diamond(243,9,4,Sea);c.Text(g.Bag["shard"]+"/"+g.Data.Config.Shards,252,6);
-        c.Diamond(243,20,3,Gold);c.Text(g.Bag["boss"]+"/10",252,17);
+        c.Star(243,9,4,Sea);c.Dot(243,8,White);c.Text(g.Bag["shard"]+"/"+g.Data.Config.Shards,252,6);
+        c.Oval(243,22,4,1,Gold);c.Box(241,19,5,3,0xba6741);c.Diamond(243,18,3,Gold);c.Dot(242,17,Paper);c.Text(g.Bag["boss"]+"/10",252,17);
         string healing=Key(Act.Heal)+" "+p.Salves;
         c.Text(healing,healing.Length>13?286:292,6,Sea);
         c.Text(g.Room.Dungeon>=0?"K "+g.Bag["key"+g.Room.Dungeon]+"/2":"C "+g.Bag["copper"],292,17,Gold);

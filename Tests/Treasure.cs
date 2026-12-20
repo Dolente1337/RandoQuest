@@ -64,6 +64,22 @@ static partial class Checks
             again.Draw(c);
             if(path!=null)c.Dump(Path.Combine(path,kind+"Saved.ppm"));
         }
+        var icons=Catalog.Rows("relics").ToDictionary(r=>r[0],r=>r[1].Split('/'));
+        Expect(Catalog.Items.Keys.ToHashSet().SetEquals(icons.Keys),"Missing item sprite");
+        c.Clear(Canvas.Panel);
+        var shapes=new HashSet<string>();
+        int index=0;
+        foreach(var item in Catalog.Items.Values)
+        {
+            var sprite=icons[item.Id];
+            Expect(sprite.Length==15 && sprite.All(r=>r.Length==15 && r.All(p=>".kndclwgbrostp".Contains(p))),"Bad pixels "+item.Id);
+            Expect(shapes.Add(string.Concat(sprite.SelectMany(row=>row.Select(pixel=>pixel=='.'?'.':'#')))),"Duplicate silhouette "+item.Id);
+            int x=44+index%5*86,y=15+index/5*38;
+            c.Icon(item.Id,x,y);
+            c.Center(item.Name,y+11,Canvas.Paper,1,Math.Min(x,Canvas.Width-item.Name.Length*3-2));
+            index++;
+        }
+        if(path!=null)c.Dump(Path.Combine(path,"relics.ppm"));
         int[] ages={0,5,8,11,15,34,60};
         c.Clear(Canvas.Panel);
         foreach(bool royal in new[]{false,true})

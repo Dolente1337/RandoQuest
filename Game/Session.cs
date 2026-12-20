@@ -64,7 +64,7 @@ sealed partial class Session
     public int Age=>game.Time-Opened;
     public Vector2 Focus;
     public bool OpeningChest=>Prize?.Chest==true && Age<(Prize.Royal?29:20);
-    public bool Lifting=>Notice>0 && Age<44 && (Prize?.Chest!=true || Age>=10);
+    public bool Lifting=>Prize!=null && (Prize.Chest?Age>=10 && (OpeningChest || game.Mode==Screen.Talk):Age<32);
     public Action<Sound> Sfx=>game.Play;
     public Session(Game parent,Run run,Save? resume)
     {
@@ -370,7 +370,7 @@ sealed partial class Session
                 Hero.Heal(); Battle.Shots.Clear();
                 if(Room.Checks.Count!=0)Battle.Burst(Room.Checks[0].Pos,Canvas.Gold,30);
                 if(Room.Id==Atlas.Final){ Data.Finished=true; game.Mode=Screen.End; }
-                else game.Say("MEMORY "+Bag["boss"]+" / 10",Atlas.Vaults[Room.Dungeon].Story,"CLAIM THE GIFT AT THE ALTAR");
+                else game.Say("MEMORY "+Bag["boss"]+" / 10",Atlas.Vaults[Room.Dungeon].Story,"OPEN THE ROYAL CHEST");
             }
             SaveNow(); return;
         }

@@ -163,6 +163,7 @@ sealed partial class Game
     void ShowPrize(Canvas c,Session g)
     {
         var prize=g.Prize!;
+        if(Mode==Screen.Talk && g.Hero.Hp<=0)return;
         int age=g.Age-(prize.Chest?9:0);
         if(age<0)return;
         g.Land.Tiles.Camera(c,g.Focus);
