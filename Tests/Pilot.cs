@@ -61,6 +61,11 @@ sealed class Pilot(Game game)
     {
         if(item==""||P.Active==item)return;
         if(!S.Bag.Has(item))throw new Exception($"{Room.Id} needs {item}");
+        if(P.Carry)
+        {
+            if(P.Cooldown==0)input.Pressed.Add(X);
+            return;
+        }
         input.Pressed.Add(C);
     }
     void Fight(Mob mob)

@@ -280,7 +280,10 @@ sealed partial class Session
         if(Room.Task=="boss" && !Bag.Has(Room.Flag))
         {
             var b=Catalog.Foes[17+Room.Dungeon];
-            return b.Info+" Evade the ward attack, then strike from the gold side. Weak to "+Catalog.Name(b.Weak)+".";
+            var guardian=Battle.Mobs.Find(m=>m.Boss);
+            string move=guardian==null?"":Battle.Counter(guardian);
+            if(move!="" && move!="tide")return b.Info+" Use "+Catalog.Name(move)+" against this ward.";
+            return b.Info+" Evade the charge or volley, then strike the gold side. Weak to "+Catalog.Name(b.Weak)+".";
         }
         if(Room.Task=="fight" && !Bag.Has(Room.Flag))return "Defeat every enemy in the room to unlock the chest.";
         var proof=Solver.Verify(World,Bag,Data.Taken);

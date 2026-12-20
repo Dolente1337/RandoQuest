@@ -158,6 +158,7 @@ sealed partial class Battle(Hero hero, Terrain map,int difficulty)
     }
     public void Cycle(int amount)
     {
+        if(P.Carry){Play?.Invoke(Sound.Denied);return;}
         var items=P.Bag.Active();
         P.Active=items[(Array.IndexOf(items,P.Active)+items.Length+amount)%items.Length];
         Play?.Invoke(Sound.Select);

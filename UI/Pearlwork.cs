@@ -138,9 +138,11 @@ sealed partial class Game
         int rest=p.Bag.Has("wing")?35:48;
         c.Box(35,23,74,2,Cloth);
         c.Box(35,23,Max(0,74-p.Rest*74/rest),2,p.Rest>0?Muted:Sea);
+        if(p.Opening>0)c.Text("RIPOSTE",66,5,Gold);
         c.Inset(118,3,23,23,0x426580);c.Icon(p.Active,129,14);
         c.Text(Short(Catalog.Name(p.Active),15),147,5,Paper);
         c.Text(Key(Act.Use),147,15,Gold);
+        if(p.Radiance>0)c.Star(139,5,3,Gold);
         c.Box(147,23,76,2,Cloth);
         c.Box(147,23,Max(0,76-p.Cooldown*76/62),2,p.Cooldown>0?Muted:Sea);
         c.Diamond(243,9,4,Sea);c.Text(g.Bag["shard"]+"/"+g.Data.Config.Shards,252,6);

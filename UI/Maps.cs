@@ -91,6 +91,8 @@ sealed partial class Game
                 c.Center("GOLD  ITEM LEFT    GREEN  VISITED    RED LETTER  BOSS",220,Gold);
             }
         }
+        if(!AtlasView)
+            c.Center($"LAST BEACON    {g.Bag["boss"]}/10 MEMORIES    {g.Bag["star"]}/3 KEYS    {g.Bag["shard"]}/{g.Data.Config.Shards} SHARDS",231,Sea);
         c.Center(Labels("{Bag}  SWITCH MAP      {Map}  CLOSE"),242,Muted);
     }
 }

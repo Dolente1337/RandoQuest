@@ -167,7 +167,11 @@ sealed partial class Game
                     if(item<items.Length)Choice=item;
                 }
                 QuickSlot(i,items[Choice]);
-                if(i.Accept && items[Choice].Kind=="active"){Live!.Hero.Active=items[Choice].Id;Mode=Screen.Play;}
+                if(i.Accept && items[Choice].Kind=="active")
+                {
+                    if(Live!.Hero.Carry && items[Choice].Id!="fist"){Notify("SET YOUR LOAD DOWN FIRST",65);break;}
+                    Live.Hero.Active=items[Choice].Id;Mode=Screen.Play;
+                }
                 if(cancel||i.Hit(Act.Bag)) Mode=Screen.Play;
                 break;
             case Screen.Map:

@@ -7,6 +7,7 @@ sealed partial class Game
     static string Short(string s,int length)=>s.Length<=length?s:s[..(length-2)]+"..";
     public void Draw(Canvas c)
     {
+        BeginPan(c);
         c.Clear(Deep);
         if(Mode==Screen.Opening)Opening(c);
         else if(Live!=null && Mode!=Screen.End) Playfield(c,Live);
@@ -46,6 +47,7 @@ sealed partial class Game
         }
         if(Fade>0 && Mode==Screen.Play && Live!=null)
         {
+            if(Pan(c))return;
             int height=(int)Round((Height-Hud)*.5*Pow(Min(1,Fade/13d),2));
             c.Box(0,Hud,Width,height,Deep);
             c.Box(0,Height-height,Width,height,Deep);
@@ -69,6 +71,16 @@ sealed partial class Game
             int age=Max(0,Time-g.Opened);
             int x=(int)p.Pos.X,y=(int)p.Pos.Y-35-Min(10,age/2)-Max(0,25-g.Notice);
             y=Max(c.Y+Hud+23,y);
+            if(age<48)
+            {
+                for(int j=0;j<7;j++)
+                {
+                    double a=j*Tau/7+age*.042;
+                    int r=7+age/3;
+                    c.Star(x+(int)(r*Cos(a)),y+(int)(r*Sin(a)),age<24?2:1,j%2==0?Gold:Sea);
+                }
+                c.Light(x,y,28,Gold,Max(0,128-2*age));
+            }
             c.Icon(g.Discovery,x,y);
             string label=Catalog.Name(g.Discovery);
             c.Box(x-label.Length*3-3,y-20,label.Length*6+6,11,Ink);
@@ -147,9 +159,9 @@ sealed partial class Game
         }
         var near=g.Nearby();
         var span=g.Obstruction();
-        if(!p.Airborne && (near!=null || span!=null && g.Puzzle==null))
+        if(!p.Airborne && p.Roll==0 && (near!=null || (p.Carry || span!=null) && g.Puzzle==null))
         {
-            string s=near!=null?"[{Roll}] "+(p.Stride>0?"STOP TO ACT   ":"")+g.Prompt(near):span!.Shape.Hint;
+            string s=near!=null?"[{Roll}] "+(p.Stride>0?"STOP TO ACT   ":"")+g.Prompt(near):p.Carry?"[{Use}] THROW BOULDER":span!.Shape.Hint;
             s=Short(Labels(s),66);
             int y=(p.Pos.Y-Max(0,Min(p.Pos.Y-120,t.H*16-240)))>199?211:242;
             c.Card(206-s.Length*3,y,s.Length*6+20,19,Gold);

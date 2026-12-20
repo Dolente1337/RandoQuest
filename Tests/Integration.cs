@@ -27,6 +27,7 @@ static partial class Checks
         {
             Store store=new(path);
             Game game=new(store);
+            TestPan(new Store(Path.Combine(path,"travel")));
             BindingChecks(new Store(Path.Combine(path,"preferences")));
             var timed=new Game(store){Slot=1};
             timed.Start(new());
@@ -106,6 +107,8 @@ static partial class Checks
             t.Land.Tiles[28,19]='%';
             resume.Tick(Key(X));
             Expect(t.Hero.Carry && t.Land.Tiles[28,19]=='.',"Lift boulder");
+            resume.Tick(Key(C));
+            Expect(t.Hero.Carry && t.Hero.Active=="fist","Tool change while lifting a boulder");
             for(int i=0;i<32;i++)resume.Tick(new(){Held={X}});
             Expect(t.Hero.Carry,"Unintended throw");
             resume.Tick(Key(X));
@@ -185,6 +188,24 @@ static partial class Checks
         world.Rooms["e5"].Checks[0].Item="bell";
         Expect(!Solver.Verify(world,a.Start).Won,"Self-locked bell must fail");
         Console.WriteLine("Combat, combined requirements, fixed mode and deliberate circular dependency OK.");
+    }
+    static void TestPan(Store store)
+    {
+        var game=new Game(store);
+        var c=new Canvas();
+        game.Start(new(),intro:false);
+        var s=game.Live!;
+        foreach(string area in new[]{Atlas.Home,"d0.A","d1.D"})
+        foreach(var door in s.World.Rooms[area].Doors.Where(d=>d.Kind is "road" or "door"))
+        {
+            s.Enter(area,"",door.Pos);game.Fade=0;game.Draw(c);
+            var view=c.Pixels.Skip(Canvas.Width*Canvas.Hud).ToArray();
+            s.Enter(door.To,area);game.Draw(c);
+            Expect(c.Pixels.Skip(Canvas.Width*Canvas.Hud).SequenceEqual(view),"Outgoing room "+door.To);
+            for(int k=0;k<13;k++){game.Tick(new());game.Draw(c);}
+            Expect(!c.Pixels.Skip(Canvas.Width*Canvas.Hud).SequenceEqual(view),"Incoming room "+door.To);
+        }
+        Console.WriteLine("Continuous road and dungeon transitions OK.");
     }
     static void PatrolCheck(Store store)
     {
