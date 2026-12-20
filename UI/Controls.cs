@@ -149,7 +149,14 @@ sealed partial class Game
                 }
                 break;
             case Screen.Play:
-                if(Live!.OpeningChest){Live.OpenLid();break;}
+                if(Live!.TravelTicks>0)
+                {
+                    if(!i.Is(Act.Use))Live.Battle.WaitForRelease=false;
+                    if(--Live.TravelTicks==3)
+                        Play(Live.Land.Tiles.At(Live.Hero.Pos) is '*' or 'w' or 'y'?Sound.Splash:Sound.Step);
+                    break;
+                }
+                if(Live.OpeningChest){Live.OpenLid();break;}
                 if(Live.Hero.Hp<=0){Live.Update(i);break;}
                 if(i.Hit(Act.Pause)){Mode=Screen.Pause;Choice=0;break;}
                 if(i.Hit(Act.Bag)){Mode=Screen.Pack;Choice=Math.Max(0,Array.FindIndex(Owned(),a=>a.Id==Live!.Hero.Active));break;}

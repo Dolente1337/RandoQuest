@@ -11,6 +11,7 @@ static partial class Checks
         try
         {
             TreasureCheck(new Store(Path.Combine(temporary,"loot")),path);
+            TestPan(new Store(Path.Combine(temporary,"crossings")),path);
             Game game=new(new Store(temporary));
             Canvas c=new();
             void Shot(string label)

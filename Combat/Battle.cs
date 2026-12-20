@@ -3,7 +3,7 @@ using static System.MathF;
 namespace RandoQuest;
 
 enum Sound { Step, Slash, Bow, Hit, Hurt, Bell, Collect, Open, Boom, Die, Roll, Select, Win, Cast, Boss, Denied,
-    Land, Splash, Clang, Chain, Stone, Leaves, Chest, Fuse, Fall, Warn, Treasure }
+    Land, Splash, Clang, Chain, Stone, Leaves, Chest, Fuse, Fall, Warn, Treasure, Door, Road, Hoist, Passage }
 sealed partial class Battle(Hero hero, Terrain map,int difficulty)
 {
     public readonly List<Mob> Mobs=new();

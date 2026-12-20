@@ -51,6 +51,7 @@ static partial class Checks
                 s.Bag.Add(g.Flag);
                 s.Enter(a.Id,"",lift.Pos);game.Tick(Key(E));
                 Expect(s.Room==target && s.Land.Tiles.Fits(s.Hero.Pos),"Lift arrival "+n);
+                FinishTravel(game);
                 s.Hero.Arrive(back.Pos);game.Tick(Key(E));
                 Expect(s.Room==a,"Lift return "+n);
                 var arena=Builder.Build(s.World.Rooms[prefix+"I"]).Tiles;
@@ -78,6 +79,7 @@ static partial class Checks
                 s.Hero.Arrive(shaft.Pos);game.Tick(Key(E));
                 Expect(s.Room.Id==shaft.To,"Shaft destination "+n);
                 var back=s.Room.Doors.Single(d=>d.Kind=="sluice");
+                FinishTravel(game);
                 s.Hero.Arrive(back.Pos);game.Tick(Key(E));
                 Expect(s.Room==r && s.Hero.Pos.X>0,"Shaft return "+n);
                 var restored=new Game(game.Storage);

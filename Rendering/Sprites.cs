@@ -253,9 +253,9 @@ sealed partial class Canvas
         if(m.Hp<m.MaxHp && !boss)
         {Box(x-8,y-r-6,16,3,Ink);Box(x-7,y-r-5,Max(1,14*m.Hp/m.MaxHp),1,Rose);}
     }
-    public void Actors(Session g,int time)
+    public void Actors(Session g,int time,bool hideHero)
     {
-        Depth(g,time);
+        Depth(g,time,hideHero);
         foreach(var b in g.Battle.Shots)
         {
             int x=(int)b.Pos.X,y=(int)b.Pos.Y;

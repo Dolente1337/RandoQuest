@@ -93,6 +93,22 @@ sealed unsafe class Mixer : IDisposable
             case Sound.Chain:Note(733,671,94,.13);Note(1420,1140,80,.11,0,36);Note(821,725,60,.13,0,70);break;
             case Sound.Stone:Note(117,52,198,.17,2);Note(79,35,147,.21,0,32);break;
             case Sound.Leaves:Note(670,230,126,.08,2);break;
+            case Sound.Door:
+                Note(188,58,98,.12,2);Note(121,64,115,.14,1);
+                Note(489,237,86,.065,1,25);Note(87,48,67,.12,0,124);break;
+            case Sound.Road:
+                Note(211,552,136,.045,2);Note(579,837,86,.04,0,21);
+                Note(847,1168,60,.028,0,85);break;
+            case Sound.Hoist:
+                for(int k=0;k<3;k++)
+                {
+                    Note(578+k*55,375,47,.076,1,k*48);
+                    Note(961,574,21,.06,2,k*48);
+                }
+                Note(127,53,162,.15,0,35);break;
+            case Sound.Passage:
+                Note(147,92,181,.12);Note(237,473,150,.048,2);
+                Note(587,583,221,.064,0,69);break;
             case Sound.Chest:
                 Note(145,67,86,.18,1);Note(1580,700,34,.085,2);
                 Note(868,1230,76,.09,0,28);Note(212,378,113,.07,1,39);

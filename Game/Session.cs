@@ -59,7 +59,8 @@ sealed partial class Session
     public Battle Battle=null!;
     public Landscape Land=null!;
     public Trial? Puzzle;
-    public int Entry,Notice,Opened;
+    public int Entry,Notice,Opened,TravelTicks;
+    public const int CrossingLength=13;
     public Check? Prize;
     public int Age=>game.Time-Opened;
     public Vector2 Focus;
@@ -94,6 +95,7 @@ sealed partial class Session
     }
     public void Enter(string id,string from,Vector2? location=null)
     {
+        TravelTicks=0;
         Data.Room=id;
         bool first=Data.Seen.Add(id);
         Room r=Room;
@@ -197,7 +199,7 @@ sealed partial class Session
     }
     public void Interact(Site site)
     {
-        if(OpeningChest)return;
+        if(OpeningChest || TravelTicks>0)return;
         if(Land.Route(site) is Passage path && (path.Next(Land.Tiles)!=null || Vector2.Distance(Hero.Pos,site.Pos)>14))
         {
             game.Notify(path.Next(Land.Tiles)?.Shape.Hint??"GET CLOSER",90);Sfx(Sound.Denied);
@@ -220,9 +222,7 @@ sealed partial class Session
                 game.Say(World.Rooms[d.To].Label,"You need "+d.Gate.Missing(Bag)+".","{Hint}  BEACON HINT");
                 return;
             }
-            Sfx(Sound.Open);
-            Enter(d.To,Data.Room);
-            SaveNow();
+            Through(d.To,d);
             return;
         }
         var check=(Check)site;
@@ -286,12 +286,22 @@ sealed partial class Session
         string label=check.Item.StartsWith("key")?"Key / "+Atlas.Vaults[Room.Dungeon].Name:item.Name;
         game.Say(label,item.Info,item.Kind=="active"?"{Previous} / {Next}  SWITCH     {Use}  USE":"SAVED");
     }
+    void Through(string id,Door? door,Vector2? location=null)
+    {
+        game.Depart(this,door);
+        string from=Room.Id;
+        Enter(id,door==null?"":from,location);
+        TravelTicks=CrossingLength;
+        game.Fade=game.ToastTime=0;
+        Battle.WaitForRelease=door?.Kind=="mirror";
+        SaveNow();
+    }
     public void Warp(string id)
     {
         if(!Data.Beacons.Contains(id)) return;
         Data.Anchor=id; Hero.Heal();
-        Enter(id,"",Terrain.Point(27,20)); Sfx(Sound.Bell);
-        game.Mode=Screen.Play; SaveNow();
+        game.Mode=Screen.Play;
+        Through(id,null,Terrain.Point(27,20));
     }
     public string Hint()
     {
@@ -352,8 +362,7 @@ sealed partial class Session
         {
             Hero.Heal();
             Data.Beacons.Add(Room.Id);Data.Beacons.Add(mirror.To);Data.Anchor=mirror.To;
-            Enter(mirror.To,Room.Id,Terrain.Point(27,20));
-            SaveNow();return;
+            Through(mirror.To,mirror,Terrain.Point(27,20));return;
         }
         bool used=false;
         if(Puzzle!=null)

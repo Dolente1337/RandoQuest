@@ -9,10 +9,10 @@ sealed partial class Canvas
         var next=Atlas.Regions[g.World.Rooms[d.To].Region];
         int fabric=g.Room.Layer==0?next.Leaf:0x9c6ba6;
         int slab=Mix(next.Path,0x927966,110);
-        for(int i=-2;i<6;i++)
+        for(int i=-2;i<7;i++)
         {
             int u=x+sx*i*4,v=y+sy*i*4;
-            int w=7+i/2;
+            int w=9+i/2;
             if(sx!=0)
             {
                 Box(u-2,v-w,4,2*w,Dark(slab,72));

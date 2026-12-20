@@ -5,6 +5,7 @@ namespace RandoQuest;
 sealed partial class Battle
 {
     bool explicitAim;
+    public bool WaitForRelease;
     int running;
     static float Segment(Vector2 a,Vector2 b,Vector2 p)
     {
@@ -147,7 +148,8 @@ sealed partial class Battle
         P.Pos=map.Step(old,P.Velocity);
         P.Velocity=P.Pos-old;
         Footsteps(old);
-        bool item=input.Is(Act.Use);
+        if(!input.Is(Act.Use))WaitForRelease=false;
+        bool item=!WaitForRelease && input.Is(Act.Use);
         if(item && P.Swing<5 && (!P.Carry || P.Active!="fist" || input.Hit(Act.Use)))Use();
         if(P.Airborne)return;
         if((P.Buffer>0 || input.Is(Act.Attack)) && P.Recovery==0 && P.Cast<8)

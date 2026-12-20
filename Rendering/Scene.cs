@@ -7,8 +7,9 @@ sealed partial class Game
     static string Short(string s,int length)=>s.Length<=length?s:s[..(length-2)]+"..";
     public void Draw(Canvas c)
     {
-        BeginPan(c);
+        rendered=true;
         c.Clear(Deep);
+        if(Mode==Screen.Play && Live is {TravelTicks:>0}){CrossingFrame(c,Live);return;}
         if(Mode==Screen.Opening)Opening(c);
         else if(Live!=null && Mode!=Screen.End) Playfield(c,Live);
         else c.Panorama(Time,Mode==Screen.End);
@@ -56,7 +57,6 @@ sealed partial class Game
         }
         if(Fade>0 && Mode==Screen.Play && Live!=null)
         {
-            if(Pan(c))return;
             int height=(int)Round((Height-Hud)*.5*Pow(Min(1,Fade/13d),2));
             c.Box(0,Hud,Width,height,Deep);
             c.Box(0,Height-height,Width,height,Deep);
@@ -64,7 +64,7 @@ sealed partial class Game
         }
         else if(Fade>0)c.Shade(0,0,Width,Height,Deep,Min(255,Fade*16));
     }
-    void Playfield(Canvas c,Session g)
+    void WorldLayer(Canvas c,Session g,bool hideHero)
     {
         var p=g.Hero;
         var fight=g.Battle;
@@ -74,7 +74,7 @@ sealed partial class Game
         c.Ground(g,Time);
         if(!g.Room.Outside)c.Temple(g,Time);
         if(g.Puzzle is {Push:false})c.Mechanism(g.Puzzle,Time);
-        c.Actors(g,fight.Clock);
+        c.Actors(g,fight.Clock,hideHero);
         bool dark=!g.Room.Outside || g.Room.Layer==1;
         if(dark)
         {
@@ -92,6 +92,13 @@ sealed partial class Game
         c.Air(g,Time);
         c.X=c.Y=0;
         if(fight.Flash>0)c.Shade(0,0,Width,Height,Rose,fight.Flash*9);
+    }
+    void Playfield(Canvas c,Session g)
+    {
+        WorldLayer(c,g,false);
+        var p=g.Hero;
+        var fight=g.Battle;
+        var t=g.Land.Tiles;
         HudBar(c,g);
         if(g.Prize!=null && Mode is Screen.Play or Screen.Talk)ShowPrize(c,g);
         if(g.OpeningChest)return;

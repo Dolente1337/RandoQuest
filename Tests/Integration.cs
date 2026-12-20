@@ -71,6 +71,7 @@ static partial class Checks
             Expect(s.Accessible(gate) && Vector2.Distance(p.Pos,span.End)<1,"Chain landing");
             game.Tick(Key(E));
             Expect(s.Room.Id=="s6","Alternative route");
+            FinishTravel(game);
             s.Interact(s.Room.Doors.First(d=>d.Kind=="mirror"));
             Expect(s.Data.Beacons.Contains("s6"),"Beacon");
             p.Pickup("bell");p.Active="bell";p.Cooldown=0;
@@ -79,6 +80,8 @@ static partial class Checks
             Expect(s.Room.Id=="s6" && p.Hp==p.Bag.MaxHp,"Rest without crossing");
             game.Tick(Key(X));
             Expect(s.Room.Id=="e6","Echo");
+            for(int i=0;i<100;i++)game.Tick(new(){Held={X}});
+            Expect(s.Room.Id=="e6" && s.Battle.Used=="" && s.Hero.Cooldown==0,"Held bell crossed twice");
             p.Active="hook"; p.Hp=3; s.SaveNow();
             var load=store.Load(0)!;
             var persisted=new Game(store);persisted.Start(load.Config,store.Load(0));
@@ -190,23 +193,67 @@ static partial class Checks
         Expect(!Solver.Verify(world,a.Start).Won,"Self-locked bell must fail");
         Console.WriteLine("Combat, combined requirements, fixed mode and deliberate circular dependency OK.");
     }
-    static void TestPan(Store store)
+    static void FinishTravel(Game game)
+    {
+        Expect(game.Live!.TravelTicks==Session.CrossingLength,"Missing room transition");
+        for(int i=0;i<Session.CrossingLength;i++)game.Tick(new());
+        Expect(game.Live.TravelTicks==0,"Incomplete transition");
+    }
+    static void TestPan(Store store,string? path=null)
     {
         var game=new Game(store);
         var c=new Canvas();
         game.Start(new(),intro:false);
         var s=game.Live!;
-        foreach(string area in new[]{Atlas.Home,"d0.A","d1.D"})
-        foreach(var door in s.World.Rooms[area].Doors.Where(d=>d.Kind is "road" or "door"))
+        var p=s.Hero;
+        var sounds=new List<Sound>();
+        game.Emit=sounds.Add;
+        p.Bag=s.Data.Pack=s.Run.Proof.Inventory.Copy();
+        p.Heal();
+        int entries=0;
+        var rendered=new HashSet<string>();
+        foreach(var room in s.World.Rooms.Values)
         {
-            s.Enter(area,"",door.Pos);game.Fade=0;game.Draw(c);
-            var view=c.Pixels.Skip(Canvas.Width*Canvas.Hud).ToArray();
-            s.Enter(door.To,area);game.Draw(c);
-            Expect(c.Pixels.Skip(Canvas.Width*Canvas.Hud).SequenceEqual(view),"Outgoing room "+door.To);
-            for(int k=0;k<13;k++){game.Tick(new());game.Draw(c);}
-            Expect(!c.Pixels.Skip(Canvas.Width*Canvas.Hud).SequenceEqual(view),"Incoming room "+door.To);
+            foreach(var d in room.Doors)
+            {
+                s.Enter(d.To,room.Id);
+                var t=s.Land.Tiles;
+                Vector2[] axes={Vector2.UnitX,-Vector2.UnitX,Vector2.UnitY,-Vector2.UnitY};
+                Expect(t.Fits(p.Pos) && axes.Any(v=>t.Clear(p.Pos,p.Pos+v*8,5,Travel.Foot)),"No exit at "+room.Id+" to "+d.To);
+                entries++;
+            }
         }
-        Console.WriteLine("Continuous road and dungeon transitions OK.");
+        foreach(string area in new[]{Atlas.Home,"d0.A","d1.D","d0.C","d1.A","c5.0","d6.F"})
+        foreach(var door in s.World.Rooms[area].Doors.Where(d=>d.Kind!="mirror"))
+        {
+            s.Enter(area,"",door.Pos);
+            foreach(var span in s.Land.Route(door)?.Spans??new())
+                foreach(var tile in span.Tiles)s.Land.Tiles[(int)tile.X>>4,(int)tile.Y>>4]=span.Result;
+            p.Arrive(door.Pos);s.Focus=p.Pos;
+            game.Fade=0;game.Draw(c);
+            sounds.Clear();
+            game.Tick(Key(E));
+            Expect(s.Room.Id==door.To && s.TravelTicks==Session.CrossingLength,"Departure "+area+" "+door.To);
+            bool capture=rendered.Add(door.Kind);
+            var position=p.Pos;
+            var frames=new HashSet<int>();
+            string name=door.Kind;
+            for(int k=0;k<Session.CrossingLength;k++)
+            {
+                game.Draw(c);
+                if(capture && path!=null && k%3==0)c.Dump(Path.Combine(path,name+k+".ppm"));
+                HashCode sample=new();
+                for(int j=Canvas.Hud*Canvas.Width;j<c.Pixels.Length;j+=37)sample.Add(c.Pixels[j]);
+                frames.Add(sample.ToHashCode());
+                game.Tick(new(){Held={Right,Space},Pressed={E,X}});
+                Expect(s.Room.Id==door.To && s.Battle.Clock==0 && p.Pos==position && p.Roll==0 && p.Swing==0,"Input leak "+name);
+            }
+            Expect(frames.Count>=10 && s.TravelTicks==0 && s.Land.Tiles.Fits(p.Pos),"Transition frames "+name);
+            Expect(sounds.Count(a=>a is Sound.Door or Sound.Road or Sound.Hoist or Sound.Passage)==1,"Door sound "+name);
+            game.Tick(new(){Held={E}});
+            Expect(s.Room.Id==door.To && s.Battle.Clock==1,"Held action re-entered "+door.To);
+        }
+        Console.WriteLine(entries+" safe arrivals, animated doors, input isolation and travel cues OK.");
     }
     static void PatrolCheck(Store store)
     {

@@ -24,7 +24,7 @@ sealed partial class Canvas
             }
         }
     }
-    void Depth(Session g,int time)
+    void Depth(Session g,int time,bool hideHero)
     {
         var t=g.Land.Tiles;
         var reg=Atlas.Regions[g.Room.Region];
@@ -36,6 +36,13 @@ sealed partial class Canvas
         {
             char tile=t[ix,iy];
             if(tile=='#' && !g.Room.Outside)continue;
+            if(g.Room.Outside && (iy==0 || ix==0 || iy==t.H-1 || ix==t.W-1) && (tile is 'T' or '#'))
+            {
+                bool road=false;
+                foreach(var d in g.Room.Doors)
+                    if(d.Kind=="road" && Abs(d.X-ix)<=1 && Abs(d.Y-iy)<=1){road=true;break;}
+                if(road)continue;
+            }
             if(tile is 'p' or '#' or 'T' or 'i' or '%' or 'C' or 'D' or 'B' or 'I' or 'V' or 'F' or 'M' or 'Z' or 'R' or 'b' or 'P' or 'Q' or 'n' or 'N')
                 scene.Add((iy*16+8,ix*16+8,null));
         }
@@ -43,7 +50,7 @@ sealed partial class Canvas
         foreach(var s in Builder.Sites(g.Room))scene.Add((s.Y*16+(s is Door {Kind:"road"}?19:8),s.X*16+8,s));
         foreach(var m in g.Battle.Mobs)scene.Add(((int)m.Pos.Y,(int)m.Pos.X,m));
         if(g.Puzzle is {Push:true} trial)scene.Add(((int)trial.Block.Y,(int)trial.Block.X,trial));
-        scene.Add(((int)g.Hero.Pos.Y+(g.Hero.Airborne?9:0),(int)g.Hero.Pos.X,g.Hero));
+        if(!hideHero)scene.Add(((int)g.Hero.Pos.Y+(g.Hero.Airborne?9:0),(int)g.Hero.Pos.X,g.Hero));
         foreach(var span in g.Battle.Spans)
         {
             if(span.Open(t) && t.At(span.Tiles[0])!='w')continue;
@@ -131,7 +138,7 @@ sealed partial class Canvas
             }
         }
         if(under)Silhouette(g.Hero.Pos,false);
-        if(g.Hero.Reveal>0)
+        if(!hideHero && g.Hero.Reveal>0)
         {
             int x=(int)g.Hero.Pos.X,y=(int)g.Hero.Pos.Y;
             for(int j=0;j<7;j++)
