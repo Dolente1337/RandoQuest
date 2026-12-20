@@ -2,18 +2,18 @@
 
 **The Ten Beacons** is a top-down action adventure for Windows and Linux. You play as Nerelle, a fish princess and diver from the lost Shoal. Seventeen years ago her father, the beacon keeper, tied the sea to the sky to save Wickfield. Now a dark beacon is speaking in his voice. Follow the sound through the Day and Echo worlds and bring the water home.
 
-[Download the latest release](https://github.com/Dolente1337/RandoQuest/releases/latest) · [Builds and tests](https://github.com/Dolente1337/RandoQuest/actions/workflows/build.yml) · [Progression logic](docs/LOGIC.md) · [Playtest report](docs/PLAYTEST-1.4.0.md)
+[Download the latest release](https://github.com/Dolente1337/RandoQuest/releases/latest) · [Builds and tests](https://github.com/Dolente1337/RandoQuest/actions/workflows/build.yml) · [Progression logic](docs/LOGIC.md) · [Playtest report](docs/PLAYTEST-1.5.0.md)
 
 ![Wickfield and the sea at sunset](docs/title.png) ![Nerelle at the village beacon](docs/village.png)
 
 ## Play
 
-The current build shows **V1.4.0 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
+The current build shows **V1.5.0 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
 
 | Platform | Instructions |
 | --- | --- |
-| Windows x64 | Extract [RandoQuest-1.4.0-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.4.0/RandoQuest-1.4.0-English-win-x64.zip). Open the `RandoQuest-1.4.0-English` folder and run `RandoQuest-1.4.0-English.exe`. |
-| Linux x64 | Extract [RandoQuest-1.4.0-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.4.0/RandoQuest-1.4.0-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.4.0-English/RandoQuest-1.4.0-English`. |
+| Windows x64 | Extract [RandoQuest-1.5.0-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.5.0/RandoQuest-1.5.0-English-win-x64.zip). Open the `RandoQuest-1.5.0-English` folder and run `RandoQuest-1.5.0-English.exe`. |
+| Linux x64 | Extract [RandoQuest-1.5.0-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.5.0/RandoQuest-1.5.0-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.5.0-English/RandoQuest-1.5.0-English`. |
 
 Both builds include the .NET runtime and work offline. Keep the Content folder and libraries beside the executable. This release reads its data from `Content/English`. Previous save slots appear automatically. Select **Continue** to resume in English. A seed such as `LYKTA` keeps its original spelling so the world and rewards stay the same.
 
@@ -21,7 +21,17 @@ Both builds include the .NET runtime and work offline. Keep the Content folder a
 2. Select **Begin Journey**. The default seed is `BEACON`, with Normal difficulty and a goal of 14 Dawn Shards. The opening lasts 8.4 seconds. Press the shared action to skip it. The timer starts in Wickfield.
 3. Stand still beside Ylva west of the beacon and press **E** to talk. Press **M** for the local map. Gold markers show item locations. The red temple northeast of the starting village is Bellroot in the standard campaign.
 4. Read the prompt on the near bank. Equip a tool with **Tab** and use it with **X**. Stop at the pennants or stone doorway on the far side and press **E** to travel. **H** suggests a reachable goal or resets the current puzzle.
-5. Free the ten beacons. Collect the gift at each altar before leaving. The Last Beacon stands in Skyspire. You can keep exploring after the ending.
+5. Free the ten beacons. Open the royal chest in each guardian's chamber before leaving. The Last Beacon stands in Skyspire. You can keep exploring after the ending.
+
+## Treasure and travel
+
+![Bellroot's royal chest](docs/royal.png) ![Nerelle lifting the Tide Boots](docs/boots.png)
+
+The small chests have curved wooden lids with brass straps. Look for a crown and teal inlay on larger chests. All ten guardian rewards use these, as do chests holding active tools, Tide Boots, keys or Dawn Shards. A crown never reveals the exact item inside. The reward still comes from your seed. At lookouts you can see the item hovering above a shell. Market stalls display the item on offer.
+
+Stop beside a chest and press the shared action. The latch clicks, the lid swings open and Nerelle raises the find. The game records the reward immediately. Reopening the save leaves the chest empty, even if you quit during the animation.
+
+Nerelle walks through connected roads and rooms. Cave mouths, lifts and beacons use a short iris transition. Wait for the landing step before interacting again. Release the Use button before ringing the Dusk Bell to cross back.
 
 ## Controls
 
@@ -56,7 +66,7 @@ Hold a direction and press the shared action to roll, even beside a chest or doo
 
 Highlight an active tool in the inventory and press a quick slot to assign it. Press that slot during play to equip the tool. Each save has its own three slots. With a controller, hold LT first and then press the second button.
 
-Roll as an attack arrives. The first three frames are vulnerable. The next thirteen protect you and the final six leave you open. Dodge a hit during the first six protected frames to earn a stronger counterattack. Strike while **RIPOSTE** is visible. The thin line below your health bar shows when you can roll again. The Swallow Wing shortens that wait.
+Roll as an attack arrives. The first three frames are vulnerable. The next thirteen protect you and the final six leave you open. Dodge a hit during the first six protected frames to earn a stronger counterattack. Strike while **RIPOSTE** is visible. The thin line below your health shows when you can roll again. The Swallow Wing shortens that wait.
 
 Successive swings alternate direction. The sword follows the direction you chose at the start of the swing. You can step sideways during the cut. Tap just before recovery ends to queue a strike or hold to repeat. A dotted line shows an enemy's intended attack. Draw a charging enemy into a wall to stun it, then close in for extra sword damage. The first guardian ward calls for a technique from the temple. Watch for the tool above the guardian and the instruction below its health bar. Dodge through the gap in the second ward's volley. When the guardian exposes a gold arc, strike from that side or interrupt it with the guardian's weakness. Press H for a clue.
 

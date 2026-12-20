@@ -91,6 +91,8 @@ The final gate requires ten guardians, three Celestial Keys, the selected number
 * **Controls** checks the shared roll and interaction mapping, legacy profiles, pointer selection, conflicting assignments, a controller swap, remapped navigation, graphics settings, quick slots, reset and recovery from an unreadable configuration.
 * **Portraits** checks that the renderer selects and varies all 13 poses, including the chain pull and defeat sequence.
 * **Mechanics** checks corner sliding, aim, attack timing, roll immunity, stagger, cover, pursuit, guardian counters and all 222 tool alternatives on the 183 physical approaches of the standard atlas. Each isolated test supplies the tool under test and clears preceding stages. The pilot exercises combined routes in real campaigns.
+* **Treasure** checks each item silhouette, the timing of the lid and reward sounds, focus loss, loading a save from the opening sequence and preventing repeat claims. REEF-16 puts Tide Boots in the first guardian chest with standard settings.
+* **Travel** checks the landing geometry of all 520 directed entries with a full inventory and exercises door, road, lift and shaft transitions under repeated input.
 * **Integration** checks duplicate rewards, alternative routes, combat, movement, terrain, checkpoints, backup recovery, legacy save migration, music and effects. A negative test hides the only bell in Echo and verifies that the solver rejects this circular dependency.
 * **Pilot** uses movement, aiming, attacks, active tools and interaction inputs. It reads map and puzzle data to plan actions. It cannot grant items, change health or set completion flags. Three full runs including the final save are part of the main suite. GitHub Actions also plays two entrance-shuffled runs with early boss fights.
 * **SDL** starts each published executable on its target platform in GitHub Actions. Virtual drivers allow the tests to check the audio device, rendered output and 120 frames without a physical display. Controller ergonomics, sound quality and human difficulty need separate playtesting.
@@ -107,6 +109,7 @@ The Content tables use UTF-8 and pipe separators. Each header describes the fiel
 | causeways.txt | D room banks, winch mechanics, optional tool and return shaft endpoints |
 | secrets.txt | J and K trials in temple order |
 | blueprints.txt | Named indoor tile brushes with inclusive bounds in tile coordinates |
+| relics.txt | One 15 × 15 indexed sprite per catalog item. Chamber keys share the key sprite. |
 | nerelle.txt, cast.txt, tiles.txt | Original pixel art layers. A slash separates rows and a dot means transparent. |
 | roads.txt | Traversal requirements in Day and Echo |
 | dungeons.txt | Entrances, room layouts, seal mechanics, memories and enemies |
