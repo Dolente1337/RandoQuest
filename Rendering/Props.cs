@@ -223,6 +223,7 @@ sealed partial class Canvas
     }
     public void Mechanism(Trial puzzle,int t)
     {
+        if(puzzle.Task is "current" or "kindle"){SideVault(puzzle,t);return;}
         if(puzzle.Bridge!=null){Drawbridge(puzzle,t);return;}
         if(puzzle.Priming)
         {
@@ -282,7 +283,7 @@ sealed partial class Canvas
             switch(puzzle.Task)
             {
                 case "pairs":
-                    if(!puzzle.PairShown(i))Center("?",y-3,c,1,x);
+                    if(!puzzle.PairShown(i) && puzzle.Show==0)Center("?",y-3,c,1,x);
                     else if(puzzle.Rune(i)==0)Star(x,y,5,c);
                     else {Diamond(x,y,5,c);Diamond(x,y,3,Ink);}
                     break;

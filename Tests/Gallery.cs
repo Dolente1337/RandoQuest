@@ -43,6 +43,10 @@ static partial class Checks
                 Shot("hall-"+id);
             }
             foreach(string tool in Atlas.Tools)live.Hero.Pickup(tool);
+            foreach(string id in new[]{"d0.J","d1.K","d5.J","d6.J","d7.K","d9.J","d10.J"})
+            {
+                live.Enter(id,"",Terrain.Point(13,9));Shot("cache-"+id);
+            }
             for(int n=0;n<11;n++)
             {
                 live.Enter("d"+n+".D","",Terrain.Point(13,7));

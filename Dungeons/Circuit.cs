@@ -7,7 +7,7 @@ sealed partial class Trial
     public readonly List<Vector2> Covers=new();
     public Crossing? Channel {get;private set;}
     public bool Priming=>Covers.Count>0 || Channel!=null;
-    public string Tool=>Shooting?"bow":Circuit switch
+    public string Tool=>RiverTool=="tide"?"":RiverTool!=""?RiverTool:Shooting?"bow":Circuit switch
     {
         0=>"bow",1 when Priming=>"bomb",2 or 6 when Priming=>Channel!.Shape.Choices[0],
         3 when Priming=>"lens",4 when Priming=>"frost",5=>"fist",7=>"bell",8=>"vine",
@@ -17,6 +17,7 @@ sealed partial class Trial
     public static bool Possible(Room room,Bag bag)
     {
         string tool=Requirement(room.Task);
+        if(room.Task=="current")return bag.Has(Atlas.SecretTool(room.Dungeon,room.Id[^1]));
         if(room.Task=="bridge")
         {
             var b=Causeway.Plans[room.Dungeon];
@@ -44,6 +45,7 @@ sealed partial class Trial
     };
     public void Prepare(Battle fight)
     {
+        if(Task=="current")PrepareRiver(fight);
         if(Bridge is {Alternate:"hook" or "wind"} b)
         {
             var span=new Crossing(new(b.Alternate=="wind"?'j':'a',b.Alternate,""),b.Release,b.Landing,

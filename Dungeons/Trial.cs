@@ -19,7 +19,7 @@ sealed partial class Trial
     public bool PairShown(int i)=>Lamps[i]==1 || i==Pair || i==Reveal-1;
     public static string Requirement(string task)=>task switch
     {
-        "torch"=>"fire","ice"=>"frost","fuse"=>"bomb","stone"=>"fist","veil"=>"lens","gust"=>"wind",
+        "kindle"=>"lantern","torch"=>"fire","ice"=>"frost","fuse"=>"bomb","stone"=>"fist","veil"=>"lens","gust"=>"wind",
         "chime"=>"bell","grow"=>"vine","beam"=>"prism","aim" or "relay"=>"bow",_=>""
     };
     public bool Push=>Task is "push" or "stone";
@@ -27,6 +27,9 @@ sealed partial class Trial
     string BaseHint=>Task switch
     {
         "bridge"=>Bridge!.Instruction+(Timer>0?$"  {Timer/60f:F1}":""),
+        "kindle"=>"LIGHT BOTH BRAZIERS WITH THE LANTERN BEFORE THE FIRST FADES",
+        "current"=>RiverTool=="tide"?"WADE ACROSS EACH CURRENT TOWARD THE CENTER":
+            "CROSS FROM BOTH BANKS TO THE CENTER WITH "+Catalog.Name(RiverTool),
         "relay"=>"STAND ON 1 AND SHOOT 2, 3, 4 IN ORDER.",
         "pairs"=>"FLIP RUNES WITH {Roll}. MATCH BOTH PAIRS.",
         "step"=>"STEP IN ORDER   "+OrderText,
@@ -51,7 +54,13 @@ sealed partial class Trial
         Circuit=room.Id.EndsWith(".G")?room.Dungeon:-1;
         var rng=new Dice(room.Id+" puzzle");
         Points=new[]{Terrain.Point(7,5),Terrain.Point(10,9),Terrain.Point(16,9),Terrain.Point(19,5)};
-        if(Task=="bridge")
+        if(Task=="current")
+        {
+            RiverTool=Atlas.SecretTool(room.Dungeon,room.Id[^1]);
+            Points=new[]{Terrain.Point(9,7),Terrain.Point(17,7)};
+        }
+        else if(Task=="kindle")Points=new[]{Terrain.Point(8,6),Terrain.Point(18,9)};
+        else if(Task=="bridge")
         {
             Bridge=Causeway.Plans[room.Dungeon];
             Points=Bridge.Stations;
@@ -148,6 +157,8 @@ sealed partial class Trial
         if(Done)return false;
         if(Priming){Prime(fight);return false;}
         if(Bridge!=null)return DriveBridge(fight);
+        if(Task=="current")return Soundings(fight);
+        if(Task=="kindle")return Kindle(fight);
         Hero p=fight.P;
         if(Show>0)Show--;
         if(Task=="stone")return false;
@@ -178,6 +189,7 @@ sealed partial class Trial
         }
         if(Task=="pairs")
         {
+            Show=p.Reveal;
             if(Timer>0)
             {
                 if(--Timer==0){Pair=-1;Reveal=0;}

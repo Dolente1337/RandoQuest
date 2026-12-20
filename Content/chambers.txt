@@ -1,12 +1,12 @@
 # dungeon | blueprints for A through K | lift from A | hazard | floor | trim | welcome
-Bellroot|arbor grove pools bower arcade meadow rosary gallery grove grotto nest|H|:|253634|6c9e64|Cut the runners. Ring the bells with arrows.
-Brass Mine|shaft foundry press hopper gorge quarry forge foundry vault niche crypt|G|%|392936|b76c43|Fuse burns travel through stone. Blast the ore veins.
-Tide Maw|harbor pools basin sluice reef pools basin reef basin crypt grotto|H|~|143445|3a9aa5|Swim the shallows. Chain across rips or wear Tide Boots.
-Night Loom|lantern gallery loom shuttle loom eclipse web court eclipse nest alcove|G|?|302344|9560b5|Lift the Lens. The loom hides paths and footsteps.
-Suntrap|nave forge meadow sluicefire arcade furnace press gorge furnace alcove niche|H|~|411f32|da6545|Cool the molten channels. The fire returns in waves.
-Porcelain Keep|cloister court pools kiln bastion scales arcade gallery court crypt nest|G|%|363349|bf927a|A stone balances the scales. Carry it around the partition.
-The Galleon|gantry deck basin halyard reef rigging meadow deck deck niche loft|H|a|21344d|6cacc2|Catch the rising wind above the torn deck.
-Bone Choir|organ gallery rosary belfry arcade choir loom bastion choir nest crypt|G|!|392849|b676a2|Ring the Bell in sequence. Listen for the answering echoes.
-Winter Garden|arbor grove press trellis pools garden meadow grove garden grotto loft|H|i|163747|67aaa4|Wake the shoots with the Flute. Fire cuts through ice.
-Mirror Foundry|lantern court meadow heliostat gallery prism web arcade prism loft niche|G|?|392c3f|d59d49|Turn each mirror inward. Split light through the amber heart.
-Last Beacon|organ bastion eclipse engine foundry sanctuary prism court vault alcove grotto|H|!|341e39|da6179|Raise the Lens. Carry fire and light to the last mirror.
+Bellroot|arbor grove pools bower arcade meadow rosary gallery grove quarry nest|H|:|253634|6c9e64|Cut the runners. Ring the bells with arrows.
+Brass Mine|shaft foundry press hopper gorge quarry forge foundry vault choir hawser|G|%|392936|b76c43|Fuse burns travel through stone. Blast the ore veins.
+Tide Maw|harbor pools basin sluice reef pools basin reef basin bowerwalk grotto|H|~|143445|3a9aa5|Swim the shallows. Chain across rips or wear Tide Boots.
+Night Loom|lantern gallery loom shuttle loom eclipse web court eclipse chapel alcove|G|?|302344|9560b5|Lift the Lens. The loom hides paths and footsteps.
+Suntrap|nave forge meadow sluicefire arcade furnace press gorge furnace crypt bowerwalk|H|~|411f32|da6545|Cool the molten channels. The fire returns in waves.
+Porcelain Keep|cloister court pools kiln bastion scales arcade gallery court votive chapel|G|%|363349|bf927a|A stone balances the scales. Carry it around the partition.
+The Galleon|gantry deck basin halyard reef rigging meadow deck deck hawser prism|H|a|21344d|6cacc2|Catch the rising wind above the torn deck.
+Bone Choir|organ gallery rosary belfry arcade choir loom bastion choir flares votive|G|!|392849|b676a2|Ring the Bell in sequence. Listen for the answering echoes.
+Winter Garden|arbor grove press trellis pools garden meadow grove garden nest hawser|H|i|163747|67aaa4|Wake the shoots with the Flute. Fire cuts through ice.
+Mirror Foundry|lantern court meadow heliostat gallery prism web arcade prism soundings flares|G|?|392c3f|d59d49|Turn each mirror inward. Split light through the amber heart.
+Last Beacon|organ bastion eclipse engine foundry sanctuary prism court vault eclipse grotto|H|!|341e39|da6179|Raise the Lens. Carry fire and light to the last mirror.

@@ -148,6 +148,24 @@ sealed class Pilot(Game game)
     {
         Equip(trial.Tool);
         if(trial.Tool!="" && P.Active!=trial.Tool || P.Roll>0 || P.Airborne)return;
+        if(trial.Task=="current")
+        {
+            var river=trial.River[Array.IndexOf(trial.Lamps,0)];
+            if(trial.RiverTool=="tide")
+            {
+                if(!trial.Armed)Walk(river.Start);
+                else Head(river.End-P.Pos);
+            }
+            else Traverse(river);
+            return;
+        }
+        if(trial.Task=="kindle")
+        {
+            Vector2 brazier=trial.Points[Array.IndexOf(trial.Lamps,0)];
+            if(Vector2.Distance(P.Pos,brazier)>18)Walk(brazier);
+            else if(P.Cooldown==0)input.Pressed.Add(X);
+            return;
+        }
         if(trial.Bridge is Causeway bridge)
         {
             var pedal=trial.Points[trial.Progress];

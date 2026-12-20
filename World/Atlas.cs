@@ -29,6 +29,8 @@ sealed class Atlas
     static int[] Numbers(string a)=>a.Split(',').Select(int.Parse).ToArray();
     public static readonly Region[] Regions=Catalog.Rows("regions").Select(a=>new Region(a[0],a[1],Catalog.Hex(a[2]),Catalog.Hex(a[3]),Catalog.Hex(a[4]),Catalog.Hex(a[5]),Numbers(a[6]),a[7],a[8],a[9],a[10],a[11],a[12],a[13].Split(','))).ToArray();
     public static readonly Dungeon[] Vaults=Catalog.Rows("dungeons").Select(a=>new Dungeon(a[0],a[1],a[2],Catalog.Hex(a[3]),a[4].Split(','),a[5].Split('/'),a[6],Numbers(a[7]))).ToArray();
+    static readonly string[][] secrets=Catalog.Rows("secrets").ToArray();
+    public static string SecretTool(int n,char role)=>Tools[(n+(role=='J'?6:4))%Tools.Length];
     public static readonly string[][] Promises=Catalog.Rows("promises").ToArray();
     static readonly Site[][] Markers=Catalog.Rows("sites").Select(row=>row.Select(cell=>
     {
@@ -142,8 +144,7 @@ sealed class Atlas
             string task=role switch
             {
                 'D'=>"bridge",
-                'J'=>i%2==0?"relay":"pairs",
-                'K'=>i%2==1?"relay":"pairs",
+                'J' or 'K'=>secrets[i][role-'J'],
                 'B' or 'E' or 'H'=>"fight",'C'=>def.Games[0],'F'=>def.Games[1],'G'=>def.Games[2],'I'=>"boss",_=>""
             };
             var r=new Room(prefix+role,def.Name+" / "+role,outside.Region,outside.Layer,i,task,x,y);
@@ -169,8 +170,8 @@ sealed class Atlas
                 'G'=>key+":2+@"+prefix+"C+@"+prefix+"F+"+def.Need,
                 'H'=>"@"+prefix+"G",
                 'I'=>"@"+prefix+"H",
-                'J'=>Tools[(i+6)%12],
-                'K'=>Tools[(i+4)%12]+"+"+key,
+                'J'=>SecretTool(i,b),
+                'K'=>SecretTool(i,b)+"+"+key,
                 _=>"-"
             };
             int cx=a=='I'?Chambers.CenterX(i):13,cy=a=='I'?Chambers.CenterY(i):7;

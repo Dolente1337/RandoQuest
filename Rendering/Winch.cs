@@ -44,6 +44,32 @@ sealed partial class Canvas
             Box(x-10,y-1,20,3,Ink);Box(x-10,y,20,1,Muted);
         }
     }
+    void SideVault(Trial puzzle,int t)
+    {
+        for(int i=0;i<2;i++)
+        {
+            int x=(int)puzzle.Points[i].X,y=(int)puzzle.Points[i].Y;
+            bool on=puzzle.Lamps[i]!=0;
+            if(puzzle.Task=="current")
+            {
+                Pedal(x,y,on?Sea:Gold,on);
+                if(!on)Icon(puzzle.RiverTool,x,y);
+            }
+            else
+            {
+                Shadow(x,y+5,9,3);
+                Box(x-4,y-6,9,12,Ink);Box(x-3,y-5,7,9,0x755065);
+                Box(x-7,y-8,15,4,Gold);Box(x-6,y-8,13,2,Deep);
+                if(on)
+                {
+                    Flame(x,y-12,t,0xff8844);
+                    Box(x-10,y+7,20*puzzle.Timer/200,2,Gold);
+                }
+                else Icon("lantern",x,y-14);
+            }
+        }
+        if(puzzle.Task=="current")Light(216,120,23,Sea,70);
+    }
     void Drawbridge(Trial trial,int t)
     {
         var b=trial.Bridge!;

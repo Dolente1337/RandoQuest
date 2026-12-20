@@ -11,6 +11,20 @@ static partial class Checks
         {
             Game game=new(new Store(path));game.Start(new(),intro:false);
             var s=game.Live!;
+            foreach(var r in s.World.Rooms.Values.Where(r=>r.Dungeon>=0 && r.Id[^1] is 'J' or 'K'))
+            {
+                string tool=Atlas.SecretTool(r.Dungeon,r.Id[^1]);
+                Bag minimal=s.Run.Start.Copy();
+                minimal.Add(tool);
+                Expect(Trial.Possible(r,minimal),"Extra requirement in "+r.Id);
+                foreach(var link in s.World.Rooms.Values.SelectMany(a=>a.Doors).Where(d=>d.To==r.Id))
+                    Expect(link.Gate.Terrain.Any(t=>t.Accepts(tool)),"Missing side vault approach "+r.Id);
+                if(r.Task!="current")continue;
+                s.Bag.Add(r.Flag);
+                s.Enter(r.Id,"");
+                Expect(s.Land.Tiles.Clear(Terrain.Point(9,7),Terrain.Point(17,7),5,Travel.Foot),"Lost crossing "+r.Id);
+            }
+            Console.WriteLine("All 22 side vault loads match their entrance tools.");
             for(int n=0;n<Atlas.Vaults.Length;n++)
             {
                 string prefix="d"+n+".";

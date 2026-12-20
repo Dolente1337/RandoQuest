@@ -98,6 +98,8 @@ sealed partial class Session
         Room r=Room;
         Land=Builder.Build(r);
         ApplyTerrain();
+        if(r.Task=="current" && Bag.Has(r.Flag))
+            for(int x=10;x<=16;x++)if(x!=13)Land.Tiles[x,7]='=';
         if(r.Task=="bridge")
         {
             if(Data.Taken.Contains(r.Checks[0].Id))Solver.Clear(r,Bag);
