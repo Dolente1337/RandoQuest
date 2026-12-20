@@ -149,14 +149,28 @@ sealed partial class Canvas
     void Gust(Vector2 point,Vector2 dir,int t)
     {
         Vector2 side=new(-dir.Y,dir.X);
-        for(int j=0;j<3;j++)
+        int phase=(t+(int)point.X+(int)point.Y)%54;
+        Light((int)point.X,(int)point.Y,17,Sea,42);
+        for(int j=-1;j<=1;j++)
         {
-            Vector2 v=point+dir*((t/4+j*5)%16);
-            for(int i=-6;i<=6;i++)
+            int age=(phase+54+j*18)%54;
+            for(int i=0;i<20;i++)
             {
-                Vector2 q=v+side*i-dir*Abs(i)*.67f;
-                Box((int)q.X,(int)q.Y,2,2,j==0?Paper:Sea);
+                float distance=(age-i)*.65f;
+                if(distance<0 || distance>26)continue;
+                float bend=(float)Sin((age-i)*.18+j*1.6)*2;
+                Vector2 v=point+dir*distance+side*(j*5+bend);
+                int alpha=Min(250,Min(27-(int)distance,21-i)*18);
+                Shade((int)v.X,(int)v.Y,2,2,0x337488,alpha/2);
+                Shade((int)v.X,(int)v.Y,1,1,i<6?Paper:Sea,alpha);
             }
+            if(age>39)continue;
+            Vector2 leaf=point+dir*(age*.65f)+side*(j*5+2*(float)Sin(age*.18+j*1.6));
+            int x=(int)leaf.X,y=(int)leaf.Y;
+            int k=age%19<9?1:-1;
+            Line(x-2,y+k,x+1,y-k,0x458e8d);
+            Line(x-1,y+k,x+2,y-k,age%19<4?Gold:Sea);
+            Dot(x,y,Paper);
         }
     }
     void Willow(int x,int y,int leaf,int n,int t)
