@@ -4,7 +4,8 @@ namespace RandoQuest;
 
 sealed partial class Game
 {
-    public const int OpeningLength=504;
+    public const int OpeningLength=18*60;
+    int OpeningScene=>OpeningFrame*504/OpeningLength;
     public int OpeningFrame;
     void AdvanceOpening(Input i)
     {
@@ -14,14 +15,16 @@ sealed partial class Game
             Notify("FIND YLVA WEST OF THE BEACON    /    PRESS {Roll} NEARBY",180);
             return;
         }
-        if(OpeningFrame==34)Play(Sound.Bell);
-        if(OpeningFrame==114)Play(Sound.Chain);
-        if(OpeningFrame==180)Play(Sound.Splash);
-        if(OpeningFrame==334)Play(Sound.Collect);
+        int f=OpeningScene;
+        if(f==(OpeningFrame-1)*504/OpeningLength)return;
+        if(f==34)Play(Sound.Bell);
+        if(f==114)Play(Sound.Chain);
+        if(f==180)Play(Sound.Splash);
+        if(f==334)Play(Sound.Collect);
     }
     void Opening(Canvas c)
     {
-        int f=OpeningFrame;
+        int f=OpeningScene;
         c.Panorama(f,false);
         c.SkyTide(f);
         int part=f/168;

@@ -103,7 +103,7 @@ static partial class Checks
         var seed=fight.Spawn(16,start+Battle.Angle(.44f)*32);seed.Stun=50;
         fight.Tick(new(){Pressed={Space},Held={D}});
         for(int i=0;i<11;i++)fight.Tick(new());
-        Expect(seed.Hp<=0,"Skipped target between sword samples");
+        Expect(seed.Hp<seed.MaxHp,"Skipped target between sword samples");
         p.Arrive(start);fight=new(p,t,1);
         for(int i=0;i<4;i++)fight.Tick(Key(D));
         float speed=p.Velocity.X;

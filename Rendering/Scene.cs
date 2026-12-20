@@ -38,7 +38,7 @@ sealed partial class Game
                     for(int j=0;j<4;j++)c.Star(52+(j%2==0?18:-18),208+(j<2?15:-15),1+((Time/9+j)%4==0?1:0),Gold);
                 }
                 c.Text(Speaker,left,179,Gold);
-                c.Wrap(Labels(Speech),left,195,prize?52:62,Paper,11);
+                c.Wrap(Speech,left,195,prize?52:62,Paper,11,TalkShown);
                 c.Text(Short(Labels(Topic),49),30,243,Sea);c.Right(Key(Act.Roll)+" >",402,243,Paper);break;
             case Screen.Guide:Guide(c);break;
             case Screen.Pack:Pack(c,Live!);break;

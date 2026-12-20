@@ -1,21 +1,21 @@
 # id|name|health|speed x100|color|weakness|field notes
-0|Briar Beetle|6|53|9eda58|fire|Follows your footsteps.
-1|Needle Gnat|5|92|dd78ac|frost|Flies in a zigzag.
-2|Mill Guard|8|38|de9461|bomb|Shakes before charging.
-3|Salt Spitter|6|46|70dcce|vine|Backs away and spits salt.
-4|Splitseed|7|43|86b255|fire|Breaks into two smaller seeds.
-5|Glass Moth|5|83|ebc3fa|lens|Circles before closing in.
-6|Cinder Crab|9|41|fc7956|fist|Resists frontal attacks.
-7|Frost Swallow|6|98|72dfef|fire|Makes long, sweeping dives.
-8|Shade Eel|7|70|9b90ec|bell|Vanishes before it bites.
-9|Moss Druid|8|36|adc36e|prism|Heals nearby allies.
-10|Urchin|8|28|5eb8de|hook|Fires in four directions.
-11|Grave Bell|7|64|f6a558|wind|Leaves a trail of fire.
-12|Mirror Fly|6|88|9dc5ff|bow|Mimics your movements.
-13|Rust Knight|11|60|d3ab8b|frost|Raises a shield before charging.
-14|Blowtorch|7|33|ff5576|frost|Spits a fan of flames.
-15|Pin Spider|6|85|ecdd6c|bomb|Jumps sideways and bites.
-16|Seedling|3|109|bada64|fire|Small but persistent.
+0|Briar Beetle|12|53|9eda58|fire|Follows your footsteps.
+1|Needle Gnat|10|92|dd78ac|frost|Flies in a zigzag.
+2|Mill Guard|16|38|de9461|bomb|Shakes before charging.
+3|Salt Spitter|12|46|70dcce|vine|Backs away and spits salt.
+4|Splitseed|14|43|86b255|fire|Breaks into two smaller seeds.
+5|Glass Moth|10|83|ebc3fa|lens|Circles before closing in.
+6|Cinder Crab|18|41|fc7956|fist|Resists frontal attacks.
+7|Frost Swallow|12|98|72dfef|fire|Makes long, sweeping dives.
+8|Shade Eel|14|70|9b90ec|bell|Vanishes before it bites.
+9|Moss Druid|16|36|adc36e|prism|Heals nearby allies.
+10|Urchin|16|28|5eb8de|hook|Fires in four directions.
+11|Grave Bell|14|64|f6a558|wind|Leaves a trail of fire.
+12|Mirror Fly|12|88|9dc5ff|bow|Mimics your movements.
+13|Rust Knight|22|60|d3ab8b|frost|Raises a shield before charging.
+14|Blowtorch|14|33|ff5576|frost|Spits a fan of flames.
+15|Pin Spider|12|85|ecdd6c|bomb|Jumps sideways and bites.
+16|Seedling|6|109|bada64|fire|Small but persistent.
 17|Rootmother|46|45|a6d94d|fire|Burn the crown. Watch for seedlings.
 18|Brass Ram|55|62|ff9a5d|bomb|Leave a bomb where the ram lands.
 19|Undertone|53|50|52deda|hook|Pull through the waves when it sings.

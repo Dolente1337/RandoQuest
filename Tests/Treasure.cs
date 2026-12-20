@@ -77,7 +77,7 @@ static partial class Checks
                     Expect(samples.All(v=>v==0),"Treasure fanfare outlasts the reveal");
                 }
             }
-            if(game.Mode==Screen.Talk)game.Tick(Key(Enter));
+            if(game.Mode==Screen.Talk)game.Tick(Key(Esc));
             var again=new Game(store);
             again.Tick(Key(Enter));
             var live=again.Live!;

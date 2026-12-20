@@ -11,7 +11,7 @@ sealed partial class Game
     public readonly Store Storage;
     public readonly Save?[] Slots=new Save?[3];
     public int Slot,Choice,Time,Fade,ToastTime;
-    public string Toast="",Speaker="",Speech="",Topic="";
+    public string Toast="";
     public Action<Sound>? Emit;
     public Game(Store store)
     {
@@ -23,10 +23,6 @@ sealed partial class Game
         for(int i=0;i<3;i++) Slots[i]=Storage.Load(i);
     }
     public void Notify(string msg,int duration=150) {Toast=msg;ToastTime=duration;}
-    public void Say(string who,string text,string topic="")
-    {
-        Mode=Screen.Talk; Speaker=who; Speech=text; Topic=topic;
-    }
     public void Play(Sound sound)=>Emit?.Invoke(sound);
     public void Start(Settings s,Save? resume=null,bool intro=true)
     {
@@ -240,7 +236,7 @@ sealed partial class Session
                     Room target=World.Rooms[gate[1..]];
                     hint="ENTRANCE IN "+World.Rooms[Atlas.Field(target.Region,target.Layer)].Label;
                 }
-                game.Say(Atlas.Regions[Room.Region].Speaker,Atlas.Promises[Room.Region][1],hint);
+                game.Say(Atlas.Regions[Room.Region].Speaker,Atlas.Promises[Room.Region][1],hint,voiced:true);
             }
             else {game.Notify(Prompt(check)); Sfx(Sound.Denied);}
             return;
@@ -272,7 +268,7 @@ sealed partial class Session
         if(check.Kind=="Villager")
         {
             Region a=Atlas.Regions[Room.Region];
-            game.Say(a.Speaker,Room.Layer==0?a.Story:a.Echo,fresh?"RECEIVED   "+label:"{Hint}  SHOW A REACHABLE GOAL");
+            game.Say(a.Speaker,Room.Layer==0?a.Story:a.Echo,fresh?"RECEIVED   "+label:"{Hint}  SHOW A REACHABLE GOAL",voiced:true);
         }
         else if(fresh && item.Kind!="loot")
             game.Say(label,item.Info,item.Kind=="active"?"{Previous} / {Next}  SWITCH     {Use}  USE":"SAVED");
@@ -387,7 +383,7 @@ sealed partial class Session
                 Hero.Heal(); Battle.Shots.Clear();
                 if(Room.Checks.Count!=0)Battle.Burst(Room.Checks[0].Pos,Canvas.Gold,30);
                 if(Room.Id==Atlas.Final){ Data.Finished=true; game.Mode=Screen.End; }
-                else game.Say("MEMORY "+Bag["boss"]+" / 10",Atlas.Vaults[Room.Dungeon].Story,"OPEN THE CHEST");
+                else game.Say("MEMORY "+Bag["boss"]+" / 10",Atlas.Vaults[Room.Dungeon].Story,"OPEN THE CHEST",voiced:true);
             }
             SaveNow(); return;
         }

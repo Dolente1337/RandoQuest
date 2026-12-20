@@ -8,18 +8,18 @@
 
 ## Play
 
-The current build shows **V1.5.1 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
+The current build shows **V1.5.2 / ENGLISH** under the title. Close older copies and extract the full archive. If you have an older shortcut, update it to point to the new executable.
 
 | Platform | Instructions |
 | --- | --- |
-| Windows x64 | Extract [RandoQuest-1.5.1-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.5.1/RandoQuest-1.5.1-English-win-x64.zip). Open the `RandoQuest-1.5.1-English` folder and run `RandoQuest-1.5.1-English.exe`. |
-| Linux x64 | Extract [RandoQuest-1.5.1-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.5.1/RandoQuest-1.5.1-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.5.1-English/RandoQuest-1.5.1-English`. |
+| Windows x64 | Extract [RandoQuest-1.5.2-English-win-x64.zip](https://github.com/Dolente1337/RandoQuest/releases/download/v1.5.2/RandoQuest-1.5.2-English-win-x64.zip). Open the `RandoQuest-1.5.2-English` folder and run `RandoQuest-1.5.2-English.exe`. |
+| Linux x64 | Extract [RandoQuest-1.5.2-English-linux-x64.tar.gz](https://github.com/Dolente1337/RandoQuest/releases/download/v1.5.2/RandoQuest-1.5.2-English-linux-x64.tar.gz). Install SDL2 if needed with `sudo apt install libsdl2-2.0-0` on Debian or Ubuntu. Run `./RandoQuest-1.5.2-English/RandoQuest-1.5.2-English`. |
 
 Both builds include the .NET runtime and work offline. Keep the Content folder and libraries beside the executable. This release reads its data from `Content/English`. Previous save slots appear automatically. Select **Continue** to resume in English. A seed such as `LYKTA` keeps its original spelling so the world and rewards stay the same.
 
 1. Select an empty slot with Left or Right and press Enter on **Standard Campaign**.
-2. Select **Begin Journey**. The default seed is `BEACON`, with Normal difficulty and a goal of 14 Dawn Shards. The opening lasts 8.4 seconds. Press the shared action to skip it. The timer starts in Wickfield.
-3. Approach Ylva west of the beacon and press **E** to talk. Press **M** for the local map. Gold markers show item locations. The red temple northeast of the starting village is Bellroot in the standard campaign.
+2. Select **Begin Journey**. The default seed is `BEACON`, with Normal difficulty and a goal of 14 Dawn Shards. The opening lasts 18 seconds. Press the shared action to skip it. The timer starts in Wickfield.
+3. Approach Ylva west of the beacon and press **E** to talk. Press again to reveal the rest of the dialogue. Once the line is complete, press to close it. Press **M** for the local map. Gold markers show item locations. The red temple northeast of the starting village is Bellroot in the standard campaign.
 4. Read the prompt on the near bank. Equip a tool with **Tab** and use it with **X**. Stop at the pennants or stone doorway on the far side and press **E** to travel. **H** suggests a reachable goal or resets the current puzzle.
 5. Free the ten beacons. Open the chest in each guardian's chamber before leaving. The Last Beacon stands in Skyspire. You can keep exploring after the ending.
 

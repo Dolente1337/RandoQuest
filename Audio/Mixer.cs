@@ -49,6 +49,11 @@ sealed unsafe class Mixer : IDisposable
     {
         switch(s)
         {
+            case Sound.Speech:
+                double syllable=game.SpeechPitch;
+                Note(syllable,syllable*.88,39,.115,1);
+                Note(syllable*1.98,syllable*1.65,28,.038);
+                break;
             case Sound.Warn:Note(342,522,99,.065,1);Note(604,675,89,.05,0,45);break;
             case Sound.Slash:
                 bool reverse=game.Live?.Hero.Backhand==true;

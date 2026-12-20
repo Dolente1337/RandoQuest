@@ -36,15 +36,20 @@ sealed partial class Canvas
     public void Center(string s,int y,int color=Paper,int scale=1,int x=216,bool shade=false)
         =>Text(s,x-(s.Length*6-1)*scale/2,y,color,scale,shade);
     public void Right(string s,int x,int y,int color=Paper)=>Text(s,x-s.Length*6+1,y,color);
-    public int Wrap(string s,int x,int y,int cols,int color=Paper,int line=12)
+    public int Wrap(string s,int x,int y,int cols,int color=Paper,int line=12,int visible=int.MaxValue)
     {
+        void DrawRow(string row)
+        {
+            Text(row[..Math.Clamp(visible,0,row.Length)],x,y,color);
+            visible=Math.Max(0,visible-row.Length-1);
+        }
         string row="";
         foreach(string word in s.Split(' '))
         {
-            if(word.Length+row.Length+1>cols){Text(row,x,y,color);y+=line;row="";}
+            if(word.Length+row.Length+1>cols){DrawRow(row);y+=line;row="";}
             row+=(row==""?"":" ")+word;
         }
-        Text(row,x,y,color);return y+line;
+        DrawRow(row);return y+line;
     }
     public void Card(int x,int y,int w,int h,int edge=0x607a8d,int fill=Panel)
     {

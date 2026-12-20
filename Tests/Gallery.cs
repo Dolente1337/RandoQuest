@@ -24,13 +24,15 @@ static partial class Checks
             game.Mode=Screen.Controls; Shot("controls");
             game.Mode=Screen.Setup; Shot("setup");
             game.Start(new());
-            game.OpeningFrame=90;Shot("tide");
-            game.OpeningFrame=240;Shot("story");
-            game.OpeningFrame=408;Shot("oath");
+            game.OpeningFrame=193;Shot("tide");
+            game.OpeningFrame=515;Shot("story");
+            game.OpeningFrame=875;Shot("oath");
             var live=game.Live!;
             game.Mode=Screen.Play; Shot("village");
             live.Hero.Arrive(live.Room.Checks[0].Pos+new System.Numerics.Vector2(0,16));
-            game.Tick(Key(Input.E));Shot("reward");
+            game.Tick(Key(Input.E));
+            for(int i=0;i<60;i++)game.Tick(new());
+            Shot("reward");
             game.Mode=Screen.Play;
             foreach(string id in new[]{"s1","s2","s3","s6","s7","s10","e5","e10","c3.0","d0.C","d1.F","d5.F","d6.F","d9.F","d9.I","d10.I","d10.G","d2.G","d6.G","d6.A","d0.A","d7.F"})
             {

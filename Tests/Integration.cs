@@ -33,7 +33,12 @@ static partial class Checks
             BindingChecks(new Store(Path.Combine(path,"preferences")));
             var timed=new Game(store){Slot=1};
             timed.Start(new());
-            for(int i=0;i<Game.OpeningLength;i++)timed.Tick(new());
+            var openingSounds=new List<Sound>();
+            timed.Emit=openingSounds.Add;
+            for(int i=1;i<Game.OpeningLength;i++)timed.Tick(new());
+            Expect(timed.Mode==Screen.Opening && Game.OpeningLength==1080,"Opening should last 18 seconds");
+            Expect(openingSounds.SequenceEqual(new[]{Sound.Bell,Sound.Chain,Sound.Splash,Sound.Collect}),"Opening cues must play once");
+            timed.Tick(new());
             Expect(timed.Mode==Screen.Play && timed.Live!.Data.Frames==0,"Opening handoff");
             var loaded=new Game(store){Slot=1};
             loaded.Tick(Key(Enter));Expect(loaded.Mode==Screen.Play,"Opening repeated on resume");
@@ -51,7 +56,8 @@ static partial class Checks
             Expect(p.Roll==0 && p.RollBuffer==0 && game.Mode==Screen.Talk,"Moving action must talk at a villager");
             Expect(s.Data.Taken.Contains(check.Id) && p.Bag.Has(check.Item),"Pickup");
             int count=p.Bag[check.Item];s.Interact(check);Expect(count==p.Bag[check.Item],"Double pickup");
-            game.Tick(Key(Enter)); p.Pickup("hook");p.Active="hook";
+            DialogueCheck(game);
+            p.Pickup("hook");p.Active="hook";
             s.Battle.Mobs.Clear();
             var span=s.Land.Route(gate)!.Spans.Single();
             p.Arrive(span.Start);p.Face=-span.Direction;
@@ -172,7 +178,7 @@ static partial class Checks
             var battle=new Battle(p,terrain,1);
             battle.Spawn(0,p.Pos+new Vector2(0,key==Space?18:72));
             var hold=new Input{Held={key}};
-            for(int i=0;i<125;i++)battle.Tick(hold);
+            for(int i=0;i<260;i++)battle.Tick(hold);
             Expect(battle.Mobs.Count==0 && p.Kills==1,"Weapon "+key);
             battle.Damage(3,p.Pos);
             int after=p.Hp;battle.Damage(3,p.Pos);
@@ -208,7 +214,7 @@ static partial class Checks
         game.Tick(new(){Held={D}});
         game.Tick(new(){Held={D,E},Pressed={E}});
         Expect(s.Data.Taken.Contains(villager.Id) && hero.Roll==0 && game.Mode==Screen.Talk,"Repress while rolling did not interact");
-        game.Tick(Key(Enter));
+        game.Tick(Key(Esc));
         hero.Arrive(Terrain.Point(15,9));hero.Rest=0;
         game.Tick(new(){Held={D,E},Pressed={E}});
         int rolls=1;
@@ -218,6 +224,30 @@ static partial class Checks
             if(hero.Roll==Hero.RollLength)rolls++;
         }
         Expect(rolls==3 && !s.Data.Beacons.Contains("s6"),"Held roll did not repeat on cooldown");
+    }
+    static void DialogueCheck(Game game)
+    {
+        var sounds=new List<Sound>();
+        game.Emit=sounds.Add;
+        Expect(game.TalkShown==0,"Dialogue starts with hidden text");
+        for(int i=0;i<60;i++)
+        {
+            int before=game.TalkShown;
+            int heard=sounds.Count;
+            game.Tick(new());
+            Expect(game.TalkShown-before is 0 or 1,"Dialogue skipped a character");
+            bool spoken=game.TalkShown>before && char.IsLetterOrDigit(game.Speech[before]);
+            Expect(sounds.Count==heard+(spoken?1:0) && (!spoken || sounds[^1]==Sound.Speech),"Speech cue is out of sync");
+        }
+        Expect(game.TalkShown>1 && sounds.Count>1,"Villager should speak");
+        game.Tick(Key(Enter));
+        Expect(game.Mode==Screen.Talk && game.TalkShown==game.Speech.Length,"Confirm should reveal the remaining line");
+        int voices=sounds.Count(s=>s==Sound.Speech);
+        game.Tick(new(){Held={Enter}});
+        Expect(game.Mode==Screen.Talk && sounds.Count(s=>s==Sound.Speech)==voices,"Revealed dialogue should remain silent");
+        game.Tick(Key(Enter));
+        Expect(game.Mode==Screen.Play,"Confirm should close complete dialogue");
+        game.Emit=null;
     }
     static void FinishTravel(Game game)
     {
