@@ -128,15 +128,27 @@ static partial class Checks
             PatrolCheck(new Store(Path.Combine(path,"patrol")));
             var mixer=new Mixer(game,false);
             var pcm=new short[16000];
-            for(int i=0;i<9;i++)
+            for(int i=0;i<mixer.Scores;i++)
             {
-                mixer.Fill(pcm,i);
+                for(int burst=0;burst<3;burst++)mixer.Fill(pcm,i);
                 Expect(pcm.Max()>200,"No music "+i);
             }
+            var ambient=new Mixer(game,false);
             game.Music=0;
+            var samples=new HashSet<int>();
+            foreach(string id in new[]{"s6","s1","s10","d7.A","d9.A"})
+            {
+                s.Enter(id,"");
+                ambient.Fill(pcm,ambient.Theme());
+                int energy=pcm.Sum(x=>Math.Abs((int)x));
+                Expect(energy>0 && samples.Add(energy),"Missing area bed "+id);
+            }
+            game.Mode=Screen.Play;
+            var isolated=new Game(new Store(Path.Combine(path,"audio"))){Music=0};
             foreach(Sound sound in Enum.GetValues<Sound>())
             {
-                mixer.Fx(sound);mixer.Fill(pcm,1);Expect(pcm.Max()>0,"Silence "+sound);
+                var player=new Mixer(isolated,false);
+                player.Fx(sound);player.Fill(pcm,1);Expect(pcm.Max()>0,"Silence "+sound);
             }
             game.Effects=0;mixer.Fill(pcm,2);
             Expect(pcm.All(k=>k==0),"Audio mute");
