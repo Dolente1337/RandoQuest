@@ -93,7 +93,14 @@ sealed unsafe class Mixer : IDisposable
             case Sound.Chain:Note(733,671,94,.13);Note(1420,1140,80,.11,0,36);Note(821,725,60,.13,0,70);break;
             case Sound.Stone:Note(117,52,198,.17,2);Note(79,35,147,.21,0,32);break;
             case Sound.Leaves:Note(670,230,126,.08,2);break;
-            case Sound.Chest:Note(309,149,94,.16,1);Note(670,974,93,.09,0,75);break;
+            case Sound.Chest:
+                Note(145,67,86,.18,1);Note(1580,700,34,.085,2);
+                Note(868,1230,76,.09,0,28);Note(212,378,113,.07,1,39);
+                Note(260,104,51,.1,2,133);break;
+            case Sound.Treasure:
+                Note(523,523,263,.12);Note(784,784,280,.13,0,62);
+                Note(988,988,335,.12,0,126);Note(1319,1319,470,.12,0,195);
+                Note(1568,1568,364,.06,0,200);Note(392,392,495,.06);break;
             case Sound.Fuse:Note(530,250,302,.055,2);break;
             case Sound.Fall:Note(189,46,184,.16,1);Note(237,49,121,.15,2);break;
             case Sound.Select:Note(664,882,78,.11);break;

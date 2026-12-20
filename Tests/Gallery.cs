@@ -10,14 +10,15 @@ static partial class Checks
         string temporary=Directory.CreateTempSubdirectory("rq-gallery-").FullName;
         try
         {
+            TreasureCheck(new Store(Path.Combine(temporary,"loot")),path);
             Game game=new(new Store(temporary));
             Canvas c=new();
             void Shot(string label)
             {
-                game.Time=190;game.Fade=0;game.Draw(c);
+                game.Fade=0;game.Draw(c);
                 c.Dump(Path.Combine(path,label+".ppm"));
             }
-            Shot("title");
+            game.Time=190;Shot("title");
             game.Mode=Screen.Options; Shot("settings");
             game.Mode=Screen.Controls; Shot("controls");
             game.Mode=Screen.Setup; Shot("setup");

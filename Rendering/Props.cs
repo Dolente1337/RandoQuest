@@ -3,26 +3,6 @@ namespace RandoQuest;
 
 sealed partial class Canvas
 {
-    public void Chest(int x,int y,bool open,int trim=Gold,int age=12)
-    {
-        Shadow(x,y+5,10,3);Box(x-8,y-6,17,12,Ink);Box(x-7,y-5,15,10,0x96442d);
-        Box(x-6,y+1,13,1,0xd66d37);Box(x-6,y+4,13,1,0x643144);
-        Box(x-6,y-2,2,7,trim);Box(x+5,y-2,2,7,trim);
-        if(open)
-        {
-            int lift=Min(6,age/2);
-            Box(x-8,y-5-lift,17,4+lift,Ink);Box(x-7,y-4-lift,15,5,0xa84b33);Box(x-6,y-3-lift,13,3,Ink);
-            if(age<16)Light(x,y-5,16+age,Gold,128-7*age);
-            Box(x-7,y-4,15,4,0x322338);Box(x-7,y-1,15,1,0x925439);
-        }
-        else
-        {
-            Box(x-7,y-8,15,7,Ink);Box(x-6,y-7,13,6,0xc45c37);
-            Box(x-6,y-6,13,2,0xf59045);Box(x-7,y-2,15,1,trim);
-            Box(x-6,y-7,2,5,trim);Box(x+5,y-7,2,5,trim);
-            Box(x-2,y-3,5,6,Ink);Box(x-1,y-2,3,4,trim);Dot(x,y-1,White);Dot(x,y,Ink);
-        }
-    }
     public void Flame(int x,int y,int t,int c)
     {
         Light(x,y,27,c,65+(int)(Sin(t*.18)*16));
@@ -201,24 +181,9 @@ sealed partial class Canvas
                 }
                 Center(taken?"SOLD":"5",y-6,Gold,1,x,true);
             }
-            else if(c.Kind=="Lookout" || c.Kind=="Beacon")
-            {
-                Shadow(x,y+4,10,3);
-                Box(x-7,y-4,15,10,Ink);Box(x-6,y-4,13,8,0x647080);Box(x-7,y-4,15,2,Paper);
-                if(!taken)
-                {
-                    int yy=y-13+(int)(2*Sin(t*.07));
-                    int color=g.Accessible(c)?Sea:Muted;
-                    Diamond(x,yy,6,Ink);Diamond(x,yy,5,color);Star(x,yy,2,Paper);
-                    Light(x,yy,20,color,72);
-                }
-            }
-            else
-            {
-                Chest(x,y,taken,g.Accessible(c)?Gold:Muted,c.Id==g.ChestId?g.Age:12);
-                if(!taken && t%80<18)Star(x+4,y-7,2,White);
-                if(!taken && !g.Accessible(c))Diamond(x,y,2,Rose);
-            }
+            else if(c.Kind=="Lookout")Shell(x,y,t,c.Item,taken,g.Accessible(c));
+            else if(c.Kind!="Beacon" || taken || g.Bag.Has(r.Flag))
+                Chest(x,y,c.Royal,taken,g.Accessible(c),g.Prize==c?g.Age:60,t);
         }
     }
     public void Mechanism(Trial puzzle,int t)

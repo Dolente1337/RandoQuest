@@ -60,10 +60,11 @@ sealed partial class Session
     public Landscape Land=null!;
     public Trial? Puzzle;
     public int Entry,Notice,Opened;
-    public string ChestId="";
+    public Check? Prize;
     public int Age=>game.Time-Opened;
     public Vector2 Focus;
-    public string Discovery="";
+    public bool OpeningChest=>Prize?.Chest==true && Age<(Prize.Royal?29:20);
+    public bool Lifting=>Notice>0 && Age<44 && (Prize?.Chest!=true || Age>=10);
     public Action<Sound> Sfx=>game.Play;
     public Session(Game parent,Run run,Save? resume)
     {
@@ -152,7 +153,7 @@ sealed partial class Session
             }
             else if(r.Task!="") ResetTrial();
         }
-        Entry=110; Notice=Opened=0; ChestId="";game.Fade=13;
+        Entry=110; Notice=Opened=0; Prize=null;game.Fade=13;
     }
     void ResetTrial()
     {
@@ -170,7 +171,7 @@ sealed partial class Session
         float range=26;
         foreach(var s in Builder.Sites(Room))
         {
-            if(s is Check c && Data.Taken.Contains(c.Id) && c.Kind!="Villager") continue;
+            if(s is Check c && (Data.Taken.Contains(c.Id) && c.Kind!="Villager" || c.Kind=="Beacon" && !Bag.Has(Room.Flag)))continue;
             float d=Vector2.Distance(Hero.Pos,s.Pos);
             if(d>=range || Land.Route(s)!=null && d>14 || !Land.Tiles.Clear(Hero.Pos,s.Pos,1,Travel.Reach))continue;
             found=s;range=d;
@@ -192,10 +193,11 @@ sealed partial class Session
         var c=(Check)site;
         if(c.Kind=="Villager") return "TALK TO "+Atlas.Regions[Room.Region].Speaker;
         if(!Accessible(c)) return c.Gate.Text.StartsWith('@')?"CLEAR THE ROOM":"REQUIRES "+c.Gate.Missing(Bag);
-        return c.Kind switch{"Villager"=>"TALK TO "+Atlas.Regions[Room.Region].Speaker,"Shop"=>"BUY  /  5 COPPER","Beacon"=>"CLAIM THE BEACON GIFT",_=>"INSPECT"};
+        return c.Kind switch{"Villager"=>"TALK TO "+Atlas.Regions[Room.Region].Speaker,"Shop"=>"BUY  /  5 COPPER","Lookout"=>"TAKE "+Catalog.Name(c.Item),_=>c.Royal?"OPEN ROYAL CHEST":"OPEN CHEST"};
     }
     public void Interact(Site site)
     {
+        if(OpeningChest)return;
         if(Land.Route(site) is Passage path && (path.Next(Land.Tiles)!=null || Vector2.Distance(Hero.Pos,site.Pos)>14))
         {
             game.Notify(path.Next(Land.Tiles)?.Shape.Hint??"GET CLOSER",90);Sfx(Sound.Denied);
@@ -246,17 +248,23 @@ sealed partial class Session
         }
         bool fresh=Data.Taken.Add(check.Id);
         Item item=Catalog.Get(check.Item);
-        string label=check.Item.StartsWith("key")?"Key / "+Atlas.Vaults[Room.Dungeon].Name:Catalog.Name(check.Item);
+        string label=Catalog.Name(check.Item);
         if(fresh)
         {
             if(check.Kind=="Shop") Bag.Add("copper",-5);
             Hero.Pickup(check.Item);
             ApplyTerrain();
-            if(check.Kind is not ("Villager" or "Shop" or "Beacon" or "Lookout"))Sfx(Sound.Chest);
-            Sfx(Sound.Collect); Battle.Burst(check.Pos,item.Color,24);
-            Discovery=check.Item;Notice=125;
-            Opened=game.Time;ChestId=check.Id;
+            Prize=check;Notice=64;Opened=game.Time;
             SaveNow();
+            if(check.Chest)
+            {
+                Hero.Velocity=Vector2.Zero;
+                Hero.Stride=Hero.Swing=Hero.Buffer=Hero.RollBuffer=Hero.Cast=0;
+                game.ToastTime=0;
+                Sfx(Sound.Chest);
+                return;
+            }
+            Sfx(Sound.Collect); Battle.Burst(check.Pos,item.Color,18);
         }
         if(check.Kind=="Villager")
         {
@@ -265,6 +273,18 @@ sealed partial class Session
         }
         else if(fresh && item.Kind!="loot")
             game.Say(label,item.Info,item.Kind=="active"?"{Previous} / {Next}  SWITCH     {Use}  USE":"SAVED");
+    }
+    public void OpenLid()
+    {
+        var check=Prize!;
+        bool royal=check.Royal;
+        if(Age==9)Sfx(royal?Sound.Treasure:Sound.Collect);
+        if(Age!=(royal?28:19))return;
+        var item=Catalog.Get(check.Item);
+        Battle.Burst(check.Pos,item.Color,royal?18:9,.6f);
+        if(item.Kind=="loot")return;
+        string label=check.Item.StartsWith("key")?"Key / "+Atlas.Vaults[Room.Dungeon].Name:item.Name;
+        game.Say(label,item.Info,item.Kind=="active"?"{Previous} / {Next}  SWITCH     {Use}  USE":"SAVED");
     }
     public void Warp(string id)
     {
@@ -305,7 +325,7 @@ sealed partial class Session
     {
         if(!Data.Finished)Data.Frames++;
         if(Entry>0) Entry--;
-        if(Notice>0) Notice--;
+        if(Notice>0 && --Notice==0)Prize=null;
         if(Hero.Hp<=0)
         {
             if(Hero.Fall++==0)Sfx(Sound.Die);
@@ -348,6 +368,7 @@ sealed partial class Session
             if(Room.Task=="boss")
             {
                 Hero.Heal(); Battle.Shots.Clear();
+                if(Room.Checks.Count!=0)Battle.Burst(Room.Checks[0].Pos,Canvas.Gold,30);
                 if(Room.Id==Atlas.Final){ Data.Finished=true; game.Mode=Screen.End; }
                 else game.Say("MEMORY "+Bag["boss"]+" / 10",Atlas.Vaults[Room.Dungeon].Story,"CLAIM THE GIFT AT THE ALTAR");
             }

@@ -19,7 +19,7 @@ sealed partial class Canvas
         int x=(int)Round(p.Pos.X),y=(int)Round(p.Pos.Y);
         var action=Action(p,wet,treasure);
         if(action==Pose.Roll){Tumble(p,x,y,time);return;}
-        Vector2 facing=p.Swing>0?p.SlashDir:p.Face;
+        Vector2 facing=treasure?Vector2.UnitY:p.Swing>0?p.SlashDir:p.Face;
         if(p.Pull>0)Chain(p.Pos,p.Anchor);
         Shadow(x,y+4,wet?6:9,3);
         if(p.Glide>0)

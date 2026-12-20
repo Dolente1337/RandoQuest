@@ -28,6 +28,7 @@ static partial class Checks
             Store store=new(path);
             Game game=new(store);
             TestPan(new Store(Path.Combine(path,"travel")));
+            TreasureCheck(new Store(Path.Combine(path,"loot")));
             BindingChecks(new Store(Path.Combine(path,"preferences")));
             var timed=new Game(store){Slot=1};
             timed.Start(new());

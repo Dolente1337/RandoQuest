@@ -102,12 +102,12 @@ sealed partial class Game
     public Item[] Owned()=>Catalog.Items.Values.Where(a=>Live!.Bag.Has(a.Id) && a.Kind!="loot").OrderBy(a=>a.Kind!="active").ToArray();
     public void Tick(Input i)
     {
-        Time++;
         i.Layout=Keys;
         if(i.Pressed.Count!=0 || i.Click!=0)padLabels=i.Click==0 && i.Pressed.Last()>=Bindings.Pad;
         Screen previous=Mode;
+        if(!capturing && !Editing && i.Hit(Act.Fullscreen)){Keys.Fullscreen=!Keys.Fullscreen;WriteOptions();return;}
+        Time++;
         if(Mode==Screen.Controls && capturing){Capture(i);return;}
-        if(!Editing && i.Hit(Act.Fullscreen)){Keys.Fullscreen=!Keys.Fullscreen;WriteOptions();return;}
         if(ToastTime>0)ToastTime--;
         if(Fade>0) Fade--;
         bool cancel=i.Cancel;
@@ -142,10 +142,15 @@ sealed partial class Game
                 break;
             case Screen.Opening:AdvanceOpening(i);break;
             case Screen.Talk:
-                if(i.Accept||cancel||i.Hit(Act.Use))Mode=Screen.Play;
+                if(i.Accept||cancel||i.Hit(Act.Use))
+                {
+                    if(Live!=null){Live.Prize=null;Live.Notice=0;}
+                    Mode=Screen.Play;
+                }
                 break;
             case Screen.Play:
-                if(Live!.Hero.Hp<=0){Live.Update(i);break;}
+                if(Live!.OpeningChest){Live.OpenLid();break;}
+                if(Live.Hero.Hp<=0){Live.Update(i);break;}
                 if(i.Hit(Act.Pause)){Mode=Screen.Pause;Choice=0;break;}
                 if(i.Hit(Act.Bag)){Mode=Screen.Pack;Choice=Math.Max(0,Array.FindIndex(Owned(),a=>a.Id==Live!.Hero.Active));break;}
                 if(i.Hit(Act.Map)){OpenMap();break;}

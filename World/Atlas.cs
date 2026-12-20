@@ -11,6 +11,8 @@ record Door(int X,int Y,string To,Rule Gate,string Kind):Site(X,Y);
 record Check(int X,int Y,string Id,string Room,string Kind,Rule Gate):Site(X,Y)
 {
     public string Item="";
+    public bool Chest=>Kind is not ("Shop" or "Villager" or "Lookout");
+    public bool Royal=>Kind=="Beacon" || Item!="" && Catalog.Get(Item).Kind is "active" or "passive" or "count";
 }
 sealed class Room(string id,string name,int region,int layer,int dungeon=-1,string task="",int gx=0,int gy=0)
 {

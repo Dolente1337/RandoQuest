@@ -66,26 +66,6 @@ sealed partial class Game
         if(!g.Room.Outside)c.Temple(g,Time);
         if(g.Puzzle is {Push:false})c.Mechanism(g.Puzzle,Time);
         c.Actors(g,fight.Clock);
-        if(g.Notice>0)
-        {
-            int age=Max(0,Time-g.Opened);
-            int x=(int)p.Pos.X,y=(int)p.Pos.Y-35-Min(10,age/2)-Max(0,25-g.Notice);
-            y=Max(c.Y+Hud+23,y);
-            if(age<48)
-            {
-                for(int j=0;j<7;j++)
-                {
-                    double a=j*Tau/7+age*.042;
-                    int r=7+age/3;
-                    c.Star(x+(int)(r*Cos(a)),y+(int)(r*Sin(a)),age<24?2:1,j%2==0?Gold:Sea);
-                }
-                c.Light(x,y,28,Gold,Max(0,128-2*age));
-            }
-            c.Icon(g.Discovery,x,y);
-            string label=Catalog.Name(g.Discovery);
-            c.Box(x-label.Length*3-3,y-20,label.Length*6+6,11,Ink);
-            c.Center(label,y-18,Gold,1,x);
-        }
         bool dark=!g.Room.Outside || g.Room.Layer==1;
         if(dark)
         {
@@ -104,6 +84,8 @@ sealed partial class Game
         c.X=c.Y=0;
         if(fight.Flash>0)c.Shade(0,0,Width,Height,Rose,fight.Flash*9);
         HudBar(c,g);
+        if(g.Prize!=null && Mode is Screen.Play or Screen.Talk)ShowPrize(c,g);
+        if(g.OpeningChest)return;
         if(Mode!=Screen.Play)return;
         var boss=fight.Mobs.FirstOrDefault(m=>m.Boss);
         if(boss!=null)
@@ -128,7 +110,7 @@ sealed partial class Game
                 c.Center(cue,63,boss.Exposed?Gold:Sea,1,216,true);
             }
         }
-        else if(g.Entry>0 && g.Puzzle==null)
+        else if(g.Entry>0 && g.Puzzle==null && g.Prize==null)
         {
             string label=g.Room.Dungeon>=0 && g.Room.Id.EndsWith(".A") && g.Entry<70?
                 Chambers.Style(g.Room.Dungeon).Note:g.Room.Dungeon<0?g.Room.Label:g.Room.Label+"   "+Chambers.Name(g.Room);
