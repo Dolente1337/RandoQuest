@@ -142,9 +142,10 @@ sealed partial class Game
                 break;
             case Screen.Opening:AdvanceOpening(i);break;
             case Screen.Talk:
+                if(Live?.Prize!=null)Live.Age++;
                 if(i.Accept||cancel||i.Hit(Act.Use))
                 {
-                    if(Live!=null){Live.Prize=null;Live.Notice=0;}
+                    if(Live!=null)Live.Prize=null;
                     Mode=Screen.Play;
                 }
                 break;

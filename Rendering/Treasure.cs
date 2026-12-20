@@ -164,7 +164,7 @@ sealed partial class Game
     {
         var prize=g.Prize!;
         if(Mode==Screen.Talk && g.Hero.Hp<=0)return;
-        int age=g.Age-(prize.Chest?9:0);
+        int age=g.Age-(prize.Chest?Session.RevealFrame:0);
         if(age<0)return;
         g.Land.Tiles.Camera(c,g.Focus);
         int cx=c.X,cy=c.Y;
@@ -191,7 +191,7 @@ sealed partial class Game
             c.Light(x,y,29,glow,Max(0,122-3*age));
         }
         c.Icon(prize.Item,x,y);
-        if(u<1 && prize.Chest || Mode==Screen.Talk && prize.Chest)return;
+        if(prize.Chest && (u<1 || Mode==Screen.Talk))return;
         string label=Catalog.Name(prize.Item);
         int w=label.Length*6+10;
         int center=Clamp(x,w/2+2,Width-w/2-2);

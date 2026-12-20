@@ -59,7 +59,7 @@ sealed partial class Canvas
             Light(x,y-12,26,Sea,56);
             Star(x+8,y-18,2+time/6%2,Paper);
         }
-        if(p.Carry)
+        if(p.Carry && !treasure)
         {
             if(stone)ReefStone(x,y-29);
             else Cracked(x,y-30,0xc49b7b);

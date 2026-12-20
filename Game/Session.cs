@@ -59,13 +59,14 @@ sealed partial class Session
     public Battle Battle=null!;
     public Landscape Land=null!;
     public Trial? Puzzle;
-    public int Entry,Notice,Opened,TravelTicks;
+    public int Entry,Age,TravelTicks;
     public const int CrossingLength=13;
     public Check? Prize;
-    public int Age=>game.Time-Opened;
     public Vector2 Focus;
-    public bool OpeningChest=>Prize?.Chest==true && Age<(Prize.Royal?29:20);
-    public bool Lifting=>Prize!=null && (Prize.Chest?Age>=10 && (OpeningChest || game.Mode==Screen.Talk):Age<32);
+    public const int RevealFrame=9;
+    int LidDuration=>Prize?.Royal==true?28:19;
+    public bool OpeningChest=>Prize?.Chest==true && Age<LidDuration;
+    public bool Lifting=>Prize!=null && (Prize.Chest?Age>=RevealFrame && (OpeningChest || game.Mode==Screen.Talk):Age<32);
     public Action<Sound> Sfx=>game.Play;
     public Session(Game parent,Run run,Save? resume)
     {
@@ -155,7 +156,7 @@ sealed partial class Session
             }
             else if(r.Task!="") ResetTrial();
         }
-        Entry=110; Notice=Opened=0; Prize=null;game.Fade=13;
+        Entry=110; Age=0; Prize=null;game.Fade=13;
     }
     void ResetTrial()
     {
@@ -254,7 +255,7 @@ sealed partial class Session
             if(check.Kind=="Shop") Bag.Add("copper",-5);
             Hero.Pickup(check.Item);
             ApplyTerrain();
-            Prize=check;Notice=64;Opened=game.Time;
+            Prize=check;Age=0;
             SaveNow();
             if(check.Chest)
             {
@@ -278,8 +279,8 @@ sealed partial class Session
     {
         var check=Prize!;
         bool royal=check.Royal;
-        if(Age==9)Sfx(royal?Sound.Treasure:Sound.Collect);
-        if(Age!=(royal?28:19))return;
+        if(++Age==RevealFrame)Sfx(royal?Sound.Treasure:Sound.Collect);
+        if(Age!=LidDuration)return;
         var item=Catalog.Get(check.Item);
         Battle.Burst(check.Pos,item.Color,royal?18:9,.6f);
         if(item.Kind=="loot")return;
@@ -335,7 +336,7 @@ sealed partial class Session
     {
         if(!Data.Finished)Data.Frames++;
         if(Entry>0) Entry--;
-        if(Notice>0 && --Notice==0)Prize=null;
+        if(Prize!=null && ++Age>=70)Prize=null;
         if(Hero.Hp<=0)
         {
             if(Hero.Fall++==0)Sfx(Sound.Die);

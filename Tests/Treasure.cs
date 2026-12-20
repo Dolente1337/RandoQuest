@@ -46,6 +46,14 @@ static partial class Checks
                 var hold=s.Hero.Pos;
                 for(int i=1;i<=(boss?28:19);i++)
                 {
+                    if(i==7)
+                    {
+                        game.LoseFocus();
+                        for(int j=0;j<90;j++)game.Tick(new());
+                        Expect(game.Mode==Screen.Pause && s.Age==6 && sounds.Count==1,"Paused opening advanced");
+                        game.Tick(Key(Esc));
+                        sounds.RemoveAll(a=>a==Sound.Select);
+                    }
                     game.Tick(Key(i%2==0?Shift:Right));
                     if(i is 5 or 10 or 14 or 19 or 28)View(kind+i);
                     Expect(s.Hero.Pos==hold && s.Hero.Roll==0 && sounds.Count==(i<9?1:2),"Opening timing "+i);
